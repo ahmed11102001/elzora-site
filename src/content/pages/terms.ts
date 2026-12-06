@@ -16,15 +16,15 @@ export const terms: LocalizedPage = {
         ],
       },
       {
-        heading: "Who provides the trip",
+        heading: "How a trip is arranged",
         paragraphs: [
-          "Trips are organised and operated by local partner companies. ELZORA connects your request with partners and helps prepare an offer. A contract for the travel services is concluded only when you accept a written offer. Its details (who your contracting party is, what is included, the price, and the payment and cancellation terms) are stated in that offer.",
+          "ELZORA prepares an offer from your request. A contract for the travel services is concluded only when you accept a written offer. Its details (who your contracting party is, what is included, the price, and the payment and cancellation terms) are stated in that offer.",
         ],
       },
       {
         heading: "Itineraries, prices and availability",
         paragraphs: [
-          "The itineraries on this website are examples. Prices and availability are shown only when a partner has confirmed them, and nothing on the website is a binding offer. An offer is binding only if it says so in writing.",
+          "The itineraries on this website are examples. Prices and availability are shown only when they have been confirmed, and nothing on the website is a binding offer. An offer is binding only if it says so in writing.",
         ],
       },
       {
@@ -78,15 +78,15 @@ export const terms: LocalizedPage = {
         ],
       },
       {
-        heading: "Wer die Reise durchführt",
+        heading: "Wie eine Reise zustande kommt",
         paragraphs: [
-          "Die Reisen werden von lokalen Partnerunternehmen organisiert und durchgeführt. ELZORA verbindet Ihre Anfrage mit Partnern und hilft, ein Angebot vorzubereiten. Ein Vertrag über die Reiseleistungen kommt erst zustande, wenn Sie ein schriftliches Angebot annehmen. Die Einzelheiten (wer Ihr Vertragspartner ist, was enthalten ist, der Preis sowie die Zahlungs- und Stornobedingungen) stehen in diesem Angebot.",
+          "ELZORA erstellt aus Ihrer Anfrage ein Angebot. Ein Vertrag über die Reiseleistungen kommt erst zustande, wenn Sie ein schriftliches Angebot annehmen. Die Einzelheiten (wer Ihr Vertragspartner ist, was enthalten ist, der Preis sowie die Zahlungs- und Stornobedingungen) stehen in diesem Angebot.",
         ],
       },
       {
         heading: "Reiserouten, Preise und Verfügbarkeit",
         paragraphs: [
-          "Die Reiserouten auf dieser Website sind Beispiele. Preise und Verfügbarkeit werden nur angezeigt, wenn ein Partner sie bestätigt hat, und nichts auf der Website ist ein verbindliches Angebot. Ein Angebot ist nur verbindlich, wenn es dies schriftlich sagt.",
+          "Die Reiserouten auf dieser Website sind Beispiele. Preise und Verfügbarkeit werden nur angezeigt, wenn sie bestätigt sind, und nichts auf der Website ist ein verbindliches Angebot. Ein Angebot ist nur verbindlich, wenn es dies schriftlich sagt.",
         ],
       },
       {

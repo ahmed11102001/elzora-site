@@ -171,7 +171,6 @@ export function recordFromRows(
     gallery: [...gallery]
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((row) => ref(row.photo_id, row.alt_en, row.alt_de)),
-    partnerId: null, // partners arrive in 7.6
     archivedAt: isoOrNull(trip.archived_at),
     createdAt: iso(trip.created_at),
     createdBy: trip.created_by,

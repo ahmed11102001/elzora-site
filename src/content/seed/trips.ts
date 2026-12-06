@@ -1,6 +1,6 @@
 import { L, type TripInput } from "../schema";
 
-// Outlines only, written as placeholders for review. No prices until partners confirm them, and
+// Outlines only, written as placeholders for review. No prices until they are confirmed, and
 // inclusions stay empty until the real programs exist.
 export const trips: TripInput[] = [
   {

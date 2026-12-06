@@ -58,10 +58,10 @@ export const privacy: LocalizedPage = {
         ],
       },
       {
-        heading: "Sharing with partner companies",
+        heading: "Sharing with service providers",
         paragraphs: [
-          "ELZORA does not run the tours itself. To prepare an offer we may pass the details of your request to local partner companies in Egypt that organise and operate trips. We share only what is needed for your request, and only with partners who have agreed to use it solely to prepare your offer.",
-          "Egypt is outside the European Economic Area. Before data is shared with a partner, we make sure an appropriate safeguard is in place for the transfer (details to be confirmed).",
+          "To prepare and carry out your trip we may pass the details of your request to service providers in Egypt who help organise and operate it. We share only what is needed for your request, and only with providers who have agreed to use it solely for that purpose.",
+          "Egypt is outside the European Economic Area. Before data is shared with a service provider, we make sure an appropriate safeguard is in place for the transfer (details to be confirmed).",
         ],
       },
       {
@@ -145,10 +145,10 @@ export const privacy: LocalizedPage = {
         ],
       },
       {
-        heading: "Weitergabe an Partnerunternehmen",
+        heading: "Weitergabe an Dienstleister",
         paragraphs: [
-          "ELZORA führt die Reisen nicht selbst durch. Um ein Angebot vorzubereiten, können wir die Angaben Ihrer Anfrage an lokale Partnerunternehmen in Ägypten weitergeben, die Reisen organisieren und durchführen. Wir geben nur weiter, was für Ihre Anfrage nötig ist, und nur an Partner, die zugesagt haben, die Daten ausschließlich zur Vorbereitung Ihres Angebots zu verwenden.",
-          "Ägypten liegt außerhalb des Europäischen Wirtschaftsraums. Bevor Daten an einen Partner gehen, stellen wir sicher, dass für die Übermittlung geeignete Garantien bestehen (Einzelheiten noch zu bestätigen).",
+          "Um Ihre Reise vorzubereiten und durchzuführen, können wir die Angaben Ihrer Anfrage an Dienstleister in Ägypten weitergeben, die bei Organisation und Durchführung helfen. Wir geben nur weiter, was für Ihre Anfrage nötig ist, und nur an Dienstleister, die zugesagt haben, die Daten ausschließlich dafür zu verwenden.",
+          "Ägypten liegt außerhalb des Europäischen Wirtschaftsraums. Bevor Daten an einen Dienstleister gehen, stellen wir sicher, dass für die Übermittlung geeignete Garantien bestehen (Einzelheiten noch zu bestätigen).",
         ],
       },
       {

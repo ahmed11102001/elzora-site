@@ -83,7 +83,6 @@ export async function createTrip(_state: SaveState, formData: FormData): Promise
     ...draft,
     durationDays: parsed.data.durationDays,
     id,
-    partnerId: null,
     archivedAt: null,
     createdAt: stamp,
     createdBy: user.id,

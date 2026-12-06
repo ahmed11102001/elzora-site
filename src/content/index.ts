@@ -1,9 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { Destination, Faq, Partner, Review, Status, Trip, TripStyle } from "./schema";
+import { Destination, Faq, Review, Status, Trip, TripStyle } from "./schema";
 import { destinations as destinationSeed } from "./seed/destinations";
 import { faqs as faqSeed } from "./seed/faqs";
-import { partners as partnerSeed } from "./seed/partners";
 import { reviews as reviewSeed } from "./seed/reviews";
 import { tripStyles as tripStyleSeed } from "./seed/trip-styles";
 import { trips as tripSeed } from "./seed/trips";
@@ -50,17 +49,15 @@ const destinations = z.array(Destination).parse(destinationSeed);
 const trips = z.array(Trip).parse(tripSeed);
 const reviews = z.array(Review).parse(reviewSeed);
 const faqs = z.array(Faq).parse(faqSeed);
-const partners = z.array(Partner).parse(partnerSeed);
 
 const fail = (message: string): never => {
   throw new Error(`Content error: ${message}`);
 };
 
-/** Every trip must point at styles, destinations and (internal) partners that exist. */
+/** Every trip must point at styles and destinations that exist. */
 function assertTripReferences(tripList: Trip[]) {
   const styleIds = new Set(tripStyles.map((s) => s.id));
   const destinationIds = new Set(destinations.map((d) => d.id));
-  const partnerIds = new Set(partners.map((p) => p.id));
 
   for (const trip of tripList) {
     trip.styleIds.forEach(
@@ -69,8 +66,6 @@ function assertTripReferences(tripList: Trip[]) {
     trip.destinationIds.forEach(
       (id) => destinationIds.has(id) || fail(`trip "${trip.id}" uses unknown destination "${id}"`),
     );
-    if (trip.partnerId && !partnerIds.has(trip.partnerId))
-      fail(`trip "${trip.id}" uses unknown partner`);
     if (trip.itinerary.length > 0 && trip.itinerary.length !== trip.durationDays) {
       fail(
         `trip "${trip.id}" has ${trip.itinerary.length} itinerary days but durationDays is ${trip.durationDays}`,
@@ -136,14 +131,3 @@ export async function getFaqs(category?: Faq["category"]) {
 export async function getReviews() {
   return visible(reviews);
 }
-
-/**
- * Aggregate partner facts for trust claims. Only booleans leave this module: the partner records
- * themselves stay internal and must never reach a page.
- */
-export async function getPartnerStatus() {
-  return {
-    allLicensesVerified: partners.length > 0 && partners.every((p) => p.licenseVerified),
-  };
-}
-// Partners are intentionally not exported: they are internal and must never reach a page.

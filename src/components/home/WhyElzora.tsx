@@ -2,8 +2,8 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { Container } from "@/components/ui/Container";
 import { Photo } from "@/components/ui/Photo";
 
-// Editorial split: a tall photograph on one side, the reasons as a numbered list on the other, then
-// the plain explanation of how ELZORA earns. All copy lives in the dictionaries.
+// Editorial split: a tall photograph on one side, the reasons as a numbered list on the other. All
+// copy lives in the dictionaries.
 export function WhyElzora({ dict }: { dict: Dictionary }) {
   const t = dict.home.why;
 
@@ -44,16 +44,6 @@ export function WhyElzora({ dict }: { dict: Dictionary }) {
               </li>
             ))}
           </ol>
-
-          <aside
-            aria-labelledby="transparency-title"
-            className="dark-zone mt-10 rounded-2xl bg-surface p-6 sm:p-8"
-          >
-            <h3 id="transparency-title" className="font-display text-2xl font-semibold text-accent">
-              {t.transparency.title}
-            </h3>
-            <p className="mt-3 text-fg/85">{t.transparency.text}</p>
-          </aside>
         </div>
       </Container>
     </section>

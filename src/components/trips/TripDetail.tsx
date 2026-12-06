@@ -31,7 +31,7 @@ type Props = {
 const h2 = "font-display text-3xl font-semibold sm:text-4xl";
 
 // One trip page, used by the public page and by the signed draft preview. Everything shown comes from the
-// trip in this language only; no price or availability is promised unless a partner confirmed a price.
+// trip in this language only; no price or availability is promised unless a price was confirmed.
 export function TripDetail({ trip, lang, dict, styles, destinations, related, preview }: Props) {
   const t = dict.trips;
   const d = t.detail;

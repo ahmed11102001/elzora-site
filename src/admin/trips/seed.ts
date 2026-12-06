@@ -59,7 +59,6 @@ export function seedRecords(): TripRecord[] {
       destinationIds: trip.destinationIds,
       mainImage: trip.image ? { photoId: trip.image, alt: { en: "", de: "" } } : null,
       gallery: [],
-      partnerId: trip.partnerId ?? null,
       archivedAt: null,
       createdAt: SEEDED_AT,
       createdBy: null,

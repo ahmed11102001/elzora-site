@@ -57,7 +57,6 @@ function readyTrip(): TripRecord {
     styleIds: ["classic"],
     destinationIds: ["giza"],
     mainImage: { photoId: "giza-pyramids", alt: { en: "Pyramids", de: "Pyramiden" } },
-    partnerId: null,
     archivedAt: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     createdBy: null,

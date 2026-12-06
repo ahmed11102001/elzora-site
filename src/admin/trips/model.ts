@@ -103,7 +103,6 @@ export type Translation = TranslationDraft & TranslationState;
 
 export type TripRecord = Omit<TripDraft, "translations"> & {
   id: string; // immutable, independent of every slug
-  partnerId: string | null; // internal only; edited in 7.6, preserved here
   archivedAt: string | null;
   createdAt: string;
   createdBy: string | null;

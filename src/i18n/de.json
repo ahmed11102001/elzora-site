@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "ELZORA — Ägypten, von Einheimischen gestaltet",
-    "description": "Maßgeschneiderte Ägypten-Reisen mit vertrauenswürdigen lokalen Partnern. Sagen Sie uns, was Sie lieben – den Rest gestalten wir."
+    "description": "Maßgeschneiderte Ägypten-Reisen, ganz nach Ihren Wünschen. Sagen Sie uns, was Sie lieben – den Rest gestalten wir."
   },
   "nav": {
     "trips": "Reisen",
@@ -113,7 +113,7 @@
       "included": "Inklusive",
       "notIncluded": "Nicht inklusive",
       "gallery": "Fotos",
-      "priceNoteDefault": "Preis und Verfügbarkeit werden erst zugesagt, wenn wir sie mit unseren lokalen Partnern bestätigt haben.",
+      "priceNoteDefault": "Preis und Verfügbarkeit werden erst zugesagt, wenn wir sie in einem schriftlichen Angebot bestätigt haben.",
       "related": "Das könnte Ihnen auch gefallen",
       "cta": {
         "title": "Machen Sie sie zu Ihrer Reise",
@@ -127,10 +127,9 @@
   "hero": {
     "eyebrow": "Ägypten, von Einheimischen gestaltet",
     "title": "Ägypten ist kein Reiseziel. Es ist eine Reise.",
-    "subtitle": "Sagen Sie uns, was Sie lieben. Unsere lokalen Partner gestalten den Rest, von den Pyramiden bis zum Nil.",
+    "subtitle": "Sagen Sie uns, was Sie lieben. Den Rest gestalten wir, von den Pyramiden bis zum Nil.",
     "journeyCta": "Der Reise folgen",
     "trust": {
-      "licensed": "Lizenzierte lokale Partner",
       "reply": "Antwort innerhalb von 24 Stunden",
       "support": "Support rund um die Uhr"
     }
@@ -198,17 +197,13 @@
     },
     "finale": {
       "title": "Ihr Ägypten wartet",
-      "text": "Sagen Sie uns, was Sie lieben. Unsere lokalen Partner gestalten den Rest.",
+      "text": "Sagen Sie uns, was Sie lieben. Den Rest gestalten wir.",
       "cta": "Meine Reise planen"
     }
   },
   "home": {
     "trust": {
       "label": "Warum Sie uns vertrauen können",
-      "partners": {
-        "title": "Lizenzierte lokale Partner",
-        "text": "Jedes Programm wird von einem lokalen Partnerunternehmen durchgeführt, dessen Lizenz wir geprüft haben."
-      },
       "rating": {
         "title": "Bewertung: {rating} von 5",
         "text": "Aus {count} verifizierten Reisebewertungen"
@@ -259,16 +254,8 @@
         {
           "title": "Persönlicher Kontakt",
           "text": "Schreiben Sie uns, und ein Mensch antwortet. Stellen Sie Ihre Fragen in einfachen Worten, so oft Sie möchten."
-        },
-        {
-          "title": "Sorgfältig gewählte Partner",
-          "text": "Lokale Partnerunternehmen planen und führen Ihr Programm durch, und wir entscheiden selbst, mit welchen wir arbeiten."
         }
-      ],
-      "transparency": {
-        "title": "So verdient ELZORA",
-        "text": "Wir planen und führen die Reisen nicht selbst durch. Das tun lokale Partnerunternehmen, die uns für die vermittelten Reisenden eine Provision zahlen. Fragen Sie uns jederzeit danach."
-      }
+      ]
     },
     "reviews": {
       "eyebrow": "Reisebewertungen",
@@ -287,13 +274,13 @@
     "finalCta": {
       "eyebrow": "Ihr Ägypten",
       "title": "Bereit für Ihr Ägypten?",
-      "text": "Sagen Sie uns, was Sie lieben und wann Sie reisen können. Den Rest gestalten wir mit unseren lokalen Partnern."
+      "text": "Sagen Sie uns, was Sie lieben und wann Sie reisen können. Den Rest gestalten wir für Sie."
     }
   },
   "planner": {
     "meta": {
       "title": "Ihre Reise nach Ägypten planen",
-      "description": "Sagen Sie uns, wann Sie reisen möchten, wer mitkommt und was Sie begeistert. Wir geben Ihre Anfrage an einen passenden lokalen Reisepartner weiter. Keine Zahlung, keine Verpflichtung."
+      "description": "Sagen Sie uns, wann Sie reisen möchten, wer mitkommt und was Sie begeistert. Wir erstellen einen persönlichen Vorschlag für Sie. Keine Zahlung, keine Verpflichtung."
     },
     "confirmationMeta": {
       "title": "Anfrage erhalten"
@@ -304,7 +291,7 @@
       "text": "Beantworten Sie ein paar kurze Fragen, eine nach der anderen. Das dauert etwa zwei Minuten, und hier wird nichts gebucht oder bezahlt.",
       "points": [
         "Keine Zahlung, keine Verpflichtung",
-        "Vermittlung an einen passenden lokalen Reisepartner",
+        "Ein persönlicher Vorschlag für Sie",
         "Ihre Angaben dienen nur der Beantwortung Ihrer Anfrage"
       ]
     },
@@ -521,7 +508,7 @@
       "referenceHint": "Bitte halten Sie sie für jede Nachricht an uns bereit.",
       "nextTitle": "So geht es weiter",
       "next": [
-        "Wir lesen Ihre Anfrage und suchen einen passenden lokalen Reisepartner.",
+        "Wir lesen Ihre Anfrage sorgfältig.",
         "Ein persönlicher Vorschlag wird auf Ihre Reisedaten, Interessen und Ihr Budget abgestimmt.",
         "Wir melden uns per E-Mail, um alles mit Ihnen zu besprechen. Gebucht oder bezahlt wird erst, wenn Sie einem Angebot zustimmen."
       ],
@@ -542,7 +529,7 @@
       "referenceLabel": "Ihre Referenz",
       "nextTitle": "So geht es weiter",
       "next": [
-        "Wir lesen Ihre Anfrage und suchen einen passenden lokalen Reisepartner.",
+        "Wir lesen Ihre Anfrage sorgfältig.",
         "Ein persönlicher Vorschlag wird auf Ihre Reisedaten, Interessen und Ihr Budget abgestimmt.",
         "Wir melden uns per E-Mail, um alles mit Ihnen zu besprechen. Gebucht oder bezahlt wird erst, wenn Sie einem Angebot zustimmen."
       ],

@@ -1,7 +1,7 @@
 # ELZORA — Master Task List
 
 Working name: **ELZORA** (temporary; final brand and domain TBD). Egypt tour lead-gen site for European tourists (EN + DE first).
-Business model: we bring the traveler, partner tour companies build the program, we earn a commission.
+Business model: ELZORA presents itself as the single brand behind every trip. Operators are never named on the site or in the admin (no partners module).
 Primary conversion: **Trip planner request** (and WhatsApp). No online checkout in v1.
 
 **Stack:** Next.js (App Router) + TypeScript (strict) + Tailwind · GSAP + ScrollTrigger · Next.js built-in i18n (proxy + `[lang]`) · headless CMS · Postgres/Supabase · Resend · Vercel.
@@ -52,7 +52,7 @@ Phases 4, 5 and 6 can run in parallel after Phase 3.
 
 - [ ] Final brand name + `.com` domain availability + trademark check (**S**)
 - [ ] Confirm launch markets and languages: EN + DE first, IT/FR later (**S**)
-- [ ] Partner companies: licensed? contract and commission terms in writing. Decision: no specific company names on the site or in the copy (**M**)
+- [ ] Operators: agree terms privately. Decision: no partner or company names on the site, in the copy or in the admin (**M**)
 - [ ] Transparency wording: how we earn, and that the traveler is not charged extra (only if true) (**S**)
 - [ ] Legal entity details for Imprint/Impressum and Privacy Policy (**S**)
 - [ ] **Photo license audit** — every image: source, license, attribution needed? Especially the Library and Sphinx photos with unknown source (**S**)
@@ -97,8 +97,8 @@ empty until the inner pages exist (Phase 7).
 
 - [x] UI primitives: Button, Chip, Card, Section, Container, Modal (native dialog), Accordion (native details), Field + Input/Select/Textarea with aria wiring, Stepper (**M**)
 - [x] Header mobile menu (built; appears automatically once nav items exist in Phase 7) (**M**)
-- [ ] Footer: legal links and partner statement (added in Phase 7 with the legal pages) (**S**)
-- [x] Content model with zod schemas: `TripStyle`, `Destination`, `Trip`, `Review`, `Faq`, internal `Partner`, plus a data layer that validates and cross-checks references (**M**)
+- [ ] Footer: legal links (added in Phase 7 with the legal pages) (**S**)
+- [x] Content model with zod schemas: `TripStyle`, `Destination`, `Trip`, `Review` and `Faq`, plus a data layer that validates and cross-checks references (**M**)
 - [x] Seed content in EN: 3 trips, 6 trip styles, 5 destinations, 6 FAQs, all marked `review` (**M**)
 - [x] Image pipeline: `npm run images`, AVIF + WebP at 3 widths, blur placeholder, credits, license registry (**M**)
 - [x] Reusable `Skeleton` and `TripCardSkeleton` (**S**)
@@ -121,7 +121,7 @@ appears (Phase 7). The Alexandria destination has no photo until a licensed one 
 ## Phase 3 — Light hero & page shell ✅ (code done; real-device measurement pending)
 
 - [x] Hero: H1 _"Egypt isn't a destination. It's a journey."_, one-line sub, primary CTA "Design my trip" (**M**)
-- [x] Trust chips: licensed partners, reply within 24h, 24/7 support (**S**)
+- [x] Trust chips: reply within 24h, 24/7 support (**S**)
 - [x] Hero image: Giza, AVIF/WebP at 3 widths, `<link rel="preload">` for the LCP image, blur placeholder, gradient overlay for legibility (**S**)
 - [x] "Follow the journey ↓" button scrolling to the journey section (**S**)
 - [x] No GSAP and no client JavaScript in the hero (server-rendered) (**S**)
@@ -137,8 +137,7 @@ CSS is about 7 KB gzip.
 
 **Needs your decision before launch:**
 
-- The trust chips are claims. "Licensed local partners" depends on the Phase 0 partner check, and
-  "24/7 support" must be true in practice. Reword them if not.
+- The trust chips are claims. "24/7 support" must be true in practice. Reword it if not.
 - "Design my trip" points to `#planner`, which exists only after Phase 6, so it does not scroll anywhere yet.
 - The hero uses the blue-sky Giza photo. A golden-hour photo would suit the brand better if you find one.
 
@@ -190,7 +189,7 @@ none of it is GSAP.
 Safari, and the real timing of the lazy load. Please test on a real phone and tell me what to adjust.
 
 **Photo licenses:** the Library, Sphinx and Luxor Temple photos have no confirmed license. They are used as
-placeholders (the final photos come from the partner). `npm run build` only warns; set
+placeholders (the final photos come later). `npm run build` only warns; set
 `ENFORCE_IMAGE_LICENSES=true` to make it fail while unconfirmed photos remain.
 
 **If you see the static version instead of the animation:** open the browser console. In development it prints
@@ -204,7 +203,7 @@ to `#planner` (Phase 6).
 
 ## Phase 5 — Home page sections
 
-- [ ] Trust bar: partner licenses, ratings, support, cancellation policy (**S**)
+- [ ] Trust bar: ratings, support, cancellation policy (**S**)
 - [ ] "Choose your journey": Classic · Nile Cruise · Red Sea · Desert & Siwa · Family · Honeymoon (**M**)
 - [ ] Featured trips: cards (days, "from €", highlights) from CMS + skeletons (**M**)
 - [ ] Why us + transparency (how we earn) (**S**)
@@ -243,21 +242,16 @@ to `#planner` (Phase 6).
 - [ ] Legal: **Imprint/Impressum** (needed for Germany; needs real operator data) and the final reviewed legal texts (**M**, needs you)
 - [ ] Content database: migration `0002`, trips/translations/media/redirects tables, lead trip context and status model, `content:seed` and `content:verify` (**L**) _(7.2: written and unit tested; tick it after `db:migrate`, `content:seed` and `content:verify` pass on your database, then set `CONTENT_SOURCE=database`)_
 - [ ] Run the 7.0 checks on your machine: `npm run verify:routing` and `npm run db:check-roles` (**S**, needs you)
-- [ ] Blog scaffold with 2–3 SEO articles ("best time to visit Egypt", "10-day Egypt itinerary") (**M**)
+- ~~Blog scaffold with SEO articles~~ (dropped for now)
 - [ ] Structured data (TouristTrip / Organization / FAQ) (**S**)
 
 **Done when:** every nav link resolves, each page has unique metadata.
 
 ---
 
-## Phase 8 — Ad landing pages
+## Phase 8 — Ad landing pages (dropped for now)
 
-- [ ] `/lp/[campaign]` template: minimal nav, one offer, planner embedded, social proof (**M**)
-- [ ] Per-market versions (DE first) with matching ad copy (**M**)
-- [ ] Fast variant: no journey section, hero + planner above the fold (**S**)
-- [ ] A/B hooks for headline and CTA (**S**)
-
-**Done when:** a landing page loads in under 2 s and tracks conversions.
+Campaign landing pages (`/lp/[campaign]`) are not planned. Ads point to the home page or `/plan-your-trip` with UTM parameters.
 
 ---
 
@@ -315,7 +309,7 @@ See `docs/phase-9/9.0-tracking-and-consent.md` for how it works and how to verif
 - [ ] Soft launch with a small ad budget in one market (**M**)
 - [ ] Review week 1: bounce, planner completion rate, cost per lead (**S**)
 - [ ] Iterate: heatmaps/recordings, headline tests, journey length (**ongoing**)
-- [ ] Backlog: more stations (Luxor Temple at night, Red Sea, Siwa), reviews from real travelers, IT/FR, partner dashboard (**later**)
+- [ ] Backlog: more stations (Luxor Temple at night, Red Sea, Siwa), reviews from real travelers, IT/FR (**later**)
 
 ---
 

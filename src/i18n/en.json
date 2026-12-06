@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "ELZORA — Egypt, designed by locals",
-    "description": "Tailor-made Egypt journeys, built with trusted local partners. Tell us what you love and we design the rest."
+    "description": "Tailor-made Egypt journeys, designed around you. Tell us what you love and we design the rest."
   },
   "nav": {
     "trips": "Trips",
@@ -113,7 +113,7 @@
       "included": "Included",
       "notIncluded": "Not included",
       "gallery": "Photos",
-      "priceNoteDefault": "No price or availability is promised until we confirm it with our local partners.",
+      "priceNoteDefault": "No price or availability is promised until we confirm it in a written offer.",
       "related": "You may also like",
       "cta": {
         "title": "Make it yours",
@@ -127,10 +127,9 @@
   "hero": {
     "eyebrow": "Egypt, designed by locals",
     "title": "Egypt isn’t a destination. It’s a journey.",
-    "subtitle": "Tell us what you love. Our local partners design the rest, from the pyramids to the Nile.",
+    "subtitle": "Tell us what you love. We design the rest, from the pyramids to the Nile.",
     "journeyCta": "Follow the journey",
     "trust": {
-      "licensed": "Licensed local partners",
       "reply": "Reply within 24 hours",
       "support": "24/7 support"
     }
@@ -198,17 +197,13 @@
     },
     "finale": {
       "title": "Your Egypt is waiting",
-      "text": "Tell us what you love. Our local partners design the rest.",
+      "text": "Tell us what you love. We design the rest.",
       "cta": "Design my trip"
     }
   },
   "home": {
     "trust": {
       "label": "Why you can trust us",
-      "partners": {
-        "title": "Licensed local partners",
-        "text": "Each program is run by a local partner company whose license we have verified."
-      },
       "rating": {
         "title": "Rated {rating} out of 5",
         "text": "From {count} verified traveler reviews"
@@ -259,16 +254,8 @@
         {
           "title": "Human support",
           "text": "Write to us and a person answers. Ask your questions in plain words, as often as you need."
-        },
-        {
-          "title": "Carefully chosen partners",
-          "text": "Local partner companies build and run your program, and we choose which ones to work with."
         }
-      ],
-      "transparency": {
-        "title": "How ELZORA earns",
-        "text": "We don’t build or run the trips ourselves. Local partner companies do, and they pay us a commission for the travelers we bring them. You can ask us about it at any time."
-      }
+      ]
     },
     "reviews": {
       "eyebrow": "Traveler reviews",
@@ -287,13 +274,13 @@
     "finalCta": {
       "eyebrow": "Your Egypt",
       "title": "Ready for your Egypt?",
-      "text": "Tell us what you love and when you can travel. We’ll design the rest with our local partners."
+      "text": "Tell us what you love and when you can travel. We’ll design the rest for you."
     }
   },
   "planner": {
     "meta": {
       "title": "Plan your trip to Egypt",
-      "description": "Tell us when you would like to travel, who is coming and what you love. We pass your request to a suitable local tour partner. No payment, no commitment."
+      "description": "Tell us when you would like to travel, who is coming and what you love. We prepare a personal proposal for you. No payment, no commitment."
     },
     "confirmationMeta": {
       "title": "Request received"
@@ -304,7 +291,7 @@
       "text": "Answer a few short questions, one at a time. It takes about two minutes, and nothing is booked or paid here.",
       "points": [
         "No payment, no commitment",
-        "Matched with a suitable local tour partner",
+        "A personal proposal prepared for you",
         "Your details are used only to answer your request"
       ]
     },
@@ -521,7 +508,7 @@
       "referenceHint": "Please keep it for any message to us.",
       "nextTitle": "What happens next",
       "next": [
-        "We read your request and look for a suitable local tour partner.",
+        "We read your request carefully.",
         "A personal proposal is prepared around your dates, interests and budget.",
         "We contact you by email to talk it through. Nothing is booked or paid before you agree to an offer."
       ],
@@ -542,7 +529,7 @@
       "referenceLabel": "Your reference",
       "nextTitle": "What happens next",
       "next": [
-        "We read your request and look for a suitable local tour partner.",
+        "We read your request carefully.",
         "A personal proposal is prepared around your dates, interests and budget.",
         "We contact you by email to talk it through. Nothing is booked or paid before you agree to an offer."
       ],

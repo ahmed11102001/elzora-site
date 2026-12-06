@@ -60,13 +60,12 @@ export const Trip = z.object({
   styleIds: z.array(Slug).min(1),
   destinationIds: z.array(Slug).min(1),
   durationDays: z.number().int().positive(),
-  priceFromEUR: z.number().positive().optional(), // leave empty until a partner confirms a price
+  priceFromEUR: z.number().positive().optional(), // leave empty until the price is confirmed
   highlights: z.array(LocalizedText).default([]),
   itinerary: z.array(ItineraryDay).default([]),
   inclusions: z.array(LocalizedText).default([]),
   exclusions: z.array(LocalizedText).default([]),
   image: PhotoIdSchema.optional(),
-  partnerId: Slug.optional(), // internal only, never rendered
   status: Status,
 });
 
@@ -99,22 +98,11 @@ export const Faq = z.object({
   status: Status,
 });
 
-// INTERNAL registry of partner companies. Never rendered or sent to the browser: the site does not
-// name specific companies.
-export const Partner = z.object({
-  id: Slug,
-  internalName: z.string().min(1),
-  licenseVerified: z.boolean(),
-  commissionNote: z.string().optional(),
-  contactEmail: z.string().email().optional(),
-});
-
 export type TripStyle = z.infer<typeof TripStyle>;
 export type Destination = z.infer<typeof Destination>;
 export type Trip = z.infer<typeof Trip>;
 export type Review = z.infer<typeof Review>;
 export type Faq = z.infer<typeof Faq>;
-export type Partner = z.infer<typeof Partner>;
 
 // Input types (before defaults are applied) for writing seed data.
 export type TripStyleInput = z.input<typeof TripStyle>;
@@ -122,4 +110,3 @@ export type DestinationInput = z.input<typeof Destination>;
 export type TripInput = z.input<typeof Trip>;
 export type ReviewInput = z.input<typeof Review>;
 export type FaqInput = z.input<typeof Faq>;
-export type PartnerInput = z.input<typeof Partner>;

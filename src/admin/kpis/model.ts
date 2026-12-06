@@ -73,7 +73,7 @@ export const DEFINITIONS: { term: string; text: string }[] = [
   },
   {
     term: "Not included",
-    text: "Website visits, bounce rate and ad spend (they arrive with analytics in Phase 9) and a breakdown by partner (it arrives with partners).",
+    text: "Website visits, bounce rate and ad spend (they arrive with analytics in Phase 9).",
   },
 ];
 

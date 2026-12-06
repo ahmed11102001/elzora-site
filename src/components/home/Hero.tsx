@@ -3,7 +3,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Container } from "@/components/ui/Container";
-import { ArrowDown, Chat, Clock, Shield } from "@/components/ui/icons";
+import { ArrowDown, Chat, Clock } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/Photo";
 import { plannerPath } from "@/lib/routes";
 
@@ -12,7 +12,6 @@ import { plannerPath } from "@/lib/routes";
 export function Hero({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const t = dict.hero;
   const trust = [
-    { Icon: Shield, label: t.trust.licensed },
     { Icon: Clock, label: t.trust.reply },
     { Icon: Chat, label: t.trust.support },
   ];

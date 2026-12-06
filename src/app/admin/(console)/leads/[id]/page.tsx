@@ -174,7 +174,7 @@ export default async function Page({
                       <strong>{STATUS_LABEL[item.toStatus]}</strong>
                     </p>
                   )}
-                  {item.kind === "assignment" && <p>Assigned to a partner.</p>}
+                  {item.kind === "assignment" && <p>Assigned.</p>}
                   {item.kind === "note" && <p className="whitespace-pre-wrap">{item.text}</p>}
                 </li>
               ))}

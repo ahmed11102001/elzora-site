@@ -16,13 +16,6 @@ const update = process.argv.includes("--update");
 const dryRun = process.argv.includes("--dry-run");
 
 const trips = z.array(Trip).parse(tripSeed);
-const unsupported = trips.filter((trip) => trip.partnerId);
-if (unsupported.length > 0) {
-  console.error(
-    `Trips with a partnerId cannot be imported yet (partners arrive in 7.6): ${unsupported.map((t) => t.id).join(", ")}`,
-  );
-  process.exit(1);
-}
 const records = trips.map((trip, index) => toTripRecord(trip, index));
 assertUniqueSlugs(records);
 

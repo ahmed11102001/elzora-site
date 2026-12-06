@@ -227,7 +227,7 @@ export function TripEditor(props: TripEditorProps) {
             inputMode="decimal"
             min={0}
             value={draft.priceFromEUR ?? ""}
-            hint="Leave empty until a partner confirms a price."
+            hint="Leave empty until the price is confirmed."
             onChange={(e) =>
               patch({ priceFromEUR: e.target.value === "" ? null : Number(e.target.value) })
             }

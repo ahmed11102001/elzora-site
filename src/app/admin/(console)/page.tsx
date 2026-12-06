@@ -36,7 +36,7 @@ export default async function OverviewPage() {
     <>
       <PageHeader
         title="Overview"
-        description={`Signed in as ${user.email} (${role}). This is the operations dashboard: trips, leads, partners and KPIs. The website itself is not edited here.`}
+        description={`Signed in as ${user.email} (${role}). This is the operations dashboard: trips, leads and KPIs. The website itself is not edited here.`}
       />
 
       <section aria-labelledby="status-title" className="mb-8">
@@ -100,14 +100,13 @@ export default async function OverviewPage() {
             </Link>
           </div>
           <div>
-            <p className="font-semibold">Leads, partners, KPIs</p>
+            <p className="font-semibold">Leads and KPIs</p>
             <p className="mt-0.5 text-sm text-ink/65">
-              Follow up requests from the trip planner, manage partners privately and read the
-              numbers (milestones 7.5 to 7.7).
+              Follow up requests from the trip planner and read the numbers (milestones 7.5 and
+              7.7).
             </p>
             <p className="mt-3 flex gap-2">
               <Badge tone="soon">7.5</Badge>
-              <Badge tone="soon">7.6</Badge>
               <Badge tone="soon">7.7</Badge>
             </p>
           </div>

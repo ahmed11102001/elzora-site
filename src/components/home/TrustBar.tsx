@@ -14,8 +14,6 @@ type TrustItem = {
 type TrustBarProps = {
   lang: Locale;
   dict: Dictionary;
-  /** True only when every partner in the internal registry has a verified license. */
-  partnersVerified: boolean;
   /** Real average from verified, published reviews. Null until enough of them exist. */
   rating: { average: number; count: number } | null;
   /** Set only when NEXT_PUBLIC_WHATSAPP_NUMBER is configured. */
@@ -24,13 +22,12 @@ type TrustBarProps = {
   cancellationPublished: boolean;
 };
 
-// A compact strip of claims. Every claim is tied to something that exists (a verified partner
-// license, real reviews, a configured WhatsApp number, a published cancellation answer). A claim
+// A compact strip of claims. Every claim is tied to something that exists (real reviews, a
+// configured WhatsApp number, a published cancellation answer). A claim
 // without that support is not rendered, and the whole bar disappears when none is supported.
 export function TrustBar({
   lang,
   dict,
-  partnersVerified,
   rating,
   whatsappUrl,
   cancellationPublished,
@@ -38,9 +35,6 @@ export function TrustBar({
   const t = dict.home.trust;
   const items: TrustItem[] = [];
 
-  if (partnersVerified) {
-    items.push({ key: "partners", Icon: Shield, ...t.partners });
-  }
   if (rating) {
     items.push({
       key: "rating",

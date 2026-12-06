@@ -6,7 +6,6 @@ export const PERMISSIONS = [
   "trips.publish",
   "leads.manage",
   "leads.export",
-  "partners.manage",
   "kpi.read",
   "users.manage",
 ] as const;
@@ -18,14 +17,7 @@ const GRANTS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
   // Admin is added when a second person exists (document D9). Until then it grants nothing
   // dangerous: no user management. Adjust here, not in pages.
-  admin: [
-    "trips.manage",
-    "trips.publish",
-    "leads.manage",
-    "leads.export",
-    "partners.manage",
-    "kpi.read",
-  ],
+  admin: ["trips.manage", "trips.publish", "leads.manage", "leads.export", "kpi.read"],
 };
 
 export const can = (role: Role, permission: Permission): boolean =>

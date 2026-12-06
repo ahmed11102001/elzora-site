@@ -87,7 +87,7 @@ prototype/             standalone journey prototype (reference for Phase 4)
 ## Content model
 
 All CMS-style content is described in `src/content/schema.ts` (zod): `TripStyle`, `Destination`,
-`Trip` (with itinerary days), `Review`, `Faq` and an internal `Partner` registry. Pages read it through
+`Trip` (with itinerary days), `Review` and `Faq`. Pages read it through
 `src/content/index.ts` (`getTrips()`, `getTrip(id)`, `getDestinations()`, `getFaqs()`, ...), which
 validates the data and cross-checks references (unknown style, wrong day numbers, ...) at build time.
 
@@ -98,8 +98,7 @@ validates the data and cross-checks references (unknown style, wrong day numbers
   In development (`next dev`) `review` content is shown too, so the full page can be reviewed before
   approval (`draft` also needs `SHOW_DRAFT_CONTENT=true`). Pre-launch, `review` content is served in production too (see `visibleStatuses` in `src/content/index.ts`; switch it back to `published` only before launch). The home page shows a development-only
   placeholder where there are no real reviews.
-- No reviews are seeded on purpose, and prices are empty until a partner confirms them.
-- Partners are internal: the `Partner` registry is never exported to pages and no company is named.
+- No reviews are seeded on purpose, and prices are empty until they are confirmed.
 
 ## Photos
 
