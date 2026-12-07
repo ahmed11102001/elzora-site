@@ -15,6 +15,10 @@ import {
 import { checkTrip } from "@/admin/trips/readiness";
 import { getTripStore } from "@/admin/trips/store";
 import { DESTINATION_OPTIONS, PHOTO_OPTIONS, STYLE_OPTIONS } from "@/admin/trips/taxonomy";
+import { supabaseConfig } from "@/admin/config";
+import { adminDatabaseConfigured } from "@/admin/db/sql";
+import { listUploadedPhotos } from "@/admin/media/library";
+import { mediaConfig } from "@/admin/media/storage";
 import { TripEditor } from "@/admin/trips/TripEditor";
 import { WorkflowPanel } from "@/admin/trips/WorkflowPanel";
 
@@ -43,6 +47,7 @@ export default async function Page({
   const query = await searchParams;
 
   const store = getTripStore();
+  const uploadedPhotos = await listUploadedPhotos().catch(() => []);
   const trip = await store.get(safeDecode(id));
   if (!trip) notFound();
 
@@ -105,7 +110,11 @@ export default async function Page({
             initialTab={initialTab}
             styles={STYLE_OPTIONS}
             destinations={DESTINATION_OPTIONS}
-            photos={PHOTO_OPTIONS}
+            photos={[...uploadedPhotos, ...PHOTO_OPTIONS]}
+            upload={{
+              supabase: supabaseConfig(),
+              enabled: mediaConfig() !== null && adminDatabaseConfigured(),
+            }}
             budgetCategories={[...BUDGET_CATEGORIES]}
             persistent={store.persistent}
           />

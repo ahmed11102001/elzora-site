@@ -23,6 +23,7 @@ export type AuditEvent = {
     | "trip.publish"
     | "trip.unpublish"
     | "trip.preview"
+    | "media.upload"
     | "lead.status"
     | "lead.note"
     | "lead.followup"

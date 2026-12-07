@@ -13,6 +13,7 @@ import { Container } from "@/components/ui/Container";
 import { Check, Clock } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/Photo";
 import { TripCard } from "@/components/trips/TripCard";
+import { absolutePhotoUrl } from "@/lib/media/uploaded";
 import { plannerPath, routePath } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
 import { tripPublicPath } from "@/lib/trip-paths";
@@ -50,6 +51,7 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
   const url = `${siteUrl}${tripPublicPath(lang, trip.slug)}`;
   const plan = `${plannerPath(lang)}?trip=${encodeURIComponent(trip.slug)}`;
 
+  const structuredImage = trip.image ? absolutePhotoUrl(trip.image.photoId, 1280, siteUrl) : null;
   const structured = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
@@ -57,7 +59,7 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
     description: trip.summary,
     url,
     inLanguage: lang,
-    ...(trip.image ? { image: `${siteUrl}/images/${trip.image.photoId}-1280.webp` } : {}),
+    ...(structuredImage ? { image: structuredImage } : {}),
     ...(trip.itinerary.length > 0
       ? {
           itinerary: {

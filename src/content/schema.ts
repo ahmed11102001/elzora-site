@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import manifest from "./images.generated.json";
+import { isUploadedPhotoId, type UploadedPhotoId } from "@/lib/media/uploaded";
 
 /**
  * Content model. Everything the site shows from a CMS is described here, validated with zod and
@@ -24,7 +25,13 @@ export const Status = z.enum(["draft", "review", "published"]);
 export type Status = z.infer<typeof Status>;
 
 const photoIds = Object.keys(manifest) as [keyof typeof manifest, ...(keyof typeof manifest)[]];
-export const PhotoIdSchema = z.enum(photoIds);
+// A photo is either one of the pipeline photos (the manifest) or a photo uploaded from the dashboard
+// (`up-<16 hex>`, see src/lib/media/uploaded.ts).
+const uploadedPhotoId = z.custom<UploadedPhotoId>(
+  (value) => typeof value === "string" && isUploadedPhotoId(value),
+  "not a valid photo id",
+);
+export const PhotoIdSchema = z.union([z.enum(photoIds), uploadedPhotoId]);
 
 export const TripStyle = z.object({
   id: Slug,

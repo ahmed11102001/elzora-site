@@ -4,7 +4,9 @@ import { useActionState, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Badge, Card, buttonClass } from "../ui/primitives";
 import { AreaField, CheckField, InputField, SelectField } from "../ui/fields";
+import { PhotoUploader, type SupabasePublic } from "../media/PhotoUploader";
 import { saveTrip, type SaveState } from "./actions";
+import { photoThumb, type PhotoOption } from "./taxonomy";
 import { LIMITS, SEO_GUIDE, emptyDay, emptyTranslation } from "./constants";
 import type {
   BudgetCategory,
@@ -21,7 +23,6 @@ import type {
 // delete…) are separate forms rendered by the page: they are not part of "Save".
 
 type Option = { id: string; label: string };
-type PhotoOption = { id: string; credit: string; licensed: boolean };
 
 export type TripEditorProps = {
   tripId: string;
@@ -31,6 +32,8 @@ export type TripEditorProps = {
   styles: Option[];
   destinations: Option[];
   photos: PhotoOption[];
+  /** Photo upload: public Supabase settings and whether the server side is set up. */
+  upload: { supabase: SupabasePublic | null; enabled: boolean };
   budgetCategories: BudgetCategory[];
   persistent: boolean;
 };
@@ -127,7 +130,7 @@ function PhotoPicker({
         <div className="flex items-center gap-3 text-xs text-ink/65">
           {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of a local file */}
           <img
-            src={`/images/${chosen.id}-640.webp`}
+            src={photoThumb(chosen.id)}
             alt=""
             width={96}
             height={64}
@@ -144,7 +147,8 @@ function PhotoPicker({
 }
 
 export function TripEditor(props: TripEditorProps) {
-  const { tripId, initial, statuses, styles, destinations, photos, budgetCategories } = props;
+  const { tripId, initial, statuses, styles, destinations, budgetCategories } = props;
+  const [photos, setPhotos] = useState<PhotoOption[]>(props.photos);
   const [draft, setDraft] = useState<TripDraft>(initial);
   const [tab, setTab] = useState<Locale>(props.initialTab);
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrip, {});
@@ -291,9 +295,14 @@ export function TripEditor(props: TripEditorProps) {
       <Card className="grid gap-5">
         <h2 className="font-display text-2xl font-semibold">Images</h2>
         <p className="-mt-3 text-sm text-ink/65">
-          Choose from the site’s photo library. Uploading new photos arrives with storage in 7.4C.
-          Every published image needs alt text in each language.
+          Choose from the photo library or upload a new photo. Every published image needs alt text
+          in each language.
         </p>
+        <PhotoUploader
+          supabase={props.upload.supabase}
+          enabled={props.upload.enabled}
+          onUploaded={(photo) => setPhotos((list) => [photo, ...list])}
+        />
         <PhotoPicker
           id="mainImage"
           label="Main image"
@@ -305,7 +314,9 @@ export function TripEditor(props: TripEditorProps) {
               mainImage: photoId
                 ? {
                     photoId: photoId as MediaRef["photoId"],
-                    alt: draft.mainImage?.alt ?? { en: "", de: "" },
+                    alt:
+                      draft.mainImage?.alt ??
+                      photos.find((p) => p.id === photoId)?.alt ?? { en: "", de: "" },
                   }
                 : null,
             })

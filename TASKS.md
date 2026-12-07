@@ -249,6 +249,14 @@ to `#planner` (Phase 6).
 
 ---
 
+## Phase 7.8 — Photo uploads from the dashboard
+
+- [x] Upload to Supabase Storage with automatic AVIF/WebP sizes, alt text per language and credit (see `docs/phase-7/7.8-photo-uploads.md`)
+- [ ] Setup on your side: `SUPABASE_SERVICE_ROLE_KEY` on the dashboard, `NEXT_PUBLIC_SUPABASE_URL` on the public site, `npm run media:setup`, `npm install sharp`
+- [ ] Media library page, delete or replace a photo (**later**)
+
+---
+
 ## Phase 8 — Ad landing pages (dropped for now)
 
 Campaign landing pages (`/lp/[campaign]`) are not planned. Ads point to the home page or `/plan-your-trip` with UTM parameters.

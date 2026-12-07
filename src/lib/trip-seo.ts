@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { TripView } from "@/content/trips-public";
 import { defaultLocale, locales } from "@/i18n/config";
+import { photoFileUrl } from "./media/uploaded";
 import { tripPublicPath } from "./trip-paths";
 
 /**
@@ -19,6 +20,7 @@ export function tripMetadata(trip: TripView): Metadata {
   if (fallback) languages["x-default"] = languages[fallback];
 
   const image = trip.ogImage ?? trip.image?.photoId;
+  const ogImageUrl = image ? photoFileUrl(image, 1280, "webp") : null;
   return {
     title,
     description,
@@ -33,10 +35,8 @@ export function tripMetadata(trip: TripView): Metadata {
       description,
       locale: trip.lang === "de" ? "de_DE" : "en_GB",
       url: tripPublicPath(trip.lang, trip.slug),
-      ...(image
-        ? { images: [{ url: `/images/${image}-1280.webp`, alt: trip.image?.alt || title }] }
-        : {}),
+      ...(ogImageUrl ? { images: [{ url: ogImageUrl, alt: trip.image?.alt || title }] } : {}),
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description },
+    twitter: { card: ogImageUrl ? "summary_large_image" : "summary", title, description },
   };
 }

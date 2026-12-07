@@ -1,4 +1,5 @@
 import "server-only";
+import { uploadedLicenses } from "../media/library";
 import { locales, type TripRecord } from "./model";
 import { photoLicensed } from "./taxonomy";
 import type { ReadinessContext } from "./readiness";
@@ -14,9 +15,20 @@ export async function readinessContext(
     const slug = trip.translations[locale]?.slug;
     if (slug && (await store.slugTaken(locale, slug, trip.id))) taken.add(`${locale}:${slug}`);
   }
+  // Uploaded photos keep their licence in the database; pipeline photos in the manifest.
+  const photoIds = [
+    trip.mainImage?.photoId,
+    ...trip.gallery.map((g) => g.photoId),
+    ...locales.map((l) => trip.translations[l]?.ogImage),
+  ].filter((id): id is string => typeof id === "string");
+  const uploaded = await uploadedLicenses(photoIds);
   return {
     slugTaken: (locale, slug) => taken.has(`${locale}:${slug}`),
-    imageLicense: photoLicensed,
+    imageLicense: (id) => {
+      const status = uploaded.get(id);
+      if (status === undefined) return photoLicensed(id);
+      return status === "confirmed" ? "ok" : "unconfirmed";
+    },
     enforceLicenses: process.env.ENFORCE_IMAGE_LICENSES === "true",
   };
 }

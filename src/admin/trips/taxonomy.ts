@@ -1,6 +1,7 @@
 // Code-managed taxonomies the editor offers (plan section 6.5: no dashboard CRUD for these).
 // Read straight from the seed files so the dashboard sees every option, whatever its status.
 import manifest from "@/content/images.generated.json";
+import { photoFileUrl } from "@/lib/media/uploaded";
 import { destinations } from "@/content/seed/destinations";
 import { tripStyles } from "@/content/seed/trip-styles";
 
@@ -12,9 +13,15 @@ export const DESTINATION_OPTIONS: Option[] = destinations.map((d) => ({
   label: d.name.en,
 }));
 
-export type PhotoOption = { id: string; credit: string; licensed: boolean };
+export type PhotoOption = {
+  id: string;
+  credit: string;
+  licensed: boolean;
+  /** Alt text saved with an uploaded photo, offered as the starting point on a trip. */
+  alt?: { en: string; de: string };
+};
 
-/** Photos that exist in the image pipeline. 7.4C replaces this with media_assets and signed uploads. */
+/** Photos of the image pipeline. Photos uploaded from the dashboard are added by the page (media/library). */
 export const PHOTO_OPTIONS: PhotoOption[] = Object.entries(manifest).map(([id, entry]) => ({
   id,
   credit: entry.credit,
@@ -27,5 +34,5 @@ export const photoLicensed = (id: string): "ok" | "unconfirmed" | "unknown" => {
   return entry.status === "ok" ? "ok" : "unconfirmed";
 };
 
-/** Small preview used in the editor. The files come from `npm run images` and are served on every host. */
-export const photoThumb = (id: string) => `/images/${id}-640.webp`;
+/** Small preview used in the editor: a local file for pipeline photos, a Storage address for uploads. */
+export const photoThumb = (id: string) => photoFileUrl(id, 640, "webp") ?? "";

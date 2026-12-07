@@ -1,9 +1,17 @@
 import { preload } from "react-dom";
 import manifest from "@/content/images.generated.json";
+import {
+  UPLOAD_WIDTHS,
+  isUploadedPhotoId,
+  photoFileUrl,
+  type UploadedPhotoId,
+} from "@/lib/media/uploaded";
 import { cn } from "@/lib/utils";
 
-// Ids come from assets/images.json after `npm run images`.
-export type PhotoId = keyof typeof manifest;
+// Pipeline ids come from assets/images.json after `npm run images`. Uploaded ids (`up-<hex>`) come from
+// the dashboard and live in Supabase Storage, at addresses derived from the id alone.
+export type PipelinePhotoId = keyof typeof manifest;
+export type PhotoId = PipelinePhotoId | UploadedPhotoId;
 
 type PhotoProps = {
   id: PhotoId;
@@ -29,6 +37,20 @@ export function Photo({
   imgClassName,
   imgStyle,
 }: PhotoProps) {
+  if (isUploadedPhotoId(id)) {
+    return (
+      <UploadedPhoto
+        id={id}
+        alt={alt}
+        sizes={sizes}
+        priority={priority}
+        eager={eager}
+        className={className}
+        imgClassName={imgClassName}
+        imgStyle={imgStyle}
+      />
+    );
+  }
   const m = manifest[id];
   const srcSet = (ext: "avif" | "webp") =>
     m.widths.map((w) => `/images/${id}-${w}.${ext} ${w}w`).join(", ");
@@ -60,6 +82,54 @@ export function Photo({
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
         style={{ backgroundImage: `url(${m.blur})`, backgroundSize: "cover", ...imgStyle }}
+        className={cn("h-full w-full object-cover", imgClassName)}
+      />
+    </picture>
+  );
+}
+
+// A photo uploaded from the dashboard: three widths in AVIF and WebP at fixed Storage addresses (see
+// src/lib/media/uploaded.ts). There is no blur placeholder (the dashboard stores none), so the box keeps a
+// neutral colour until the image arrives. Width and height are not set: callers size the box.
+function UploadedPhoto({
+  id,
+  alt,
+  sizes,
+  priority,
+  eager,
+  className,
+  imgClassName,
+  imgStyle,
+}: PhotoProps & { id: UploadedPhotoId; sizes: string; priority: boolean; eager: boolean }) {
+  const srcSet = (ext: "avif" | "webp") =>
+    UPLOAD_WIDTHS.map((w) => `${photoFileUrl(id, w, ext)} ${w}w`).join(", ");
+  const fallback = photoFileUrl(id, 1280, "webp");
+  // Without the Supabase address there is nothing to show; the caller's box stays empty.
+  if (!fallback) return <div className={cn("block overflow-hidden", className)} />;
+
+  if (priority) {
+    preload(photoFileUrl(id, 1280, "avif") ?? fallback, {
+      as: "image",
+      type: "image/avif",
+      imageSrcSet: srcSet("avif"),
+      imageSizes: sizes,
+      fetchPriority: "high",
+    });
+  }
+
+  return (
+    <picture className={cn("block overflow-hidden", className)}>
+      <source type="image/avif" srcSet={srcSet("avif")} sizes={sizes} />
+      <source type="image/webp" srcSet={srcSet("webp")} sizes={sizes} />
+      {/* Plain <img> on purpose, like the pipeline photos: the files are already optimised. */}
+      <img
+        src={fallback}
+        alt={alt}
+        sizes={sizes}
+        loading={priority || eager ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        style={{ backgroundColor: "rgb(127 127 127 / 0.15)", ...imgStyle }}
         className={cn("h-full w-full object-cover", imgClassName)}
       />
     </picture>
