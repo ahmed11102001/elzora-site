@@ -253,7 +253,7 @@ to `#planner` (Phase 6).
 
 - [x] Upload to Supabase Storage with automatic AVIF/WebP sizes, alt text per language and credit (see `docs/phase-7/7.8-photo-uploads.md`)
 - [ ] Setup on your side: `SUPABASE_SERVICE_ROLE_KEY` on the dashboard, `NEXT_PUBLIC_SUPABASE_URL` on the public site, `npm run media:setup`, `npm install sharp`
-- [ ] Media library page, delete or replace a photo (**later**)
+- [x] Media library (`/media`): edit texts, replace the file, crop, delete (7.9)
 
 ---
 

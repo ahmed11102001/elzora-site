@@ -19,7 +19,13 @@ type Props = {
   supabase: SupabasePublic | null;
   /** False when the server has no service key or database: the panel explains what is missing. */
   enabled: boolean;
-  onUploaded: (photo: PhotoOption) => void;
+  onUploaded: (photo: PhotoOption, updatedTrips: number) => void;
+  /** Replacing: the id of the photo whose trips switch to the new file. */
+  replaces?: string;
+  /** Starting values for the texts (the photo being replaced). */
+  initial?: { altEn: string; altDe: string; credit: string; source: string };
+  title?: string;
+  buttonLabel?: string;
 };
 
 /** Reads the pixel size in the browser, so a too-small image is refused before it is uploaded. */
@@ -43,13 +49,21 @@ const noEnter = (e: React.KeyboardEvent) => {
   if (e.key === "Enter") e.preventDefault();
 };
 
-export function PhotoUploader({ supabase, enabled, onUploaded }: Props) {
+export function PhotoUploader({
+  supabase,
+  enabled,
+  onUploaded,
+  replaces,
+  initial,
+  title = "Upload a new photo",
+  buttonLabel = "Upload photo",
+}: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [altEn, setAltEn] = useState("");
-  const [altDe, setAltDe] = useState("");
-  const [credit, setCredit] = useState("");
-  const [source, setSource] = useState("");
+  const [altEn, setAltEn] = useState(initial?.altEn ?? "");
+  const [altDe, setAltDe] = useState(initial?.altDe ?? "");
+  const [credit, setCredit] = useState(initial?.credit ?? "");
+  const [source, setSource] = useState(initial?.source ?? "");
   const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -67,10 +81,10 @@ export function PhotoUploader({ supabase, enabled, onUploaded }: Props) {
 
   const reset = () => {
     setFile(null);
-    setAltEn("");
-    setAltDe("");
-    setCredit("");
-    setSource("");
+    setAltEn(initial?.altEn ?? "");
+    setAltDe(initial?.altDe ?? "");
+    setCredit(initial?.credit ?? "");
+    setSource(initial?.source ?? "");
     setRights(false);
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -81,7 +95,8 @@ export function PhotoUploader({ supabase, enabled, onUploaded }: Props) {
     if (!file || !supabase) return setError("Choose a photo first.");
     const early = checkUploadCandidate(file);
     if (early) return setError(early);
-    if (!altEn.trim() || !altDe.trim()) return setError("Write the alt text in English and German.");
+    if (!altEn.trim() || !altDe.trim())
+      return setError("Write the alt text in English and German.");
     if (!credit.trim()) return setError("Write who took the photo or where it comes from.");
     if (!rights) return setError("Confirm that you may use this photo on the website.");
 
@@ -112,11 +127,16 @@ export function PhotoUploader({ supabase, enabled, onUploaded }: Props) {
         credit,
         source,
         rights,
+        ...(replaces ? { replaces } : {}),
       });
       if (!finished.ok) throw new Error(finished.error);
 
-      onUploaded(finished.photo);
-      setDone("Photo uploaded and added to the library. Choose it below.");
+      onUploaded(finished.photo, finished.updatedTrips);
+      setDone(
+        replaces
+          ? `Photo uploaded. ${finished.updatedTrips} trip${finished.updatedTrips === 1 ? "" : "s"} now show the new photo.`
+          : "Photo uploaded and added to the library. Choose it below.",
+      );
       reset();
     } catch (e) {
       setError(e instanceof Error ? e.message : "The upload failed. Try again.");
@@ -131,7 +151,7 @@ export function PhotoUploader({ supabase, enabled, onUploaded }: Props) {
       onKeyDown={noEnter}
       disabled={busy}
     >
-      <legend className="px-2 text-sm font-semibold">Upload a new photo</legend>
+      <legend className="px-2 text-sm font-semibold">{title}</legend>
       <div className="grid gap-1">
         <label htmlFor="photo-file" className="text-sm font-semibold text-ink">
           Photo file
@@ -200,7 +220,7 @@ export function PhotoUploader({ supabase, enabled, onUploaded }: Props) {
       )}
       <div>
         <button type="button" className={buttonClass("primary")} onClick={upload}>
-          {busy ? "Uploading…" : "Upload photo"}
+          {busy ? "Uploading…" : buttonLabel}
         </button>
       </div>
     </fieldset>
