@@ -16,11 +16,13 @@ export async function readinessContext(
     if (slug && (await store.slugTaken(locale, slug, trip.id))) taken.add(`${locale}:${slug}`);
   }
   // Uploaded photos keep their licence in the database; pipeline photos in the manifest.
-  const photoIds = [
-    trip.mainImage?.photoId,
-    ...trip.gallery.map((g) => g.photoId),
-    ...locales.map((l) => trip.translations[l]?.ogImage),
-  ].filter((id): id is string => typeof id === "string");
+  const photoIds: string[] = [];
+  const addPhoto = (id: string | null | undefined) => {
+    if (id) photoIds.push(id);
+  };
+  addPhoto(trip.mainImage?.photoId);
+  trip.gallery.forEach((g) => addPhoto(g.photoId));
+  locales.forEach((l) => addPhoto(trip.translations[l]?.ogImage));
   const uploaded = await uploadedLicenses(photoIds);
   return {
     slugTaken: (locale, slug) => taken.has(`${locale}:${slug}`),

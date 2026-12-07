@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 import {
   TRIP_MEDIA_BUCKET,
   UPLOAD_LIMITS,
@@ -88,7 +88,7 @@ export async function processUpload(
     const source = sharp(input, {
       limitInputPixels: UPLOAD_LIMITS.maxWidth * UPLOAD_LIMITS.maxHeight,
     });
-    let meta: sharp.Metadata;
+    let meta: Metadata;
     try {
       meta = await source.metadata();
     } catch {
