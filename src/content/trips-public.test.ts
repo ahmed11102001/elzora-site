@@ -51,7 +51,7 @@ describe("trip views", () => {
     assert.equal(de.slugs.de, de.slug);
     assert.notEqual(de.slugs.de, de.slugs.en);
   });
-  it("puts featured trips first", () => {
+  it("keeps the editor order and does not move featured trips", () => {
     const list = viewsFor(
       [
         { ...seed[1], featured: false },
@@ -60,7 +60,8 @@ describe("trip views", () => {
       "en",
       withReview,
     );
-    assert.equal(list[0].id, seed[0].id);
+    assert.equal(list[0].id, seed[1].id);
+    assert.equal(list[1].id, seed[0].id);
   });
 });
 

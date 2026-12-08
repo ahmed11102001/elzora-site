@@ -10,7 +10,7 @@ import {
   type TripRecord,
 } from "./model";
 
-export type Issue = { code: string; field: string; message: string };
+export type Issue = { code: string; field: string; message: string; locale?: Locale };
 export type Readiness = { blockers: Issue[]; warnings: Issue[] };
 
 export type ReadinessContext = {
@@ -37,6 +37,7 @@ export function itineraryIssues(
       issues.push({
         code: "itinerary.order",
         field: "itinerary",
+        locale,
         message: `${LANGUAGE[locale]} itinerary: day numbers must be 1, 2, 3… in order (found ${day.dayNumber} at position ${index + 1}).`,
       });
     }
@@ -44,6 +45,7 @@ export function itineraryIssues(
       issues.push({
         code: "itinerary.text",
         field: "itinerary",
+        locale,
         message: `${LANGUAGE[locale]} itinerary: day ${index + 1} needs a title and a description.`,
       });
     }
@@ -67,6 +69,7 @@ export function checkTranslation(
         {
           code: "translation.missing",
           field: "translation",
+          locale,
           message: `No ${language} translation yet.`,
         },
       ],
@@ -74,9 +77,9 @@ export function checkTranslation(
     };
   }
   const block = (code: string, field: string, message: string) =>
-    blockers.push({ code, field, message: `${language}: ${message}` });
+    blockers.push({ code, field, locale, message: `${language}: ${message}` });
   const warn = (code: string, field: string, message: string) =>
-    warnings.push({ code, field, message: `${language}: ${message}` });
+    warnings.push({ code, field, locale, message: `${language}: ${message}` });
 
   // Needed to leave "draft" at all.
   if (!translation.title) block("title.missing", "title", "add a title.");

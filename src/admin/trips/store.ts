@@ -6,6 +6,7 @@ import { adminDatabaseConfigured } from "../db/sql";
 import { postgresTripStore } from "./postgres-store";
 import { seedRecords } from "./seed";
 import type { Locale, TripRecord } from "./model";
+import { applyUpdates, type OrderingUpdate } from "./ordering";
 
 export interface TripStore {
   /** False for the in-memory store: the dashboard shows a warning so nobody trusts it with real work. */
@@ -17,6 +18,8 @@ export interface TripStore {
   /** Replaces a record. Returns false when it no longer exists. */
   replace(record: TripRecord): Promise<boolean>;
   remove(id: string): Promise<boolean>;
+  /** Changes only the order and/or featured flag of trips, all or nothing. `by` is recorded as the editor. */
+  updateOrdering(updates: OrderingUpdate[], by: string | null): Promise<void>;
   /** True when another trip (not `exceptId`) already uses this slug in this language. */
   slugTaken(locale: Locale, slug: string, exceptId?: string): Promise<boolean>;
 }
@@ -59,6 +62,16 @@ const memoryStore: TripStore = {
   },
   async remove(id) {
     return memory().delete(id);
+  },
+  async updateOrdering(updates, by) {
+    const map = memory();
+    const changed = applyUpdates(
+      updates.flatMap((u) => map.get(u.id) ?? []),
+      updates,
+    );
+    const stamp = new Date().toISOString();
+    for (const record of changed)
+      map.set(record.id, { ...record, updatedAt: stamp, updatedBy: by });
   },
   async slugTaken(locale, slug, exceptId) {
     for (const record of memory().values()) {

@@ -110,15 +110,13 @@ export function toView(
   };
 }
 
-/** Visible trips of one language: featured first, then the editor's order. */
+/** Visible trips of one language, in the editor's order (the dashboard's drag-and-drop order). */
 export function viewsFor(
   trips: PublicTrip[],
   locale: Locale,
   allowed: readonly Status[],
 ): TripView[] {
-  return trips
-    .flatMap((trip) => toView(trip, locale, allowed) ?? [])
-    .sort((a, b) => Number(b.featured) - Number(a.featured));
+  return trips.flatMap((trip) => toView(trip, locale, allowed) ?? []);
 }
 
 // ------------------------------------------------------------------------- filters (listing page)

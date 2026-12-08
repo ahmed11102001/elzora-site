@@ -210,6 +210,23 @@ export const postgresTripStore: TripStore = {
     return rows.length > 0;
   },
 
+  async updateOrdering(updates, by) {
+    if (updates.length === 0) return;
+    const editor = uuidOrNull(by);
+    await adminSql().begin(async (tx) => {
+      for (const u of updates) {
+        if (!isUuid(u.id)) continue;
+        // COALESCE keeps the current value for a field that is not part of this update.
+        await tx`
+          UPDATE trips SET
+            sort_order = COALESCE(${u.sortOrder ?? null}::integer, sort_order),
+            featured = COALESCE(${u.featured ?? null}::boolean, featured),
+            updated_by = ${editor}
+          WHERE id = ${u.id}`;
+      }
+    });
+  },
+
   async slugTaken(locale, slug, exceptId) {
     const except = uuidOrNull(exceptId ?? null);
     // Taken by another trip's translation, or reserved by another trip's redirect: an old URL is never

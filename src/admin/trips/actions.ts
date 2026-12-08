@@ -19,6 +19,7 @@ import {
   type TripRecord,
 } from "./model";
 import { checkTranslation } from "./readiness";
+import { nextStep, parseStep } from "./wizard";
 import { getTripStore } from "./store";
 import { DESTINATION_OPTIONS, STYLE_OPTIONS } from "./taxonomy";
 
@@ -192,7 +193,10 @@ export async function saveTrip(_state: SaveState, formData: FormData): Promise<S
   // A published language is live: its edit (or a slug change) must reach the public site now.
   if (anyPublished(updated)) refreshPublicSite(updated.id);
   const tab = formData.get("tab");
-  return go(id.data, { msg: "saved", tab: tab === "de" ? "de" : "en" });
+  // "Save and continue" moves on to the next step; plain save stays where the person is.
+  const here = parseStep(formData.get("step")) ?? "basics";
+  const step = formData.get("advance") ? nextStep(here) : here;
+  return go(id.data, { msg: "saved", tab: tab === "de" ? "de" : "en", step });
 }
 
 // ---------------------------------------------------------------- workflow (form buttons)

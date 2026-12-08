@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/admin/auth/session";
-import { Badge, Card, EmptyState, PageHeader, buttonClass } from "@/admin/ui/primitives";
+import { userLabels } from "@/admin/auth/user-labels";
+import { EmptyState, PageHeader, buttonClass } from "@/admin/ui/primitives";
 import { ERRORS, NOTICES } from "@/admin/trips/messages";
-import {
-  STATE_LABEL,
-  displayTitle,
-  tripState,
-  type TripRecord,
-  type TripState,
-} from "@/admin/trips/model";
+import { displayTitle, tripState, type TripRecord, type TripState } from "@/admin/trips/model";
 import { getTripStore } from "@/admin/trips/store";
+import { DESTINATION_OPTIONS, STYLE_OPTIONS, photoThumb } from "@/admin/trips/taxonomy";
+import { homeSlots } from "@/admin/trips/ordering";
+import { TripsBoard, type BoardRow } from "@/admin/trips/TripsBoard";
+import { HomeSlots, type SlotOption } from "@/admin/trips/HomeSlots";
+import { routePath } from "@/lib/routes";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Trips" };
 
@@ -21,33 +22,28 @@ const FILTERS: { key: "all" | TripState; label: string }[] = [
   { key: "published", label: "Published" },
   { key: "archived", label: "Archived" },
 ];
-const TONE = { draft: "neutral", review: "warn", published: "ok" } as const;
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
-function LanguageBadge({ locale, trip }: { locale: "en" | "de"; trip: TripRecord }) {
-  const t = trip.translations[locale];
-  const name = locale.toUpperCase();
-  if (!t) return <Badge tone="soon">{name} –</Badge>;
-  return (
-    <Badge tone={TONE[t.status]}>
-      {name} {t.status === "published" ? "live" : t.status === "review" ? "review" : "draft"}
-    </Badge>
-  );
-}
+const selectClass =
+  "min-h-11 rounded-lg border border-ink/25 bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-gold/60";
 
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireSession("trips.manage");
+  const { user } = await requireSession("trips.manage");
   const params = await searchParams;
   const q = (first(params.q) ?? "").trim().toLowerCase().slice(0, 80);
   const requested = first(params.status);
   const filter = FILTERS.some((f) => f.key === requested)
     ? (requested as "all" | TripState)
     : "all";
+  const styleParam = first(params.style) ?? "";
+  const destParam = first(params.dest) ?? "";
+  const style = STYLE_OPTIONS.some((o) => o.id === styleParam) ? styleParam : "";
+  const dest = DESTINATION_OPTIONS.some((o) => o.id === destParam) ? destParam : "";
   const notice = NOTICES[first(params.msg) ?? ""];
   const error = ERRORS[first(params.err) ?? ""];
 
@@ -58,6 +54,8 @@ export default async function Page({
   for (const trip of all) counts[tripState(trip)] += 1;
 
   const matches = (trip: TripRecord) => {
+    if (style && !trip.styleIds.includes(style)) return false;
+    if (dest && !trip.destinationIds.includes(dest)) return false;
     if (!q) return true;
     const haystack = [
       displayTitle(trip),
@@ -69,14 +67,65 @@ export default async function Page({
       .toLowerCase();
     return haystack.includes(q);
   };
+  const byOrder = (a: TripRecord, b: TripRecord) =>
+    a.sortOrder - b.sortOrder || displayTitle(a).localeCompare(displayTitle(b));
   const visible = all
     .filter((trip) => (filter === "all" ? !trip.archivedAt : tripState(trip) === filter))
     .filter(matches)
-    .sort((a, b) => a.sortOrder - b.sortOrder || displayTitle(a).localeCompare(displayTitle(b)));
+    .sort(byOrder);
 
-  const href = (status: string) => {
+  // Ordering is only possible on the full list of active trips: a filtered list would hide trips.
+  const filtered = Boolean(q || style || dest || filter !== "all");
+
+  const labels = await userLabels(
+    visible.map((t) => t.updatedBy),
+    { id: user.id, email: user.email },
+  );
+
+  const liveUrl = (trip: TripRecord) => {
+    for (const locale of ["en", "de"] as const) {
+      const t = trip.translations[locale];
+      if (t && t.status === "published" && !trip.archivedAt)
+        return `${siteUrl}${routePath(locale, "trips", `/${t.slug}`)}`;
+    }
+    return null;
+  };
+  const lang = (trip: TripRecord, locale: "en" | "de") => {
+    const t = trip.translations[locale];
+    return t ? { status: t.status, slug: t.slug } : null;
+  };
+
+  const rows: BoardRow[] = visible.map((trip) => ({
+    id: trip.id,
+    title: displayTitle(trip),
+    durationDays: trip.durationDays,
+    thumb: trip.mainImage?.photoId ? photoThumb(trip.mainImage.photoId) : "",
+    archived: Boolean(trip.archivedAt),
+    featured: trip.featured,
+    en: lang(trip, "en"),
+    de: lang(trip, "de"),
+    updatedAt: trip.updatedAt,
+    updatedBy: trip.updatedBy ? (labels.get(trip.updatedBy) ?? "Another admin") : "System",
+    liveUrl: liveUrl(trip),
+  }));
+
+  const active = all.filter((t) => !t.archivedAt).sort(byOrder);
+  const slotOptions: SlotOption[] = active.map((trip) => ({
+    id: trip.id,
+    title: displayTitle(trip),
+    thumb: trip.mainImage?.photoId ? photoThumb(trip.mainImage.photoId) : "",
+    live: (["en", "de"] as const).filter((l) => trip.translations[l]?.status === "published"),
+  }));
+  const initialSlots = homeSlots(all).map((t) => t?.id ?? null);
+
+  const href = (next: { status?: string; style?: string; dest?: string }) => {
     const query = new URLSearchParams();
-    if (status !== "all") query.set("status", status);
+    const s = next.status ?? filter;
+    const st = next.style ?? style;
+    const d = next.dest ?? dest;
+    if (s !== "all") query.set("status", s);
+    if (st) query.set("style", st);
+    if (d) query.set("dest", d);
     if (q) query.set("q", q);
     const text = query.toString();
     return text ? `/trips?${text}` : "/trips";
@@ -113,19 +162,21 @@ export default async function Page({
         </p>
       )}
 
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+      {!filtered && active.length > 0 && <HomeSlots options={slotOptions} initial={initialSlots} />}
+
+      <div className="mb-5 grid gap-4">
         <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
           {FILTERS.map((item) => {
-            const active = filter === item.key;
+            const isActive = filter === item.key;
             const total =
               item.key === "all" ? all.length - counts.archived : counts[item.key as TripState];
             return (
               <Link
                 key={item.key}
-                href={href(item.key)}
-                aria-current={active ? "page" : undefined}
+                href={href({ status: item.key })}
+                aria-current={isActive ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold ${
-                  active ? "border-ink bg-ink text-sand" : "border-ink/25 bg-white text-ink"
+                  isActive ? "border-ink bg-ink text-sand" : "border-ink/25 bg-white text-ink"
                 }`}
               >
                 {item.label}
@@ -134,22 +185,58 @@ export default async function Page({
             );
           })}
         </nav>
-        <form action="/trips" method="get" role="search" className="flex gap-2">
+        <form action="/trips" method="get" role="search" className="flex flex-wrap items-end gap-2">
           {filter !== "all" && <input type="hidden" name="status" value={filter} />}
-          <label htmlFor="q" className="sr-only">
-            Search trips
-          </label>
-          <input
-            id="q"
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder="Search title or slug"
-            className="min-h-11 w-56 rounded-lg border border-ink/25 bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
-          />
+          <div className="grid gap-1">
+            <label htmlFor="q" className="text-xs font-semibold text-ink/70">
+              Search
+            </label>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              defaultValue={q}
+              placeholder="Title or slug"
+              className={`${selectClass} w-56`}
+            />
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor="style" className="text-xs font-semibold text-ink/70">
+              Style
+            </label>
+            <select id="style" name="style" defaultValue={style} className={selectClass}>
+              <option value="">All styles</option>
+              {STYLE_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor="dest" className="text-xs font-semibold text-ink/70">
+              Destination
+            </label>
+            <select id="dest" name="dest" defaultValue={dest} className={selectClass}>
+              <option value="">All destinations</option>
+              {DESTINATION_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <button type="submit" className={buttonClass("ghost")}>
-            Search
+            Apply
           </button>
+          {(q || style || dest) && (
+            <Link
+              href={filter === "all" ? "/trips" : `/trips?status=${filter}`}
+              className={buttonClass("ghost")}
+            >
+              Clear
+            </Link>
+          )}
         </form>
       </div>
 
@@ -157,49 +244,15 @@ export default async function Page({
         <EmptyState title={all.length === 0 ? "No trips yet" : "No trips match"}>
           {all.length === 0
             ? "Create the first trip to get started."
-            : "Try another status or a different search."}
+            : "Try another status, filter or search."}
         </EmptyState>
       ) : (
-        <ul className="grid gap-3">
-          {visible.map((trip) => {
-            const state = tripState(trip);
-            return (
-              <li key={trip.id}>
-                <Card className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/trips/${encodeURIComponent(trip.id)}`}
-                      className="font-display text-xl font-semibold text-ink underline-offset-4 hover:underline"
-                    >
-                      {displayTitle(trip)}
-                    </Link>
-                    <p className="mt-0.5 truncate text-sm text-ink/60">
-                      {trip.durationDays} days
-                      {trip.translations.en.slug && ` · /en/trips/${trip.translations.en.slug}`}
-                      {trip.featured && " · Featured"}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {state === "archived" ? (
-                      <Badge>{STATE_LABEL.archived}</Badge>
-                    ) : (
-                      <>
-                        <LanguageBadge locale="en" trip={trip} />
-                        <LanguageBadge locale="de" trip={trip} />
-                      </>
-                    )}
-                    <Link
-                      href={`/trips/${encodeURIComponent(trip.id)}`}
-                      className={buttonClass("ghost")}
-                    >
-                      Edit
-                    </Link>
-                  </div>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+        <TripsBoard
+          key={visible.map((t) => `${t.id}:${t.sortOrder}`).join("|")}
+          rows={rows}
+          reorderEnabled={!filtered && visible.length > 1}
+          reorderHint="Ordering is available on the full Active list. Clear the search and filters to drag trips."
+        />
       )}
     </>
   );

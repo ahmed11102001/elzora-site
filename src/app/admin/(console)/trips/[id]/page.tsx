@@ -21,6 +21,7 @@ import { listUploadedPhotos } from "@/admin/media/library";
 import { mediaConfig } from "@/admin/media/storage";
 import { TripEditor } from "@/admin/trips/TripEditor";
 import { WorkflowPanel } from "@/admin/trips/WorkflowPanel";
+import { groupIssues, parseStep } from "@/admin/trips/wizard";
 
 export const metadata: Metadata = { title: "Edit trip" };
 
@@ -59,6 +60,12 @@ export default async function Page({
   const notice = NOTICES[first(query.msg) ?? ""];
   const error = ERRORS[first(query.err) ?? ""];
   const initialTab = first(query.tab) === "de" ? "de" : "en";
+  // After a status action (or its error) the person lands on the last step; a new or copied trip starts at
+  // the first step; saving returns to the step it was made on.
+  const statusMsg = ["review", "draft", "published", "unpublished"].includes(
+    first(query.msg) ?? "",
+  );
+  const initialStep = parseStep(first(query.step)) ?? (statusMsg || error ? "review" : "basics");
 
   return (
     <>
@@ -108,6 +115,9 @@ export default async function Page({
               de: trip.translations.de?.status ?? null,
             }}
             initialTab={initialTab}
+            initialStep={initialStep}
+            issues={groupIssues(forPublish)}
+            review={<WorkflowPanel trip={trip} forReview={forReview} forPublish={forPublish} />}
             styles={STYLE_OPTIONS}
             destinations={DESTINATION_OPTIONS}
             photos={[...uploadedPhotos, ...PHOTO_OPTIONS]}
@@ -119,7 +129,9 @@ export default async function Page({
             persistent={store.persistent}
           />
         )}
-        <WorkflowPanel trip={trip} forReview={forReview} forPublish={forPublish} />
+        {trip.archivedAt && (
+          <WorkflowPanel trip={trip} forReview={forReview} forPublish={forPublish} />
+        )}
       </div>
     </>
   );

@@ -3,16 +3,8 @@
 import { useActionState, useState } from "react";
 import { InputField } from "../ui/fields";
 import { buttonClass } from "../ui/primitives";
+import { slugify } from "./editor-helpers";
 import { createTrip, type SaveState } from "./actions";
-
-const slugify = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
 
 export function NewTripForm() {
   const [state, action, pending] = useActionState<SaveState, FormData>(createTrip, {});
