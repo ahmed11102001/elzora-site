@@ -228,18 +228,9 @@ export function ReviewsSection({ lang, dict, reviews, trips }: ReviewsSectionPro
     );
   };
 
-  // Two rows moving in opposite directions. Each half is repeated until it is wide enough to fill a
-  // wide screen, then doubled for the seamless loop (the second copy is hidden from assistive tech).
-  const rows = [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2 === 1)].map(
-    (row, rowIndex) => {
-      const source = row.length > 0 ? row : list;
-      const half = Array.from(
-        { length: Math.max(1, Math.ceil(6 / source.length)) },
-        () => source,
-      ).flat();
-      return { half, rowIndex };
-    },
-  );
+  // One row moving smoothly. Repeated until it is wide enough to fill a wide screen, then doubled
+  // for the seamless loop (the second copy is hidden from assistive tech).
+  const half = Array.from({ length: Math.max(1, Math.ceil(6 / list.length)) }, () => list).flat();
 
   return (
     <section
@@ -274,32 +265,27 @@ export function ReviewsSection({ lang, dict, reviews, trips }: ReviewsSectionPro
         </header>
       </Container>
 
-      <div className="mt-10 space-y-2 overflow-hidden sm:mt-14">
-        {rows.map(({ half, rowIndex }) => (
-          <div key={rowIndex} className="review-row overflow-hidden">
-            <div
-              className={cn(
-                "review-track",
-                rowIndex % 2 === 0 ? "review-track-left" : "review-track-right",
-              )}
-              style={{ animationDuration: `${half.length * (rowIndex % 2 === 0 ? 9 : 11)}s` }}
-            >
-              {[0, 1].map((copy) => (
-                <div
-                  key={copy}
-                  aria-hidden={copy === 1 || undefined}
-                  className={cn("flex gap-5", copy === 1 && "review-dup")}
-                >
-                  {half.map((review, i) => (
-                    <div key={`${review.id}-${i}`} className="flex items-center">
-                      {renderCard(review, i + rowIndex * 2)}
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+      <div className="mt-10 overflow-hidden sm:mt-14">
+        <div className="review-row overflow-hidden">
+          <div
+            className="review-track review-track-left"
+            style={{ animationDuration: `${half.length * 9}s` }}
+          >
+            {[0, 1].map((copy) => (
+              <div
+                key={copy}
+                aria-hidden={copy === 1 || undefined}
+                className={cn("flex gap-5", copy === 1 && "review-dup")}
+              >
+                {half.map((review, i) => (
+                  <div key={`${review.id}-${i}`} className="flex items-center">
+                    {renderCard(review, i)}
+                  </div>
+                ))}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </section>
   );
