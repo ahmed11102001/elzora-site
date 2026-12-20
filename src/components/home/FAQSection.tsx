@@ -13,13 +13,15 @@ type FAQSectionProps = {
   whatsappUrl: string | null;
 };
 
-// Safety, visa, timing, payments, cancellation, tipping.
+// How we work first (it answers the trust questions: is it free, why no company names, what "starting
+// from" means), then payments and cancellation, then the practical questions about Egypt.
 const order: Faq["category"][] = [
+  "service",
+  "payments",
+  "cancellation",
   "safety",
   "visa",
   "timing",
-  "payments",
-  "cancellation",
   "practical",
 ];
 

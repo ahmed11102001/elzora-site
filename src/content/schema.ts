@@ -89,6 +89,7 @@ export const Review = z.object({
 });
 
 export const FaqCategory = z.enum([
+  "service",
   "safety",
   "visa",
   "timing",

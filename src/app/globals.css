@@ -184,3 +184,57 @@ html {
     animation: none;
   }
 }
+
+/* Reviews (src/components/home/ReviewsSection.tsx): two rows of cards drift in opposite directions.
+   Each row holds its cards twice and moves exactly half its width, so the loop is seamless.
+   Hovering or focusing inside a row pauses it. */
+@keyframes review-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes review-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+.review-track {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  padding-block: 1.5rem;
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.review-track-left {
+  animation-name: review-left;
+}
+.review-track-right {
+  animation-name: review-right;
+}
+.review-row:hover .review-track,
+.review-row:focus-within .review-track {
+  animation-play-state: paused;
+}
+.review-row {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-row {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .review-track {
+    animation: none;
+  }
+  .review-dup {
+    display: none;
+  }
+}

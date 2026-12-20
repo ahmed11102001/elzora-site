@@ -20,7 +20,7 @@
     "menu": "Menu"
   },
   "footer": {
-    "tagline": "Egypt, designed by locals.",
+    "tagline": "Your personal trip representative for Egypt.",
     "rights": "All rights reserved.",
     "legal": {
       "label": "Company and legal",
@@ -29,7 +29,10 @@
       "cookies": "Cookie Policy"
     },
     "browse": "Explore",
-    "cookieSettings": "Cookie settings"
+    "cookieSettings": "Cookie settings",
+    "helpTitle": "Questions?",
+    "helpText": "Write to us and a person answers.",
+    "helpLink": "Contact us"
   },
   "consent": {
     "title": "Your privacy choices",
@@ -306,30 +309,6 @@
       "title": "Itineraries to start from",
       "description": "Starting points for your own Egypt. We adapt each one to your dates, pace and budget."
     },
-    "why": {
-      "eyebrow": "Why ELZORA",
-      "title": "Egypt, designed by people who know it",
-      "intro": "A trip to Egypt is easy to book and hard to get right. This is how we approach it.",
-      "imageAlt": "Low-angle view of the stone blocks of a pyramid",
-      "items": [
-        {
-          "title": "Local knowledge",
-          "text": "Routes shaped by people who know Egypt: the right time of day for each temple, and the quieter way to see it."
-        },
-        {
-          "title": "Planning around you",
-          "text": "Tell us what you love, when you can travel and how you like to move. Your itinerary is built from that, not from a catalogue."
-        },
-        {
-          "title": "Transparent pricing",
-          "text": "Every offer states what is included, the price and when payment is due, before you commit to anything."
-        },
-        {
-          "title": "Human support",
-          "text": "Write to us and a person answers. Ask your questions in plain words, as often as you need."
-        }
-      ]
-    },
     "reviews": {
       "eyebrow": "Traveler reviews",
       "title": "In their own words",
@@ -346,8 +325,8 @@
     },
     "finalCta": {
       "eyebrow": "Your Egypt",
-      "title": "Ready for your Egypt?",
-      "text": "Tell us what you love and when you can travel. We’ll design the rest for you."
+      "title": "Your Egypt is waiting.",
+      "text": "Tell us what you love. We handle the rest and bring you one ready offer, built from verified trips."
     }
   },
   "planner": {

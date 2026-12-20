@@ -12,9 +12,6 @@ import { FinalCTA } from "@/components/home/FinalCTA";
 import { Hero } from "@/components/home/Hero";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
-import { WhyElzora } from "@/components/home/WhyElzora";
-import { JourneyShell } from "@/components/journey/JourneyShell";
-import { buildPeeks } from "@/components/journey/peeks";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -42,13 +39,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <>
       <Hero lang={lang} dict={dict} />
       <HowItWorks lang={lang} dict={dict} />
-      <JourneyShell
-        lang={lang}
-        dict={dict}
-        peeks={trips.length > 0 ? buildPeeks(trips) : undefined}
-      />
       <FeaturedTrips lang={lang} dict={dict} trips={trips} places={places} />
-      <WhyElzora dict={dict} />
       <ReviewsSection lang={lang} dict={dict} reviews={reviews} trips={siteTrips} />
       <FAQSection lang={lang} dict={dict} faqs={faqs} whatsappUrl={whatsappUrl} />
       <FinalCTA lang={lang} dict={dict} whatsappUrl={whatsappUrl} />

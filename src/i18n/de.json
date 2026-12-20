@@ -20,7 +20,7 @@
     "menu": "Menü"
   },
   "footer": {
-    "tagline": "Ägypten, von Einheimischen gestaltet.",
+    "tagline": "Ihr persönlicher Reiseberater für Ägypten.",
     "rights": "Alle Rechte vorbehalten.",
     "legal": {
       "label": "Unternehmen und Rechtliches",
@@ -29,7 +29,10 @@
       "cookies": "Cookie-Richtlinie"
     },
     "browse": "Entdecken",
-    "cookieSettings": "Cookie-Einstellungen"
+    "cookieSettings": "Cookie-Einstellungen",
+    "helpTitle": "Fragen?",
+    "helpText": "Schreiben Sie uns, ein Mensch antwortet.",
+    "helpLink": "Kontakt aufnehmen"
   },
   "consent": {
     "title": "Ihre Datenschutz-Auswahl",
@@ -306,30 +309,6 @@
       "title": "Reiseverläufe als Ausgangspunkt",
       "description": "Ausgangspunkte für Ihr eigenes Ägypten. Wir passen jeden an Ihre Reisedaten, Ihr Tempo und Ihr Budget an."
     },
-    "why": {
-      "eyebrow": "Warum ELZORA",
-      "title": "Ägypten, gestaltet von Menschen, die es kennen",
-      "intro": "Eine Ägypten-Reise ist schnell gebucht und schwer richtig zu machen. So gehen wir vor.",
-      "imageAlt": "Steinblöcke einer Pyramide aus der Froschperspektive",
-      "items": [
-        {
-          "title": "Lokales Wissen",
-          "text": "Routen von Menschen, die Ägypten kennen: die richtige Tageszeit für jeden Tempel und der ruhigere Weg dorthin."
-        },
-        {
-          "title": "Planung rund um Sie",
-          "text": "Sagen Sie uns, was Sie lieben, wann Sie reisen können und wie Sie unterwegs sein möchten. Ihre Reise entsteht daraus, nicht aus einem Katalog."
-        },
-        {
-          "title": "Transparente Preise",
-          "text": "Jedes Angebot nennt, was enthalten ist, den Preis und wann die Zahlung fällig ist, bevor Sie sich zu etwas verpflichten."
-        },
-        {
-          "title": "Persönlicher Kontakt",
-          "text": "Schreiben Sie uns, und ein Mensch antwortet. Stellen Sie Ihre Fragen in einfachen Worten, so oft Sie möchten."
-        }
-      ]
-    },
     "reviews": {
       "eyebrow": "Reisebewertungen",
       "title": "In ihren eigenen Worten",
@@ -346,8 +325,8 @@
     },
     "finalCta": {
       "eyebrow": "Ihr Ägypten",
-      "title": "Bereit für Ihr Ägypten?",
-      "text": "Sagen Sie uns, was Sie lieben und wann Sie reisen können. Den Rest gestalten wir für Sie."
+      "title": "Ihr Ägypten wartet.",
+      "text": "Sagen Sie uns, was Sie lieben. Wir kümmern uns um den Rest und senden Ihnen ein fertiges Angebot aus geprüften Reisen."
     }
   },
   "planner": {
