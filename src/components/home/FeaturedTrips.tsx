@@ -7,13 +7,19 @@ import { plannerPath, routePath } from "@/lib/routes";
 import { Container } from "@/components/ui/Container";
 import { FEATURED_TRIPS_LIMIT, featuredTrips } from "./home-data";
 
-type FeaturedTripsProps = { lang: Locale; dict: Dictionary; trips: TripView[] };
+type FeaturedTripsProps = {
+  lang: Locale;
+  dict: Dictionary;
+  trips: TripView[];
+  /** Destination names by id, for the route on each card. */
+  places?: { id: string; name: string }[];
+};
 
 const gridClassName = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
-// Each card links to its trip page and has an anchor id so the "Choose your journey" tiles can jump to
-// the trips of a style.
-export function FeaturedTrips({ lang, dict, trips }: FeaturedTripsProps) {
+// The one trips section of the home page: a few trips, and the way into the whole shop. Each card links
+// to its trip page.
+export function FeaturedTrips({ lang, dict, trips, places }: FeaturedTripsProps) {
   const featured = featuredTrips(trips);
   if (featured.length === 0) return null;
   const t = dict.home.trips;
@@ -42,6 +48,7 @@ export function FeaturedTrips({ lang, dict, trips }: FeaturedTripsProps) {
                 lang={lang}
                 labels={dict.trips}
                 href={routePath(lang, "trips", `/${trip.slug}`)}
+                places={places}
                 showHighlights
               />
             </li>
@@ -50,7 +57,7 @@ export function FeaturedTrips({ lang, dict, trips }: FeaturedTripsProps) {
 
         <div className="mt-10 flex justify-center sm:mt-14">
           <Button href={routePath(lang, "trips")} variant="ghost">
-            {dict.trips.list.title}
+            {dict.trips.shop.seeAll}
           </Button>
           <Button href={plannerPath(lang)} className="ml-3">
             {dict.cta.plan}

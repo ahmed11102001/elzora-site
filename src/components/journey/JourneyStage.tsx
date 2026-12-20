@@ -1,11 +1,14 @@
+import Link from "next/link";
 import type { Ref } from "react";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/Button";
 import { Photo } from "@/components/ui/Photo";
-import { plannerPath } from "@/lib/routes";
+import { plannerPath, routePath } from "@/lib/routes";
 import { CLIPS } from "./clips";
 import { stationText, type JourneyCopy } from "./copy";
 import { EGYPT_PATH, MAP_VIEWBOX, NILE_BRANCHES, NILE_MAIN, stationPositions } from "./map-data";
+import { stationDestination } from "@/components/trips/route";
+import type { Peeks } from "./peeks";
 import { stations, type StationConfig } from "./stations";
 
 export type StageProps = {
@@ -17,6 +20,8 @@ export type StageProps = {
   railIndex: number;
   onRail: (stationIndex: number) => void;
   onSkip: () => void;
+  /** Only on the home page. With it, the station on screen points at the trips that pass through it. */
+  peeks?: Peeks;
   stageRef?: Ref<HTMLDivElement>;
   format: (n: number, decimals: number) => string;
 };
@@ -221,6 +226,38 @@ function Explain({
   }
 }
 
+// On the trips page: while a station is on screen, one line says how many trips pass through it and
+// what the cheapest costs. It is a link to the trips page, filtered to that destination. It is React state, not
+// part of the scrubbed timeline, so it simply follows the station the rail marks as current.
+function StationPeek({ props }: { props: StageProps }) {
+  const station = props.railIndex >= 0 ? stations[props.railIndex] : undefined;
+  const peek = station ? props.peeks?.[station.id] : undefined;
+  if (!station || !peek) return null;
+
+  const t = props.copy.peek;
+  const place = props.copy.stations[station.id];
+  const sentence = (peek.count === 1 ? t.one : t.other)
+    .replace("{count}", String(peek.count))
+    .replace("{place}", place);
+  const price = peek.fromEUR
+    ? t.from.replace("{price}", peek.fromEUR.toLocaleString(props.lang))
+    : null;
+
+  return (
+    <Link
+      key={station.id}
+      href={`${routePath(props.lang, "trips")}?destination=${stationDestination[station.id]}#shop`}
+      className={`${glass} flex min-w-0 flex-col items-start gap-0.5 px-4 py-2 text-left text-sm hover:border-accent motion-safe:animate-planner-in max-sm:rounded-xl sm:flex-row sm:items-center sm:gap-3`}
+    >
+      <span>
+        {sentence}
+        {price && <span className="text-accent">, {price}</span>}
+      </span>
+      <span className="font-semibold text-accent">{t.see}</span>
+    </Link>
+  );
+}
+
 /** The pinned stage. Pure markup: the timeline in timeline.ts animates it through data-* attributes. */
 export function JourneyStage({ stageRef, ...props }: StageProps) {
   const { copy, variant, mountedUpTo } = props;
@@ -231,13 +268,16 @@ export function JourneyStage({ stageRef, ...props }: StageProps) {
       data-variant={variant}
       className="group/stage relative isolate h-svh overflow-hidden bg-surface"
     >
-      <button
-        type="button"
-        onClick={props.onSkip}
-        className="absolute right-4 bottom-4 z-30 rounded-full border border-fg/50 px-4 py-2 text-sm font-medium text-fg hover:border-accent hover:text-accent max-sm:right-auto max-sm:left-4"
-      >
-        {copy.ui.skip}
-      </button>
+      <div className="absolute inset-x-4 bottom-4 z-30 flex items-end justify-between gap-3 max-sm:flex-row-reverse sm:inset-x-auto sm:right-4 sm:justify-end">
+        <StationPeek props={props} />
+        <button
+          type="button"
+          onClick={props.onSkip}
+          className="shrink-0 rounded-full border border-fg/50 px-4 py-2 text-sm font-medium text-fg hover:border-accent hover:text-accent"
+        >
+          {copy.ui.skip}
+        </button>
+      </div>
 
       <div
         aria-hidden
@@ -338,7 +378,17 @@ export function JourneyStage({ stageRef, ...props }: StageProps) {
           {copy.finale.title}
         </h2>
         <p className="opacity-90">{copy.finale.text}</p>
-        <Button href={plannerPath(props.lang)}>{copy.finale.cta}</Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button href={plannerPath(props.lang)}>{copy.finale.cta}</Button>
+          {props.peeks && (
+            <Link
+              href={routePath(props.lang, "trips")}
+              className="inline-flex items-center justify-center rounded-full border border-fg/50 bg-surface/60 px-6 py-3 font-semibold whitespace-nowrap text-fg backdrop-blur transition-colors hover:border-accent hover:text-accent"
+            >
+              {copy.finale.browse}
+            </Link>
+          )}
+        </div>
       </div>
 
       <nav aria-label={copy.ui.rail} className="absolute top-1/2 right-3.5 z-20 -translate-y-1/2">

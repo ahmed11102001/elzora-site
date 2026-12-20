@@ -55,6 +55,34 @@
     "day": "day",
     "from": "from",
     "priceOnRequest": "Price on request",
+    "card": {
+      "verified": "Verified itinerary",
+      "perPerson": "per person",
+      "startingPrice": "Starting price, not final",
+      "request": "Request an offer",
+      "routeLabel": "Route: {places}"
+    },
+    "shop": {
+      "seeAll": "See all trips",
+      "routeNav": "Filter by destination",
+      "allPlaces": "All of Egypt",
+      "allStyles": "All styles",
+      "stylesLabel": "Travel style",
+      "length": "Length",
+      "budget": "Budget",
+      "sort": {
+        "label": "Sort by",
+        "featured": "Our picks",
+        "price": "Lowest price",
+        "duration": "Shortest trip"
+      },
+      "custom": {
+        "title": "Not quite what you had in mind?",
+        "text": "Tell us what interests you. We prepare the best options and prices, and you hear from us within 48 hours.",
+        "button": "Tell us what you want"
+      },
+      "apply": "Show trips"
+    },
     "list": {
       "meta": {
         "title": "Egypt trips and itineraries",
@@ -125,14 +153,56 @@
     }
   },
   "hero": {
-    "eyebrow": "Egypt, designed by locals",
-    "title": "Egypt isn’t a destination. It’s a journey.",
-    "subtitle": "Tell us what you love. We design the rest, from the pyramids to the Nile.",
+    "eyebrow": "Your personal trip representative",
+    "title": "Stand where history began.",
+    "subtitle": "Tell us what you love. We handle the rest and bring you one ready offer, built from verified trips.",
     "journeyCta": "Follow the journey",
+    "primaryCta": "Get my offer",
+    "tripsCta": "See starter trips",
+    "interestsLabel": "What are you into?",
+    "interests": {
+      "history": "History",
+      "nile": "Nile cruise",
+      "redsea": "Red Sea & beaches",
+      "family": "Family",
+      "romantic": "Romantic"
+    },
     "trust": {
-      "reply": "Reply within 24 hours",
+      "reply": "Your offer within 48 hours",
+      "free": "Free",
+      "noCommitment": "No commitment",
       "support": "24/7 support"
     }
+  },
+  "ticker": {
+    "label": "Why choose us",
+    "items": [
+      "Verified trips only",
+      "Your offer within 48 hours",
+      "Best price, compared for you",
+      "Free and no commitment"
+    ]
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "Tell us what you love. We bring you the best trip at the best price.",
+    "steps": [
+      {
+        "title": "Tell us what you love",
+        "text": "Two minutes in our trip planner: your interests, rough dates and, if you like, a budget."
+      },
+      {
+        "title": "We do the work",
+        "text": "We pick from verified trips, compare them and fine-tune the details to keep your cost as low as we can."
+      },
+      {
+        "title": "One ready offer in 48 hours",
+        "text": "A single offer, built around you, lands in your inbox. Free, with no commitment."
+      }
+    ],
+    "noteTitle": "No searching, no comparing, no chasing providers. That’s our job.",
+    "noteText": "The “starting from” price on a trip is a starting point, not a final price. Your offer is built around what you tell us.",
+    "cta": "Get my offer"
   },
   "journey": {
     "title": "Follow the journey",
@@ -198,7 +268,14 @@
     "finale": {
       "title": "Your Egypt is waiting",
       "text": "Tell us what you love. We design the rest.",
-      "cta": "Design my trip"
+      "cta": "Design my trip",
+      "browse": "Browse the trips"
+    },
+    "peek": {
+      "one": "{count} trip passes through {place}",
+      "other": "{count} trips pass through {place}",
+      "from": "from €{price}",
+      "see": "See them"
     }
   },
   "home": {

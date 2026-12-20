@@ -8,6 +8,7 @@ import type { AnalyticsEvent } from "@/lib/analytics/events";
 import type { Locale } from "@/i18n/config";
 import { formatNumber, type JourneyCopy } from "./copy";
 import { JourneyStage } from "./JourneyStage";
+import type { Peeks } from "./peeks";
 import { computeSchedule, stations } from "./stations";
 import { buildJourney, stationIndexAt } from "./timeline";
 
@@ -15,10 +16,12 @@ export type JourneyAnimatedProps = {
   lang: Locale;
   copy: JourneyCopy;
   variant: "desktop" | "mobile";
+  /** Only on the home page: the trips that pass through each station. */
+  peeks?: Peeks;
 };
 
 // Loaded on demand by JourneyEnhancer, so GSAP never ships with the first paint.
-export function JourneyAnimated({ lang, copy, variant }: JourneyAnimatedProps) {
+export function JourneyAnimated({ lang, copy, variant, peeks }: JourneyAnimatedProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
@@ -86,6 +89,7 @@ export function JourneyAnimated({ lang, copy, variant }: JourneyAnimatedProps) {
           variant={variant}
           mountedUpTo={stationIndex + 1}
           railIndex={railIndex}
+          peeks={peeks}
           format={(n, decimals) => formatNumber(n, lang, decimals)}
           onRail={(i) => scrollToProgress(schedule.marks[i + 1])}
           onSkip={() =>

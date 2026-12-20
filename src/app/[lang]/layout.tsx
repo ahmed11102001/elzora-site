@@ -14,6 +14,7 @@ import { siteName, siteUrl } from "@/lib/site";
 import type { TripSlugMap } from "@/lib/switch-path";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { TrustTicker } from "@/components/layout/TrustTicker";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { Tracking } from "@/components/consent/Tracking";
@@ -67,6 +68,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html lang={locale} className={`${inter.variable} ${cormorant.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <SkipLink label={dict.header.skip} />
+        <TrustTicker items={dict.ticker.items} label={dict.ticker.label} />
         <Header lang={locale} dict={dict} tripSlugs={tripSlugs} />
         <main id="main" className="flex-1">
           {children}

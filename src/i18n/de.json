@@ -55,6 +55,34 @@
     "day": "Tag",
     "from": "ab",
     "priceOnRequest": "Preis auf Anfrage",
+    "card": {
+      "verified": "Geprüfte Route",
+      "perPerson": "pro Person",
+      "startingPrice": "Ab-Preis, nicht verbindlich",
+      "request": "Angebot anfragen",
+      "routeLabel": "Route: {places}"
+    },
+    "shop": {
+      "seeAll": "Alle Reisen ansehen",
+      "routeNav": "Nach Reiseziel filtern",
+      "allPlaces": "Ganz Ägypten",
+      "allStyles": "Alle Stile",
+      "stylesLabel": "Reisestil",
+      "length": "Dauer",
+      "budget": "Budget",
+      "sort": {
+        "label": "Sortieren nach",
+        "featured": "Unsere Auswahl",
+        "price": "Niedrigster Preis",
+        "duration": "Kürzeste Reise"
+      },
+      "custom": {
+        "title": "Noch nicht das Richtige dabei?",
+        "text": "Sagen Sie uns, was Sie interessiert. Wir stellen die besten Optionen und Preise zusammen, und Sie hören innerhalb von 48 Stunden von uns.",
+        "button": "Wunsch mitteilen"
+      },
+      "apply": "Reisen anzeigen"
+    },
     "list": {
       "meta": {
         "title": "Ägypten-Reisen und Reiseverläufe",
@@ -125,14 +153,56 @@
     }
   },
   "hero": {
-    "eyebrow": "Ägypten, von Einheimischen gestaltet",
-    "title": "Ägypten ist kein Reiseziel. Es ist eine Reise.",
-    "subtitle": "Sagen Sie uns, was Sie lieben. Den Rest gestalten wir, von den Pyramiden bis zum Nil.",
+    "eyebrow": "Ihr persönlicher Reiseberater",
+    "title": "Stehen Sie, wo die Geschichte begann.",
+    "subtitle": "Sagen Sie uns, was Sie lieben. Wir kümmern uns um den Rest und senden Ihnen ein fertiges Angebot aus geprüften Reisen.",
     "journeyCta": "Der Reise folgen",
+    "primaryCta": "Mein Angebot erhalten",
+    "tripsCta": "Startreisen ansehen",
+    "interestsLabel": "Was interessiert Sie?",
+    "interests": {
+      "history": "Geschichte",
+      "nile": "Nilkreuzfahrt",
+      "redsea": "Rotes Meer & Strand",
+      "family": "Familie",
+      "romantic": "Romantik"
+    },
     "trust": {
-      "reply": "Antwort innerhalb von 24 Stunden",
+      "reply": "Ihr Angebot innerhalb von 48 Stunden",
+      "free": "Kostenlos",
+      "noCommitment": "Unverbindlich",
       "support": "Support rund um die Uhr"
     }
+  },
+  "ticker": {
+    "label": "Warum wir",
+    "items": [
+      "Nur geprüfte Reisen",
+      "Ihr Angebot in 48 Stunden",
+      "Bester Preis, für Sie verglichen",
+      "Kostenlos und unverbindlich"
+    ]
+  },
+  "how": {
+    "eyebrow": "So funktioniert’s",
+    "title": "Sagen Sie uns, was Sie lieben. Wir finden die beste Reise zum besten Preis.",
+    "steps": [
+      {
+        "title": "Sagen Sie uns, was Sie lieben",
+        "text": "Zwei Minuten im Reiseplaner: Ihre Interessen, ungefähre Reisedaten und, wenn Sie möchten, ein Budget."
+      },
+      {
+        "title": "Wir übernehmen die Arbeit",
+        "text": "Wir wählen aus geprüften Reisen, vergleichen sie und feilen an den Details, damit Ihre Kosten so niedrig wie möglich bleiben."
+      },
+      {
+        "title": "Ein fertiges Angebot in 48 Stunden",
+        "text": "Ein einziges, auf Sie zugeschnittenes Angebot landet in Ihrem Postfach. Kostenlos und unverbindlich."
+      }
+    ],
+    "noteTitle": "Kein Suchen, kein Vergleichen, kein Nachfragen bei Anbietern. Das ist unsere Aufgabe.",
+    "noteText": "Der „Ab“-Preis einer Reise ist ein Startpunkt, kein Endpreis. Ihr Angebot richtet sich nach dem, was Sie uns sagen.",
+    "cta": "Mein Angebot erhalten"
   },
   "journey": {
     "title": "Der Reise folgen",
@@ -198,7 +268,14 @@
     "finale": {
       "title": "Ihr Ägypten wartet",
       "text": "Sagen Sie uns, was Sie lieben. Den Rest gestalten wir.",
-      "cta": "Meine Reise planen"
+      "cta": "Meine Reise planen",
+      "browse": "Reisen ansehen"
+    },
+    "peek": {
+      "one": "{count} Reise führt durch {place}",
+      "other": "{count} Reisen führen durch {place}",
+      "from": "ab €{price}",
+      "see": "Ansehen"
     }
   },
   "home": {

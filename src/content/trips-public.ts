@@ -2,6 +2,7 @@
 // files and the database both produce `PublicTrip`; the pages only ever see `TripView`.
 import { locales, type Locale } from "@/i18n/config";
 import { toTripRecord } from "./db/mapping";
+import { DURATION_FILTERS, durationBucket, type TripFilter } from "./trip-filter";
 import type { z } from "zod";
 import type { PhotoIdSchema, Status, Trip } from "./schema";
 
@@ -121,17 +122,8 @@ export function viewsFor(
 
 // ------------------------------------------------------------------------- filters (listing page)
 
-export const DURATION_FILTERS = ["short", "medium", "long"] as const;
-export type DurationFilter = (typeof DURATION_FILTERS)[number];
-export const durationBucket = (days: number): DurationFilter =>
-  days <= 5 ? "short" : days <= 9 ? "medium" : "long";
-
-export type TripFilter = {
-  style?: string;
-  duration?: DurationFilter;
-  budget?: string;
-  destination?: string;
-};
+export { DURATION_FILTERS, durationBucket } from "./trip-filter";
+export type { DurationFilter, TripFilter } from "./trip-filter";
 
 export function filterViews(views: TripView[], filter: TripFilter): TripView[] {
   return views.filter(

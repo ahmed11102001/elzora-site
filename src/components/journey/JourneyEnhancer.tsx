@@ -4,6 +4,7 @@ import { Component, useEffect, useState, type ComponentType, type ReactNode } fr
 import type { Locale } from "@/i18n/config";
 import type { JourneyCopy } from "./copy";
 import type { JourneyAnimatedProps } from "./JourneyAnimated";
+import type { Peeks } from "./peeks";
 
 function whenIdle(callback: () => void): () => void {
   const run = () => {
@@ -43,7 +44,7 @@ class JourneyBoundary extends Component<
   }
 }
 
-type EnhancerProps = { lang: Locale; copy: JourneyCopy; intro: ReactNode };
+type EnhancerProps = { lang: Locale; copy: JourneyCopy; intro: ReactNode; peeks?: Peeks };
 
 /**
  * The animated journey, always. The server HTML holds only the intro (title + route map), which is the
@@ -51,7 +52,7 @@ type EnhancerProps = { lang: Locale; copy: JourneyCopy; intro: ReactNode };
  * ~50 KB gzip) is downloaded and the intro is swapped for the journey. There is no static fallback:
  * if the code fails to load or the journey crashes, the intro stays.
  */
-export function JourneyEnhancer({ lang, copy, intro }: EnhancerProps) {
+export function JourneyEnhancer({ lang, copy, intro, peeks }: EnhancerProps) {
   const [Animated, setAnimated] = useState<ComponentType<JourneyAnimatedProps> | null>(null);
   const [variant, setVariant] = useState<"desktop" | "mobile">("desktop");
 
@@ -80,7 +81,7 @@ export function JourneyEnhancer({ lang, copy, intro }: EnhancerProps) {
         setAnimated(null);
       }}
     >
-      <Animated lang={lang} copy={copy} variant={variant} />
+      <Animated lang={lang} copy={copy} variant={variant} peeks={peeks} />
     </JourneyBoundary>
   );
 }

@@ -23,6 +23,20 @@
 
   /* Trip planner: a short fade-and-rise between steps. Used as motion-safe:animate-planner-in. */
   --animate-planner-in: planner-in 320ms ease-out both;
+
+  /* Trip shop: the cards that remain after a filter or sort settle in one after another. Only after a
+     person's action, never on first paint. Used as motion-safe:animate-shop-in. */
+  --animate-shop-in: shop-in 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes shop-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   @keyframes planner-in {
     from {
       opacity: 0;
@@ -80,5 +94,93 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Trust ticker (src/components/layout/TrustTicker.tsx). */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes ticker-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  3%,
+  22% {
+    opacity: 1;
+    transform: none;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 90s linear infinite;
+}
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-rot {
+  animation: ticker-fade 16s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: none;
+  }
+  .ticker-copy:not(:first-child) {
+    display: none;
+  }
+  .ticker-rot {
+    animation: none;
+  }
+  .ticker-rot:first-child {
+    opacity: 1;
+  }
+}
+
+/* Hero tile wall (src/components/home/HeroTiles.tsx): columns drift up or down, looping seamlessly
+   because each column holds its cards twice and moves exactly half its height. */
+@keyframes tile-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+@keyframes tile-down {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+.tile-col {
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.tile-col-up {
+  animation-name: tile-up;
+}
+.tile-col-down {
+  animation-name: tile-down;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile-col {
+    animation: none;
   }
 }

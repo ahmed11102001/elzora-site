@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getFaqs, getReviews, getTripStyles, getTrips } from "@/content";
-import { getPublicTrips } from "@/content/public";
+import { getFaqs, getReviews, getTrips } from "@/content";
+import { getDestinationViews, getPublicTrips } from "@/content/public";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { localizedAlternates } from "@/lib/seo";
 import { whatsappNumber } from "@/lib/site";
-import { ChooseJourney } from "@/components/home/ChooseJourney";
 import { FAQSection } from "@/components/home/FAQSection";
 import { FeaturedTrips } from "@/components/home/FeaturedTrips";
 import { FinalCTA } from "@/components/home/FinalCTA";
 import { Hero } from "@/components/home/Hero";
-import { ratingSummary } from "@/components/home/home-data";
+import { HowItWorks } from "@/components/home/HowItWorks";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
-import { TrustBar } from "@/components/home/TrustBar";
 import { WhyElzora } from "@/components/home/WhyElzora";
 import { JourneyShell } from "@/components/journey/JourneyShell";
+import { buildPeeks } from "@/components/journey/peeks";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -30,9 +29,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   // Content is read once here and handed to the sections. Each section hides itself when it has
   // nothing publishable, so the page stays intact with empty or unpublished content.
-  const [styles, trips, siteTrips, faqs, reviews] = await Promise.all([
-    getTripStyles(),
+  const [trips, places, siteTrips, faqs, reviews] = await Promise.all([
     getPublicTrips(lang),
+    getDestinationViews(lang),
     getTrips(),
     getFaqs(),
     getReviews(),
@@ -42,16 +41,13 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   return (
     <>
       <Hero lang={lang} dict={dict} />
-      <JourneyShell lang={lang} dict={dict} />
-      <TrustBar
+      <HowItWorks lang={lang} dict={dict} />
+      <JourneyShell
         lang={lang}
         dict={dict}
-        rating={ratingSummary(reviews)}
-        whatsappUrl={whatsappUrl}
-        cancellationPublished={faqs.some((faq) => faq.category === "cancellation")}
+        peeks={trips.length > 0 ? buildPeeks(trips) : undefined}
       />
-      <ChooseJourney lang={lang} dict={dict} styles={styles} trips={trips} />
-      <FeaturedTrips lang={lang} dict={dict} trips={trips} />
+      <FeaturedTrips lang={lang} dict={dict} trips={trips} places={places} />
       <WhyElzora dict={dict} />
       <ReviewsSection lang={lang} dict={dict} reviews={reviews} trips={siteTrips} />
       <FAQSection lang={lang} dict={dict} faqs={faqs} whatsappUrl={whatsappUrl} />

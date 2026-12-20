@@ -7,6 +7,7 @@ import { trackOnce } from "@/lib/analytics/browser";
 import type { AnalyticsEvent } from "@/lib/analytics/events";
 import { captureAttribution, readAttribution } from "@/lib/leads/attribution";
 import { postLead, saveReference, type SubmitOutcome } from "@/lib/leads/client";
+import { INTERESTS, type Interest } from "@/lib/leads/options";
 import { plannerConfirmationPath } from "@/lib/routes";
 import { PlannerProgress } from "./PlannerProgress";
 import { PlannerStep } from "./PlannerStep";
@@ -90,6 +91,18 @@ export function TripPlanner({ lang, copy, turnstileSiteKey }: TripPlannerProps) 
     const event = `planner_step_${stepIndex + 1}` as AnalyticsEvent;
     trackOnce(event, { locale: lang });
   }, [stepIndex, lang]);
+
+  // A link from the home page can carry ?interest=<key> (the hero chips): preselect it once.
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get("interest");
+    if (!value || !(INTERESTS as readonly string[]).includes(value)) return;
+    // Deferred one tick: the address bar is read after hydration, so this is not a synchronous update.
+    queueMicrotask(() =>
+      setDraft((current) =>
+        current.interests.length > 0 ? current : { ...current, interests: [value as Interest] },
+      ),
+    );
+  }, []);
 
   const update = (patch: Partial<PlannerDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
