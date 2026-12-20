@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
     // is app/global-not-found.tsx (it cannot know the locale, so it is bilingual).
     globalNotFound: true,
   },
+  // The destinations pages were replaced by the Explore Egypt journey.
+  async redirects() {
+    return [
+      { source: "/:lang(en)/destinations/:path*", destination: "/:lang/explore", permanent: true },
+      { source: "/:lang(de)/reiseziele/:path*", destination: "/:lang/entdecken", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

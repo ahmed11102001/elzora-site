@@ -17,7 +17,7 @@ export const routeMap = {
   cookies: { en: "/cookies", de: "/cookies" },
   imprint: { en: "/imprint", de: "/impressum" },
   trips: { en: "/trips", de: "/reisen" },
-  destinations: { en: "/destinations", de: "/reiseziele" },
+  explore: { en: "/explore", de: "/entdecken" },
   journal: { en: "/journal", de: "/reisemagazin" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
@@ -30,7 +30,7 @@ export const routePath = (lang: Locale, key: RouteKey, rest = "") =>
 /** Routes whose page exists and belong in the sitemap. The home page is added separately. */
 export const sitemapRoutes: RouteKey[] = [
   "trips",
-  "destinations",
+  "explore",
   "planner",
   "about",
   "contact",
@@ -42,7 +42,7 @@ export const sitemapRoutes: RouteKey[] = [
 /** Header navigation: only routes that exist. */
 export const navRoutes: { key: keyof Dictionary["nav"]; route: RouteKey }[] = [
   { key: "trips", route: "trips" },
-  { key: "destinations", route: "destinations" },
+  { key: "explore", route: "explore" },
   { key: "about", route: "about" },
   { key: "contact", route: "contact" },
 ];

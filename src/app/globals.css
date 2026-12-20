@@ -238,3 +238,115 @@ html {
     display: none;
   }
 }
+
+/* Explore Egypt (src/components/explore): panels cross-fade, their parts rise in one after another each
+   time a panel becomes the active one, and the featured photo drifts slowly. */
+.explore-panel {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.explore-panel[data-active="true"] {
+  opacity: 1;
+}
+@keyframes explore-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes explore-drift {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes explore-ping {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.2);
+  }
+}
+@keyframes explore-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+.explore-panel .xp-in {
+  opacity: 0;
+}
+.explore-panel[data-active="true"] .xp-in {
+  animation: explore-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.explore-panel[data-active="true"] .explore-zoom {
+  animation: explore-drift 6s ease-out both;
+}
+.explore-ping {
+  animation: explore-ping 1.8s ease-out infinite;
+}
+.explore-nudge {
+  animation: explore-nudge 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-camera {
+    transition: none !important;
+  }
+  .explore-panel,
+  .explore-panel .xp-in {
+    transition: none;
+  }
+  .explore-panel .xp-in,
+  .explore-panel[data-active="true"] .xp-in {
+    opacity: 1;
+    animation: none;
+  }
+  .explore-panel[data-active="true"] .explore-zoom,
+  .explore-ping,
+  .explore-nudge {
+    animation: none;
+  }
+}
+
+/* Explore map strokes keep a steady on-screen width at any zoom: the camera sets --s (its scale) and
+   every width and dash is divided by it. They ease with the camera. */
+.explore-camera [class^="xs-"] {
+  transition:
+    stroke-width 1.15s cubic-bezier(0.22, 0.8, 0.24, 1),
+    stroke-dasharray 1.15s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.xs-thin {
+  stroke-width: calc(1.4px / var(--s, 1));
+}
+.xs-coast {
+  stroke-width: calc(2.6px / var(--s, 1));
+}
+.xs-glow {
+  stroke-width: calc(14px / var(--s, 1));
+}
+.xs-river {
+  stroke-width: calc(3.4px / var(--s, 1));
+}
+.xs-canal {
+  stroke-width: calc(2.6px / var(--s, 1));
+}
+.xs-route {
+  stroke-width: calc(4.5px / var(--s, 1));
+}
+.xs-route-base {
+  stroke-width: calc(2.4px / var(--s, 1));
+  stroke-dasharray: calc(3px / var(--s, 1)) calc(11px / var(--s, 1));
+}

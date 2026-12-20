@@ -5,7 +5,7 @@
   },
   "nav": {
     "trips": "Reisen",
-    "destinations": "Reiseziele",
+    "explore": "Ägypten entdecken",
     "about": "Über uns",
     "contact": "Kontakt"
   },
@@ -616,23 +616,34 @@
       "contact": "Kontakt aufnehmen"
     }
   },
-  "destinations": {
+  "explore": {
     "meta": {
-      "title": "Reiseziele in Ägypten",
-      "description": "Gizeh, Luxor, Alexandria, Assuan und Abu Simbel: wofür jeder Ort bekannt ist und welche unserer Reisen ihn besuchen."
+      "title": "Ägypten entdecken",
+      "description": "Ägypten auf einer Karte: Alexandria, Siwa, Kairo, Sinai, Rotes Meer, Luxor, Assuan und Abu Simbel und was es dort zu sehen gibt."
     },
-    "eyebrow": "Reiseziele",
-    "title": "Wohin in Ägypten?",
-    "description": "Fünf Orte, die die meisten Reisen prägen. Jeder verlinkt auf die Reisen, die ihn besuchen.",
-    "explore": "{name} entdecken",
-    "facts": "Auf einen Blick",
-    "tripsHere": "Reisen mit Station in {name}",
-    "noTrips": "Noch keine veröffentlichte Reise führt nach {name}. Sagen Sie uns, was Sie sich vorstellen, und wir gestalten es.",
-    "cta": {
-      "title": "{name} besuchen",
-      "text": "Sagen Sie uns, wann Sie reisen möchten. Wir bauen die Reise rund um Sie.",
-      "button": "Meine Reise planen"
+    "eyebrow": "Ägypten, Ort für Ort",
+    "title": "Ägypten entdecken",
+    "intro": "Ein Land, dreizehn Orte, die die meisten Reisen prägen. Scrollen Sie, und die Karte bringt Sie hin.",
+    "scroll": "Scrollen und reisen",
+    "count": "{count} Orte",
+    "progress": "Reisefortschritt",
+    "jump": "Zu {name}",
+    "counter": "Ort {n} von {total}",
+    "featured": "Besonderer Ort",
+    "cta": "Reise hierher planen",
+    "kinds": {
+      "ancient": "Antike",
+      "city": "Stadt",
+      "desert": "Wüste",
+      "sea": "Meer",
+      "culture": "Kultur",
+      "nature": "Natur"
     },
-    "all": "Alle Reiseziele"
+    "outro": {
+      "eyebrow": "Ihr Ägypten",
+      "title": "Welcher dieser Orte ist Ihrer?",
+      "text": "Sagen Sie uns, welche Orte Ihnen gefallen haben und wann Sie reisen können. Wir bauen die Route darum.",
+      "cta": "Meine Reise gestalten"
+    }
   }
 }

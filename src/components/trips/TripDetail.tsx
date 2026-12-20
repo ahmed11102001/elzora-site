@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { TripView } from "@/content/trips-public";
-import { destinationSlug } from "@/content/destination-slugs";
 import type { Destination, TripStyle } from "@/content/schema";
 import { localize } from "@/content/schema";
 import type { Locale } from "@/i18n/config";
@@ -151,7 +150,7 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
                 {places.map((place) => (
                   <Link
                     key={place.id}
-                    href={routePath(lang, "destinations", `/${destinationSlug(place.id, lang)}`)}
+                    href={`${routePath(lang, "explore")}#${place.id}`}
                     className="underline decoration-accent/50 hover:text-accent"
                   >
                     {place.name}

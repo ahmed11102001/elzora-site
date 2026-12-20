@@ -1,4 +1,3 @@
-import { destinationIdFromSlug, destinationSlugs } from "@/content/destination-slugs";
 import { locales, type Locale } from "@/i18n/config";
 import { resolveTail, routePath, switchLocalePath } from "./routes";
 
@@ -6,7 +5,7 @@ import { resolveTail, routePath, switchLocalePath } from "./routes";
 export type TripSlugMap = Record<Locale, Record<string, Partial<Record<Locale, string>>>>;
 
 /**
- * The address of the same page in another language (language switcher). A trip or destination page maps
+ * The address of the same page in another language (language switcher). A trip page maps
  * to the translated page with ITS slug, not the same slug; when the other language has none, the switcher
  * goes to that language's list instead of a 404.
  */
@@ -19,10 +18,6 @@ export function switchPath(pathname: string, to: Locale, tripSlugs: TripSlugMap)
     if (resolved?.key === "trips" && slug && resolved.rest === `/${slug}`) {
       const target = tripSlugs[from][slug]?.[to];
       return routePath(to, "trips", target ? `/${target}` : "");
-    }
-    if (resolved?.key === "destinations" && slug && resolved.rest === `/${slug}`) {
-      const id = destinationIdFromSlug(slug, from);
-      return routePath(to, "destinations", id ? `/${destinationSlugs[id][to]}` : "");
     }
   }
   return switchLocalePath(pathname, to);

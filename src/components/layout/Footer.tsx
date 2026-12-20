@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { trackingEnabled } from "@/lib/analytics/config";
 
-const browse: { key: "trips" | "destinations" | "about" | "contact"; route: RouteKey }[] = [
+const browse: { key: "trips" | "explore" | "about" | "contact"; route: RouteKey }[] = [
   { key: "trips", route: "trips" },
-  { key: "destinations", route: "destinations" },
+  { key: "explore", route: "explore" },
   { key: "about", route: "about" },
   { key: "contact", route: "contact" },
 ];

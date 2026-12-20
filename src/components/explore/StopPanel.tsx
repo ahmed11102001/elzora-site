@@ -1,0 +1,150 @@
+import { Photo } from "@/components/ui/Photo";
+import { Button } from "@/components/ui/Button";
+import type { Locale } from "@/i18n/config";
+import { cn } from "@/lib/utils";
+import { SpotArt } from "./SpotArt";
+import type { Kind, Sight, Stop } from "./stops";
+
+export type PanelLabels = {
+  kinds: Record<Kind, string>;
+  cta: string;
+  featured: string;
+  counter: string;
+};
+
+function Visual({
+  sight,
+  lang,
+  sizes,
+  className,
+}: {
+  sight: Sight;
+  lang: Locale;
+  sizes: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("relative overflow-hidden", className)}>
+      {sight.photo ? (
+        <Photo
+          id={sight.photo}
+          alt={sight.label[lang]}
+          sizes={sizes}
+          className="absolute inset-0"
+          imgClassName="explore-zoom"
+        />
+      ) : (
+        <SpotArt tone={sight.tone} motif={sight.motif} className="absolute inset-0 size-full" />
+      )}
+      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/85 to-transparent px-3 pt-8 pb-2 text-xs leading-tight font-semibold text-fg sm:text-sm">
+        {sight.label[lang]}
+      </span>
+    </div>
+  );
+}
+
+// Thumbnail shapes alternate, so a row of four never reads as four copies of one card.
+const thumbShape = [
+  "rounded-2xl",
+  "rounded-t-[2.25rem] rounded-b-xl",
+  "rounded-xl rounded-tr-[2.25rem]",
+  "rounded-full rounded-b-xl",
+];
+
+export function StopPanel({
+  stop,
+  index,
+  total,
+  lang,
+  labels,
+  plannerHref,
+}: {
+  stop: Stop;
+  index: number;
+  total: number;
+  lang: Locale;
+  labels: PanelLabels;
+  plannerHref: string;
+}) {
+  return (
+    <div className="flex h-full flex-col justify-center gap-2.5 lg:gap-5">
+      <div
+        className="xp-in flex flex-wrap items-center gap-2"
+        style={{ "--d": "0ms" } as React.CSSProperties}
+      >
+        <span className="font-display text-lg text-accent">
+          {String(index + 1).padStart(2, "0")}
+          <span className="text-fg/40"> / {String(total).padStart(2, "0")}</span>
+        </span>
+        <span className="text-xs font-semibold tracking-[0.25em] text-fg/60 uppercase">
+          {stop.region[lang]}
+        </span>
+        <span className="ms-auto flex flex-wrap gap-1.5">
+          {stop.kinds.map((kind) => (
+            <span
+              key={kind}
+              className="rounded-full border border-accent/50 px-2.5 py-0.5 text-[0.65rem] font-semibold tracking-wider text-accent uppercase"
+            >
+              {labels.kinds[kind]}
+            </span>
+          ))}
+        </span>
+      </div>
+
+      <div className="xp-in" style={{ "--d": "60ms" } as React.CSSProperties}>
+        <h2 className="font-display text-3xl leading-[1.05] font-semibold text-balance text-fg sm:text-5xl lg:text-6xl">
+          {stop.title[lang]}
+        </h2>
+        <p className="mt-1.5 line-clamp-2 max-w-xl text-sm text-fg/80 sm:text-base lg:mt-3 lg:line-clamp-3 lg:text-lg">
+          {stop.blurb[lang]}
+        </p>
+      </div>
+
+      <div className="xp-in" style={{ "--d": "130ms" } as React.CSSProperties}>
+        <Visual
+          sight={stop.featured}
+          lang={lang}
+          sizes="(min-width: 1024px) 40vw, 92vw"
+          className="h-[clamp(4.5rem,14svh,17rem)] rounded-[2rem_2rem_0.5rem_2rem] shadow-[0_24px_50px_-28px_rgba(0,0,0,0.9)] ring-1 ring-fg/10 lg:h-[clamp(6.5rem,24svh,17rem)] lg:rounded-[2.75rem_2.75rem_0.75rem_2.75rem]"
+        />
+        <span className="sr-only">{labels.featured}</span>
+      </div>
+
+      <ul
+        className={cn(
+          "grid gap-2 lg:gap-3",
+          stop.spots.length >= 4
+            ? "grid-cols-4"
+            : stop.spots.length === 3
+              ? "grid-cols-3"
+              : "grid-cols-2",
+        )}
+      >
+        {stop.spots.map((spot, i) => (
+          <li
+            key={spot.label.en}
+            className="xp-in"
+            style={{ "--d": `${220 + i * 80}ms` } as React.CSSProperties}
+          >
+            <Visual
+              sight={spot}
+              lang={lang}
+              sizes="(min-width: 1024px) 14vw, 24vw"
+              className={cn(
+                "h-[clamp(3rem,8svh,6.5rem)] ring-1 ring-fg/10 lg:h-[clamp(3.5rem,11svh,6.5rem)]",
+                thumbShape[i % thumbShape.length],
+                i % 2 === 1 && "lg:translate-y-2",
+              )}
+            />
+          </li>
+        ))}
+      </ul>
+
+      <div className="xp-in hidden lg:block" style={{ "--d": "520ms" } as React.CSSProperties}>
+        <Button href={plannerHref} size="sm">
+          {labels.cta}
+        </Button>
+      </div>
+    </div>
+  );
+}

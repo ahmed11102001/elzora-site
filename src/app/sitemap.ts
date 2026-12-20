@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getDestinationViews, getTripSitemapEntries } from "@/content/public";
-import { destinationSlug } from "@/content/destination-slugs";
+import { getTripSitemapEntries } from "@/content/public";
 import { locales, type Locale } from "@/i18n/config";
 import { routePath, sitemapRoutes } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
@@ -31,30 +30,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  const destinations: Entry[] = (
-    await Promise.all(
-      locales.map(async (lang) =>
-        (await getDestinationViews(lang)).map((place) => ({
-          url: `${siteUrl}${routePath(lang, "destinations", `/${place.slug}`)}`,
-          alternates: {
-            languages: alt(
-              Object.fromEntries(
-                Object.keys(place.slugs).map((l) => [
-                  l,
-                  routePath(
-                    l as Locale,
-                    "destinations",
-                    `/${destinationSlug(place.id, l as Locale)}`,
-                  ),
-                ]),
-              ),
-            ),
-          },
-        })),
-      ),
-    )
-  ).flat();
-
   const trips: Entry[] = (await getTripSitemapEntries()).flatMap((trip) => {
     if (trip.noindex) return [];
     const paths = Object.fromEntries(
@@ -70,5 +45,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   });
 
-  return [...home, ...pages, ...destinations, ...trips];
+  return [...home, ...pages, ...trips];
 }

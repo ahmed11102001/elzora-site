@@ -19,7 +19,7 @@ const ROUTES = [
   { key: "terms", phase: "7.1", en: "/terms", de: "/agb", sitemap: true },
   { key: "cookies", phase: "7.1", en: "/cookies", de: "/cookies", sitemap: true },
   { key: "trips", phase: "7.3", en: "/trips", de: "/reisen", sitemap: true },
-  { key: "destinations", phase: "7.3", en: "/destinations", de: "/reiseziele", sitemap: true },
+  { key: "explore", phase: "7.3", en: "/explore", de: "/entdecken", sitemap: true },
 ];
 const LEGACY = [
   ["/de/plan-your-trip", "/de/reise-planen"],

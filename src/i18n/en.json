@@ -5,7 +5,7 @@
   },
   "nav": {
     "trips": "Trips",
-    "destinations": "Destinations",
+    "explore": "Explore Egypt",
     "about": "About",
     "contact": "Contact"
   },
@@ -616,23 +616,34 @@
       "contact": "Contact us"
     }
   },
-  "destinations": {
+  "explore": {
     "meta": {
-      "title": "Egypt destinations",
-      "description": "Giza, Luxor, Alexandria, Aswan and Abu Simbel: what each place is known for and which of our trips visit it."
+      "title": "Explore Egypt",
+      "description": "Travel Egypt on one map: Alexandria, Siwa, Cairo, Sinai, the Red Sea, Luxor, Aswan and Abu Simbel, and what to see in each."
     },
-    "eyebrow": "Destinations",
-    "title": "Where in Egypt?",
-    "description": "Five places that shape most journeys. Each one links to the trips that visit it.",
-    "explore": "Explore {name}",
-    "facts": "Quick facts",
-    "tripsHere": "Trips that visit {name}",
-    "noTrips": "No published trip visits {name} yet. Tell us what you have in mind and we will design it.",
-    "cta": {
-      "title": "Visit {name}",
-      "text": "Tell us when you would like to travel. We build the trip around you.",
-      "button": "Plan my trip"
+    "eyebrow": "Egypt, place by place",
+    "title": "Explore Egypt",
+    "intro": "One country, thirteen places that shape most journeys. Scroll and the map takes you there.",
+    "scroll": "Scroll to travel",
+    "count": "{count} places",
+    "progress": "Journey progress",
+    "jump": "Go to {name}",
+    "counter": "Place {n} of {total}",
+    "featured": "Featured sight",
+    "cta": "Plan a trip here",
+    "kinds": {
+      "ancient": "Ancient",
+      "city": "City",
+      "desert": "Desert",
+      "sea": "Sea",
+      "culture": "Culture",
+      "nature": "Nature"
     },
-    "all": "All destinations"
+    "outro": {
+      "eyebrow": "Your Egypt",
+      "title": "Which of these is yours?",
+      "text": "Tell us the places you liked and when you can travel. We build the route around them.",
+      "cta": "Design my trip"
+    }
   }
 }
