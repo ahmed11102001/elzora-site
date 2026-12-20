@@ -59,29 +59,25 @@
       "verified": "Geprüfte Route",
       "perPerson": "pro Person",
       "startingPrice": "Ab-Preis, nicht verbindlich",
-      "request": "Angebot anfragen",
-      "routeLabel": "Route: {places}"
+      "request": "Angebot anfragen"
+    },
+    "request": {
+      "title": "Angebot für diese Reise erhalten",
+      "text": "Sagen Sie uns, wann Sie reisen möchten und wer mitkommt. Wir stellen Optionen und Preis für Sie zusammen und antworten innerhalb von 48 Stunden.",
+      "pointReply": "Ein persönliches Angebot innerhalb von 48 Stunden",
+      "pointFree": "Keine Zahlung, keine Verpflichtung",
+      "forTrip": "Ihre Anfrage gilt für:",
+      "when": "Wann möchten Sie reisen?",
+      "notSure": "Ich bin noch unsicher",
+      "submit": "Angebot erhalten"
     },
     "shop": {
       "seeAll": "Alle Reisen ansehen",
-      "routeNav": "Nach Reiseziel filtern",
-      "allPlaces": "Ganz Ägypten",
-      "allStyles": "Alle Stile",
-      "stylesLabel": "Reisestil",
-      "length": "Dauer",
-      "budget": "Budget",
-      "sort": {
-        "label": "Sortieren nach",
-        "featured": "Unsere Auswahl",
-        "price": "Niedrigster Preis",
-        "duration": "Kürzeste Reise"
-      },
       "custom": {
         "title": "Noch nicht das Richtige dabei?",
         "text": "Sagen Sie uns, was Sie interessiert. Wir stellen die besten Optionen und Preise zusammen, und Sie hören innerhalb von 48 Stunden von uns.",
         "button": "Wunsch mitteilen"
-      },
-      "apply": "Reisen anzeigen"
+      }
     },
     "list": {
       "meta": {

@@ -59,29 +59,25 @@
       "verified": "Verified itinerary",
       "perPerson": "per person",
       "startingPrice": "Starting price, not final",
-      "request": "Request an offer",
-      "routeLabel": "Route: {places}"
+      "request": "Request an offer"
+    },
+    "request": {
+      "title": "Get your offer for this trip",
+      "text": "Tell us when you would like to travel and who is coming. We prepare the options and the price for you and reply within 48 hours.",
+      "pointReply": "A tailored offer within 48 hours",
+      "pointFree": "No payment, no commitment",
+      "forTrip": "Your request is for:",
+      "when": "When would you like to travel?",
+      "notSure": "I’m not sure yet",
+      "submit": "Get my offer"
     },
     "shop": {
       "seeAll": "See all trips",
-      "routeNav": "Filter by destination",
-      "allPlaces": "All of Egypt",
-      "allStyles": "All styles",
-      "stylesLabel": "Travel style",
-      "length": "Length",
-      "budget": "Budget",
-      "sort": {
-        "label": "Sort by",
-        "featured": "Our picks",
-        "price": "Lowest price",
-        "duration": "Shortest trip"
-      },
       "custom": {
         "title": "Not quite what you had in mind?",
         "text": "Tell us what interests you. We prepare the best options and prices, and you hear from us within 48 hours.",
         "button": "Tell us what you want"
-      },
-      "apply": "Show trips"
+      }
     },
     "list": {
       "meta": {

@@ -13,8 +13,9 @@ import { Container } from "@/components/ui/Container";
 import { Check, Clock } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/Photo";
 import { TripCard } from "@/components/trips/TripCard";
+import { TripRequest } from "@/components/trips/TripRequest";
 import { absolutePhotoUrl } from "@/lib/media/uploaded";
-import { plannerPath, routePath } from "@/lib/routes";
+import { routePath } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
 import { tripPublicPath } from "@/lib/trip-paths";
 
@@ -49,7 +50,6 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
     return place?.name[lang] ? [{ id, name: place.name[lang] as string }] : [];
   });
   const url = `${siteUrl}${tripPublicPath(lang, trip.slug)}`;
-  const plan = `${plannerPath(lang)}?trip=${encodeURIComponent(trip.slug)}`;
 
   const structuredImage = trip.image ? absolutePhotoUrl(trip.image.photoId, 1280, siteUrl) : null;
   const structured = {
@@ -117,7 +117,7 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
             <p className="mt-5 text-lg text-fg/85">{trip.summary}</p>
             <p className="mt-3 text-sm text-fg/70">{trip.priceNote || d.priceNoteDefault}</p>
             <div className="mt-7">
-              <Button href={plan}>{d.cta.button}</Button>
+              <Button href="#request">{t.request.submit}</Button>
             </div>
           </div>
           {trip.image && (
@@ -269,18 +269,50 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
           </section>
         )}
 
-        <section
-          aria-labelledby="trip-cta"
-          className="dark-zone rounded-3xl border border-accent/30 bg-surface p-8 text-center sm:p-12"
-        >
-          <h2 id="trip-cta" className={h2}>
-            {d.cta.title}
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-fg/85">{d.cta.text}</p>
-          <div className="mt-6">
-            <Button href={plan}>{d.cta.button}</Button>
-          </div>
-        </section>
+        {!preview && (
+          <section
+            id="request"
+            data-hide-planner-entry
+            aria-labelledby="trip-request"
+            className="dark-zone scroll-mt-20 rounded-3xl border border-accent/30 bg-surface p-6 sm:p-12"
+          >
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+              <div>
+                <h2 id="trip-request" className={h2}>
+                  {t.request.title}
+                </h2>
+                <p className="mt-4 text-fg/85">{t.request.text}</p>
+                <ul className="mt-6 space-y-3 text-fg/90">
+                  {[t.request.pointReply, t.request.pointFree].map((point) => (
+                    <li key={point} className="flex gap-2">
+                      <Check className="mt-1 size-4 shrink-0 text-accent" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                {trip.priceFromEUR && (
+                  <p className="mt-8 font-display text-3xl font-semibold">
+                    {price}{" "}
+                    <span className="font-sans text-sm font-normal text-fg/70">
+                      {t.card.perPerson}
+                    </span>
+                    <span className="mt-1 block font-sans text-sm font-normal text-fg/70">
+                      {t.card.startingPrice}
+                    </span>
+                  </p>
+                )}
+              </div>
+              <TripRequest
+                lang={lang}
+                tripSlug={trip.slug}
+                tripTitle={trip.title}
+                planner={dict.planner}
+                copy={t.request}
+                turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
+              />
+            </div>
+          </section>
+        )}
 
         {related.length > 0 && (
           <section aria-labelledby="related">

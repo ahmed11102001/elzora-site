@@ -246,7 +246,7 @@ function StationPeek({ props }: { props: StageProps }) {
   return (
     <Link
       key={station.id}
-      href={`${routePath(props.lang, "trips")}?destination=${stationDestination[station.id]}#shop`}
+      href={`${routePath(props.lang, "trips")}?destination=${stationDestination[station.id]}`}
       className={`${glass} flex min-w-0 flex-col items-start gap-0.5 px-4 py-2 text-left text-sm hover:border-accent motion-safe:animate-planner-in max-sm:rounded-xl sm:flex-row sm:items-center sm:gap-3`}
     >
       <span>

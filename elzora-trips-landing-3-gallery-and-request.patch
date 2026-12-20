@@ -1,0 +1,1775 @@
+From 4f4457a165506f5d379967d52cd0c067e1e2e46e Mon Sep 17 00:00:00 2001
+From: Claude <patch@example.com>
+Date: Sun, 20 Dec 2026 18:15:03 +0000
+Subject: [PATCH] Trips: curated gallery and a request form on the trip page
+
+- /trips is a short gallery (no filters, so no dead ends): a wide first card, the other trips, and a
+  'Not quite what you had in mind?' tile that opens the planner. A link from the home journey
+  (?destination=giza) puts the trips through that place first and never hides the others.
+- Trip card simplified: picture, verified badge, days and places, title, starting price per person,
+  'Request an offer' which goes to the request form of the trip page.
+- Trip page: the request form replaces the old 'Plan this trip' block. When (month, season or not sure),
+  travellers, name, email, country, optional phone and note, consent. It sends the same lead as the full
+  planner (same validation, spam checks, storage, confirmation page) with the trip attached; what the
+  trip already answers (interests, length, budget) goes as 'no preference'. The floating mobile CTA hides
+  while the form is on screen.
+- Removed the filter shop (TripShop, shop-state, RouteStrip) and the strings only it used.
+- Quick-request helpers are pure and tested against the real lead schema.
+---
+ src/app/[lang]/trips/page.tsx              | 132 ++++----
+ src/components/journey/JourneyStage.tsx    |   2 +-
+ src/components/trips/RouteStrip.tsx        |  36 --
+ src/components/trips/TripCard.tsx          | 172 +++++-----
+ src/components/trips/TripDetail.tsx        |  62 +++-
+ src/components/trips/TripRequest.tsx       | 373 +++++++++++++++++++++
+ src/components/trips/TripShop.tsx          | 369 --------------------
+ src/components/trips/request-state.test.ts |  52 +++
+ src/components/trips/request-state.ts      |  33 ++
+ src/components/trips/route.ts              |  10 +-
+ src/components/trips/shop-state.test.ts    |  98 ------
+ src/components/trips/shop-state.ts         |  84 -----
+ src/i18n/de.json                           |  28 +-
+ src/i18n/en.json                           |  28 +-
+ 14 files changed, 675 insertions(+), 804 deletions(-)
+ delete mode 100644 src/components/trips/RouteStrip.tsx
+ create mode 100644 src/components/trips/TripRequest.tsx
+ delete mode 100644 src/components/trips/TripShop.tsx
+ create mode 100644 src/components/trips/request-state.test.ts
+ create mode 100644 src/components/trips/request-state.ts
+ delete mode 100644 src/components/trips/shop-state.test.ts
+ delete mode 100644 src/components/trips/shop-state.ts
+
+diff --git a/src/app/[lang]/trips/page.tsx b/src/app/[lang]/trips/page.tsx
+index 3c0ecfb..a9c9fd0 100644
+--- a/src/app/[lang]/trips/page.tsx
++++ b/src/app/[lang]/trips/page.tsx
+@@ -1,19 +1,13 @@
+ import type { Metadata } from "next";
++import Link from "next/link";
+ import { notFound } from "next/navigation";
+ import { Suspense } from "react";
+-import { getTripStyles } from "@/content";
+-import { localize } from "@/content/schema";
+ import { getDestinationViews, getPublicTrips } from "@/content/public";
+-import { parseFilter } from "@/content/trips-public";
+ import { hasLocale, type Locale } from "@/i18n/config";
+ import { getDictionary } from "@/i18n/dictionaries";
+-import { BUDGETS, type Budget } from "@/lib/leads/options";
+ import { plannerPath, routePath } from "@/lib/routes";
+ import { routeAlternates } from "@/lib/seo";
+-import { ROUTE_ORDER } from "@/components/trips/route";
+-import { parseSort } from "@/components/trips/shop-state";
+ import { TripCard, TripCardSkeleton } from "@/components/trips/TripCard";
+-import { TripShop, type ShopItem } from "@/components/trips/TripShop";
+ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+ import { Button } from "@/components/ui/Button";
+ import { Container } from "@/components/ui/Container";
+@@ -25,13 +19,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/trips">):
+   return {
+     title: dict.trips.list.meta.title,
+     description: dict.trips.list.meta.description,
+-    // Filtered views are not separate pages for search engines: they all point at the plain list.
++    // A link from the journey (?destination=) only reorders the same page: it points at the plain list.
+     alternates: routeAlternates(lang, "trips"),
+   };
+ }
+ 
+-// The trips page is the shop: every trip, filters, and a way to ask for one that is not listed. The scroll
+-// journey that introduces Egypt lives on the home page and links here, filtered to a destination.
++// The trips page is a short, curated gallery: every trip is on it, nothing to filter. A trip opens its
++// own page, where the request form is. The scroll journey on the home page links here; with a
++// destination it puts the trips that pass through it first (they are never hidden).
+ export default async function TripsPage({ params, searchParams }: PageProps<"/[lang]/trips">) {
+   const { lang } = await params;
+   if (!hasLocale(lang)) notFound();
+@@ -55,17 +50,17 @@ export default async function TripsPage({ params, searchParams }: PageProps<"/[l
+           <p className="mt-4 text-lg text-fg/80">{l.description}</p>
+         </header>
+       </Container>
+-      {/* The filters live in the query string, which is only known per request. */}
+-      <Suspense fallback={<ShopSkeleton />}>
+-        <Shop lang={lang} searchParams={searchParams} />
++      {/* The destination comes from the query string, which is only known per request. */}
++      <Suspense fallback={<GallerySkeleton />}>
++        <Gallery lang={lang} searchParams={searchParams} />
+       </Suspense>
+     </>
+   );
+ }
+ 
+-function ShopSkeleton() {
++function GallerySkeleton() {
+   return (
+-    <section aria-hidden>
++    <section aria-hidden className="pb-16 sm:pb-24">
+       <Container>
+         <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+           {Array.from({ length: 3 }, (_, i) => (
+@@ -77,7 +72,7 @@ function ShopSkeleton() {
+   );
+ }
+ 
+-async function Shop({
++async function Gallery({
+   lang,
+   searchParams,
+ }: {
+@@ -86,15 +81,11 @@ async function Shop({
+ }) {
+   const dict = await getDictionary(lang);
+   const l = dict.trips.list;
+-  const [all, styles, places] = await Promise.all([
+-    getPublicTrips(lang),
+-    getTripStyles(),
+-    getDestinationViews(lang),
+-  ]);
++  const [all, places] = await Promise.all([getPublicTrips(lang), getDestinationViews(lang)]);
+ 
+   if (all.length === 0) {
+     return (
+-      <section className="py-16 sm:py-24">
++      <section className="pb-16 sm:pb-24">
+         <Container>
+           <div className="rounded-[1.25rem] border border-fg/15 p-8 text-center sm:p-12">
+             <h2 className="font-display text-3xl font-semibold">{l.empty.title}</h2>
+@@ -108,56 +99,57 @@ async function Shop({
+     );
+   }
+ 
+-  // Only offer choices that exist among the visible trips. Destinations follow the route, north to south.
+-  const usedStyles = styles.filter((s) => all.some((t) => t.styleIds.includes(s.id)));
+-  const usedPlaces = ROUTE_ORDER.flatMap((id) => {
+-    const place = places.find((p) => p.id === id);
+-    return place && all.some((t) => t.destinationIds.includes(id)) ? [place] : [];
+-  });
+-  const usedBudgets = BUDGETS.filter((b): b is Exclude<Budget, "unsure"> => b !== "unsure").filter(
+-    (b) => all.some((t) => t.budgetCategory === b),
+-  );
++  // Trips through a destination come first; the rest follow in the editor's order. Nothing is hidden.
+   const query = await searchParams;
+-  const filter = parseFilter(query, {
+-    styles: usedStyles.map((s) => s.id),
+-    destinations: usedPlaces.map((p) => p.id),
+-    budgets: usedBudgets,
+-  });
+-  const sort = parseSort(Array.isArray(query.sort) ? query.sort[0] : query.sort);
+-
+-  const items: ShopItem[] = all.map((trip) => ({
+-    id: trip.id,
+-    meta: {
+-      styleIds: trip.styleIds,
+-      destinationIds: trip.destinationIds,
+-      durationDays: trip.durationDays,
+-      budgetCategory: trip.budgetCategory,
+-      priceFromEUR: trip.priceFromEUR,
+-    },
+-    node: (
+-      <TripCard
+-        trip={trip}
+-        lang={lang}
+-        labels={dict.trips}
+-        href={routePath(lang, "trips", `/${trip.slug}`)}
+-        places={places}
+-      />
+-    ),
+-  }));
++  const asked = Array.isArray(query.destination) ? query.destination[0] : query.destination;
++  const place = places.find((p) => p.id === asked);
++  const through = place ? all.filter((trip) => trip.destinationIds.includes(place.id)) : [];
++  const ordered =
++    through.length > 0 && through.length < all.length
++      ? [...through, ...all.filter((trip) => !through.includes(trip))]
++      : all;
++  const note =
++    place && through.length > 0 && through.length < all.length
++      ? (through.length === 1 ? dict.journey.peek.one : dict.journey.peek.other)
++          .replace("{count}", String(through.length))
++          .replace("{place}", place.name)
++      : null;
++  const custom = dict.trips.shop.custom;
+ 
+   return (
+-    <div className="pb-16 sm:pb-24">
+-      <TripShop
+-        items={items}
+-        labels={dict.trips}
+-        places={usedPlaces.map((p) => ({ value: p.id, label: p.name }))}
+-        styles={usedStyles.map((s) => ({ value: s.id, label: localize(s.title, lang) }))}
+-        budgets={usedBudgets.map((b) => ({ value: b, label: l.filters.budgets[b] }))}
+-        initialFilter={filter}
+-        initialSort={sort}
+-        basePath={routePath(lang, "trips")}
+-        plannerHref={plannerPath(lang)}
+-      />
+-    </div>
++    <section aria-label={l.title} className="pb-16 sm:pb-24">
++      <Container>
++        {note && <p className="mb-8 text-lg font-medium text-fg/85">{note}</p>}
++        <ul className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
++          {ordered.map((trip, index) => (
++            <li key={trip.id} className={index === 0 && ordered.length >= 3 ? "lg:col-span-2" : ""}>
++              <TripCard
++                trip={trip}
++                lang={lang}
++                labels={dict.trips}
++                href={routePath(lang, "trips", `/${trip.slug}`)}
++                places={places}
++              />
++            </li>
++          ))}
++          <li>
++            <div className="flex h-full min-h-[22rem] flex-col justify-between gap-8 rounded-[1.25rem] border border-dashed border-fg/35 p-7">
++              <div>
++                <h2 className="font-display text-3xl leading-tight font-semibold text-balance">
++                  {custom.title}
++                </h2>
++                <p className="mt-3 text-fg/80">{custom.text}</p>
++              </div>
++              <Link
++                href={plannerPath(lang)}
++                className="inline-flex w-fit rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
++              >
++                {custom.button}
++              </Link>
++            </div>
++          </li>
++        </ul>
++      </Container>
++    </section>
+   );
+ }
+diff --git a/src/components/journey/JourneyStage.tsx b/src/components/journey/JourneyStage.tsx
+index b284044..bc4adc2 100644
+--- a/src/components/journey/JourneyStage.tsx
++++ b/src/components/journey/JourneyStage.tsx
+@@ -246,7 +246,7 @@ function StationPeek({ props }: { props: StageProps }) {
+   return (
+     <Link
+       key={station.id}
+-      href={`${routePath(props.lang, "trips")}?destination=${stationDestination[station.id]}#shop`}
++      href={`${routePath(props.lang, "trips")}?destination=${stationDestination[station.id]}`}
+       className={`${glass} flex min-w-0 flex-col items-start gap-0.5 px-4 py-2 text-left text-sm hover:border-accent motion-safe:animate-planner-in max-sm:rounded-xl sm:flex-row sm:items-center sm:gap-3`}
+     >
+       <span>
+diff --git a/src/components/trips/RouteStrip.tsx b/src/components/trips/RouteStrip.tsx
+deleted file mode 100644
+index e60bb49..0000000
+--- a/src/components/trips/RouteStrip.tsx
++++ /dev/null
+@@ -1,36 +0,0 @@
+-import { ROUTE_ORDER } from "./route";
+-
+-// The five destinations as dots on one line, north to south, with the ones a trip visits filled in.
+-// It is the same line as the route filter of the shop and the stops of the scroll journey, so a card
+-// tells at a glance where the trip goes. Decorative: the names are written next to it.
+-export function RouteStrip({ visits, className }: { visits: string[]; className?: string }) {
+-  const lit = ROUTE_ORDER.map((id, index) => (visits.includes(id) ? index : -1)).filter(
+-    (index) => index >= 0,
+-  );
+-  const x = (index: number) => 5 + index * 14;
+-  const first = lit[0];
+-  const last = lit[lit.length - 1];
+-
+-  return (
+-    <svg viewBox="0 0 66 10" aria-hidden className={className ?? "h-2.5 w-[66px] shrink-0"}>
+-      <line x1={x(0)} x2={x(ROUTE_ORDER.length - 1)} y1={5} y2={5} className="stroke-fg/20" />
+-      {lit.length > 1 && (
+-        <line
+-          x1={x(first)}
+-          x2={x(last)}
+-          y1={5}
+-          y2={5}
+-          className="stroke-accent"
+-          strokeWidth={1.5}
+-        />
+-      )}
+-      {ROUTE_ORDER.map((id, index) =>
+-        lit.includes(index) ? (
+-          <circle key={id} cx={x(index)} cy={5} r={3.4} className="fill-accent" />
+-        ) : (
+-          <circle key={id} cx={x(index)} cy={5} r={2.6} className="fill-surface stroke-fg/35" />
+-        ),
+-      )}
+-    </svg>
+-  );
+-}
+diff --git a/src/components/trips/TripCard.tsx b/src/components/trips/TripCard.tsx
+index baf1918..8a9ce5b 100644
+--- a/src/components/trips/TripCard.tsx
++++ b/src/components/trips/TripCard.tsx
+@@ -2,13 +2,10 @@ import Link from "next/link";
+ import type { TripView } from "@/content/trips-public";
+ import type { Locale } from "@/i18n/config";
+ import type { Dictionary } from "@/i18n/dictionaries";
+-import { Check, Clock } from "@/components/ui/icons";
++import { Check } from "@/components/ui/icons";
+ import { Photo } from "@/components/ui/Photo";
+ import { Skeleton } from "@/components/ui/Skeleton";
+-import { plannerPath } from "@/lib/routes";
+ import { cn } from "@/lib/utils";
+-import { RouteStrip } from "./RouteStrip";
+-import { ROUTE_ORDER } from "./route";
+ 
+ type TripCardProps = {
+   trip: TripView;
+@@ -16,16 +13,16 @@ type TripCardProps = {
+   labels: Dictionary["trips"];
+   /** Link to the trip page. Omit to render a card without links. */
+   href?: string;
+-  /** Destination names by id. With them the card shows the route; without them it leaves the route out. */
++  /** Destination names by id. With them the card names where the trip goes; without them it leaves that out. */
+   places?: { id: string; name: string }[];
+   /** Always list the first highlights. By default only a wide card (two columns of the shop) shows them. */
+   showHighlights?: boolean;
+ };
+ 
+-// A shop card: the picture first, then where it goes, what it is called and what it costs. The whole
+-// card opens the trip (the title link is stretched over it); "Request an offer" sits above that link and
+-// goes straight to the planner with the trip filled in. The card adapts to the width it is given
+-// (container query): a narrow slot is a column, a wide one puts the picture beside the text.
++// A trip card: the picture first, then what it is called, where it goes and what it costs. The whole card
++// opens the trip (the title link is stretched over it); "Request an offer" sits above that link and goes
++// to the request form of the trip page. The card adapts to the width it is given (container query): a
++// narrow slot is a column, a wide one puts the picture beside the text.
+ export function TripCard({
+   trip,
+   lang,
+@@ -38,12 +35,9 @@ export function TripCard({
+   const days = `${trip.durationDays} ${trip.durationDays === 1 ? labels.day : labels.days}`;
+   const price = trip.priceFromEUR ? `€${trip.priceFromEUR.toLocaleString(lang)}` : null;
+   const visited = places
+-    ? ROUTE_ORDER.flatMap((id) =>
+-        trip.destinationIds.includes(id) ? (places.find((p) => p.id === id)?.name ?? []) : [],
+-      )
++    ? trip.destinationIds.flatMap((id) => places.find((place) => place.id === id)?.name ?? [])
+     : [];
+   const second = trip.gallery.find((photo) => photo.photoId !== trip.image?.photoId);
+-  const plan = `${plannerPath(lang)}?trip=${encodeURIComponent(trip.slug)}`;
+   const sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+ 
+   const title = href ? (
+@@ -55,90 +49,88 @@ export function TripCard({
+   );
+ 
+   return (
+-    <article className="group/card @container relative flex h-full flex-col gap-5 @xl:grid @xl:grid-cols-[1.1fr_1fr] @xl:gap-8">
+-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-indigo to-teal/30 @xl:aspect-auto @xl:min-h-[28rem]">
+-        {trip.image && (
+-          <Photo
+-            id={trip.image.photoId}
+-            alt={trip.image.alt}
+-            sizes={sizes}
+-            className="absolute inset-0 h-full transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
+-          />
+-        )}
+-        {second && (
+-          // Only on devices that can hover, so phones never download it.
+-          <Photo
+-            id={second.photoId}
+-            alt=""
+-            sizes={sizes}
+-            className="absolute inset-0 hidden h-full opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover/card:scale-[1.05] group-hover/card:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
+-          />
+-        )}
+-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-fg backdrop-blur">
+-            <Check className="size-3.5 text-accent" />
+-            {c.verified}
+-          </span>
+-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-fg backdrop-blur">
+-            <Clock className="size-3.5" />
+-            {days}
+-          </span>
++    // The article is the container; the grid inside it reacts to its width (a container cannot restyle itself).
++    <article className="@container h-full">
++      <div className="group/card relative flex h-full flex-col gap-5 @xl:grid @xl:grid-cols-[1.1fr_1fr] @xl:gap-8">
++        <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-indigo to-teal/30 @xl:aspect-auto @xl:min-h-[28rem]">
++          {trip.image && (
++            <Photo
++              id={trip.image.photoId}
++              alt={trip.image.alt}
++              sizes={sizes}
++              className="absolute inset-0 h-full transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
++            />
++          )}
++          {second && (
++            // Only on devices that can hover, so phones never download it.
++            <Photo
++              id={second.photoId}
++              alt=""
++              sizes={sizes}
++              className="absolute inset-0 hidden h-full opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover/card:scale-[1.05] group-hover/card:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
++            />
++          )}
++          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start p-3">
++            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-fg backdrop-blur">
++              <Check className="size-3.5 text-accent" />
++              {c.verified}
++            </span>
++          </div>
+         </div>
+-      </div>
+ 
+-      <div className="flex flex-1 flex-col gap-3 @xl:py-2">
+-        {visited.length > 0 && (
+-          <p className="flex items-center gap-3 text-sm text-fg/75">
+-            <RouteStrip visits={trip.destinationIds} />
+-            <span className="sr-only">{c.routeLabel.replace("{places}", visited.join(", "))}</span>
+-            <span aria-hidden>{visited.join(", ")}</span>
++        <div className="flex flex-1 flex-col gap-3 @xl:py-2">
++          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg/75">
++            <span className="rounded-full bg-fg/10 px-2.5 py-0.5 text-xs font-medium text-fg">
++              {days}
++            </span>
++            {visited.length > 0 && <span>{visited.join(", ")}</span>}
+           </p>
+-        )}
+-        <h3 className="font-display text-[1.7rem] leading-[1.1] font-semibold text-balance @xl:text-[2.6rem]">
+-          {title}
+-        </h3>
+-        <p className="line-clamp-2 text-fg/75 @xl:line-clamp-4 @xl:text-lg">{trip.summary}</p>
+-        {trip.highlights.length > 0 && (
+-          <ul
+-            className={cn(
+-              "space-y-2 text-sm text-fg/80",
+-              showHighlights ? "block" : "hidden @xl:block",
+-            )}
+-          >
+-            {trip.highlights.slice(0, 3).map((highlight) => (
+-              <li key={highlight} className="flex gap-2">
+-                <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+-                {highlight}
+-              </li>
+-            ))}
+-          </ul>
+-        )}
++          <h3 className="font-display text-[1.7rem] leading-[1.1] font-semibold text-balance @xl:text-[2.6rem]">
++            {title}
++          </h3>
++          <p className="line-clamp-2 text-fg/75 @xl:line-clamp-4 @xl:text-lg">{trip.summary}</p>
++          {trip.highlights.length > 0 && (
++            <ul
++              className={cn(
++                "space-y-2 text-sm text-fg/80",
++                showHighlights ? "block" : "hidden @xl:block",
++              )}
++            >
++              {trip.highlights.slice(0, 3).map((highlight) => (
++                <li key={highlight} className="flex gap-2">
++                  <Check className="mt-0.5 size-4 shrink-0 text-accent" />
++                  {highlight}
++                </li>
++              ))}
++            </ul>
++          )}
+ 
+-        <div className="mt-auto flex items-end justify-between gap-4 border-t border-fg/15 pt-4">
+-          <div>
+-            {price ? (
+-              <>
+-                <p className="text-sm text-fg/70">{labels.from}</p>
+-                <p className="font-display text-3xl leading-none font-semibold tabular-nums">
+-                  {price}{" "}
+-                  <span className="font-sans text-sm font-normal text-fg/70">{c.perPerson}</span>
++          <div className="mt-auto flex items-end justify-between gap-4 border-t border-fg/15 pt-4">
++            <div>
++              {price ? (
++                <>
++                  <p className="text-sm text-fg/70">{labels.from}</p>
++                  <p className="font-display text-3xl leading-none font-semibold tabular-nums">
++                    {price}{" "}
++                    <span className="font-sans text-sm font-normal text-fg/70">{c.perPerson}</span>
++                  </p>
++                  <p className="mt-1.5 text-xs text-fg/65">{c.startingPrice}</p>
++                </>
++              ) : (
++                <p className="font-display text-2xl leading-none font-semibold">
++                  {labels.priceOnRequest}
+                 </p>
+-                <p className="mt-1.5 text-xs text-fg/65">{c.startingPrice}</p>
+-              </>
+-            ) : (
+-              <p className="font-display text-2xl leading-none font-semibold">
+-                {labels.priceOnRequest}
+-              </p>
++              )}
++            </div>
++            {href && (
++              <Link
++                href={`${href}#request`}
++                className="relative z-10 rounded-full border border-fg/40 px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
++              >
++                {c.request}
++              </Link>
+             )}
+           </div>
+-          {href && (
+-            <Link
+-              href={plan}
+-              className="relative z-10 rounded-full border border-fg/40 px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
+-            >
+-              {c.request}
+-            </Link>
+-          )}
+         </div>
+       </div>
+     </article>
+diff --git a/src/components/trips/TripDetail.tsx b/src/components/trips/TripDetail.tsx
+index 943b08e..17bf229 100644
+--- a/src/components/trips/TripDetail.tsx
++++ b/src/components/trips/TripDetail.tsx
+@@ -13,8 +13,9 @@ import { Container } from "@/components/ui/Container";
+ import { Check, Clock } from "@/components/ui/icons";
+ import { Photo } from "@/components/ui/Photo";
+ import { TripCard } from "@/components/trips/TripCard";
++import { TripRequest } from "@/components/trips/TripRequest";
+ import { absolutePhotoUrl } from "@/lib/media/uploaded";
+-import { plannerPath, routePath } from "@/lib/routes";
++import { routePath } from "@/lib/routes";
+ import { siteUrl } from "@/lib/site";
+ import { tripPublicPath } from "@/lib/trip-paths";
+ 
+@@ -49,7 +50,6 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
+     return place?.name[lang] ? [{ id, name: place.name[lang] as string }] : [];
+   });
+   const url = `${siteUrl}${tripPublicPath(lang, trip.slug)}`;
+-  const plan = `${plannerPath(lang)}?trip=${encodeURIComponent(trip.slug)}`;
+ 
+   const structuredImage = trip.image ? absolutePhotoUrl(trip.image.photoId, 1280, siteUrl) : null;
+   const structured = {
+@@ -117,7 +117,7 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
+             <p className="mt-5 text-lg text-fg/85">{trip.summary}</p>
+             <p className="mt-3 text-sm text-fg/70">{trip.priceNote || d.priceNoteDefault}</p>
+             <div className="mt-7">
+-              <Button href={plan}>{d.cta.button}</Button>
++              <Button href="#request">{t.request.submit}</Button>
+             </div>
+           </div>
+           {trip.image && (
+@@ -269,18 +269,50 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
+           </section>
+         )}
+ 
+-        <section
+-          aria-labelledby="trip-cta"
+-          className="dark-zone rounded-3xl border border-accent/30 bg-surface p-8 text-center sm:p-12"
+-        >
+-          <h2 id="trip-cta" className={h2}>
+-            {d.cta.title}
+-          </h2>
+-          <p className="mx-auto mt-3 max-w-xl text-fg/85">{d.cta.text}</p>
+-          <div className="mt-6">
+-            <Button href={plan}>{d.cta.button}</Button>
+-          </div>
+-        </section>
++        {!preview && (
++          <section
++            id="request"
++            data-hide-planner-entry
++            aria-labelledby="trip-request"
++            className="dark-zone scroll-mt-20 rounded-3xl border border-accent/30 bg-surface p-6 sm:p-12"
++          >
++            <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
++              <div>
++                <h2 id="trip-request" className={h2}>
++                  {t.request.title}
++                </h2>
++                <p className="mt-4 text-fg/85">{t.request.text}</p>
++                <ul className="mt-6 space-y-3 text-fg/90">
++                  {[t.request.pointReply, t.request.pointFree].map((point) => (
++                    <li key={point} className="flex gap-2">
++                      <Check className="mt-1 size-4 shrink-0 text-accent" />
++                      {point}
++                    </li>
++                  ))}
++                </ul>
++                {trip.priceFromEUR && (
++                  <p className="mt-8 font-display text-3xl font-semibold">
++                    {price}{" "}
++                    <span className="font-sans text-sm font-normal text-fg/70">
++                      {t.card.perPerson}
++                    </span>
++                    <span className="mt-1 block font-sans text-sm font-normal text-fg/70">
++                      {t.card.startingPrice}
++                    </span>
++                  </p>
++                )}
++              </div>
++              <TripRequest
++                lang={lang}
++                tripSlug={trip.slug}
++                tripTitle={trip.title}
++                planner={dict.planner}
++                copy={t.request}
++                turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
++              />
++            </div>
++          </section>
++        )}
+ 
+         {related.length > 0 && (
+           <section aria-labelledby="related">
+diff --git a/src/components/trips/TripRequest.tsx b/src/components/trips/TripRequest.tsx
+new file mode 100644
+index 0000000..505f62a
+--- /dev/null
++++ b/src/components/trips/TripRequest.tsx
+@@ -0,0 +1,373 @@
++"use client";
++
++import Link from "next/link";
++import { useRouter } from "next/navigation";
++import { useMemo, useRef, useState, useSyncExternalStore } from "react";
++import type { Locale } from "@/i18n/config";
++import type { Dictionary } from "@/i18n/dictionaries";
++import { Field, Input, Select, Textarea } from "@/components/ui/Field";
++import { TurnstileWidget } from "@/components/planner/TurnstileWidget";
++import { WhoStep } from "@/components/planner/steps/WhoStep";
++import { errorText } from "@/components/planner/steps/types";
++import { buildPayload, validateDraft, type PlannerDraft } from "@/components/planner/state";
++import { trackOnce } from "@/lib/analytics/browser";
++import { captureAttribution, readAttribution } from "@/lib/leads/attribution";
++import { countryOptions, formatMonth } from "@/lib/leads/format";
++import { postLead, saveReference, type SubmitOutcome } from "@/lib/leads/client";
++import { LIMITS, SEASONS } from "@/lib/leads/options";
++import type { FieldErrors } from "@/lib/leads/schema";
++import { plannerConfirmationPath, privacyPath } from "@/lib/routes";
++import { nextMonths, quickDraft, whenToDraft } from "./request-state";
++
++type Problem =
++  | "offline"
++  | "network"
++  | "service"
++  | "rateLimited"
++  | "captchaFailed"
++  | "captchaPending"
++  | "validation";
++
++type Props = {
++  lang: Locale;
++  tripSlug: string;
++  tripTitle: string;
++  planner: Dictionary["planner"];
++  copy: Dictionary["trips"]["request"];
++  /** Public Turnstile site key. Empty in development without keys. */
++  turnstileSiteKey?: string;
++};
++
++const REQUEST_TIMEOUT_MS = 20_000;
++const noopSubscribe = () => () => {};
++// "YYYY-M" of the visitor's clock. Empty while the page is prerendered, so the month list never freezes
++// at build time: it appears once the browser has told the month.
++const readMonthKey = () => {
++  const now = new Date();
++  return `${now.getFullYear()}-${now.getMonth() + 1}`;
++};
++
++// The quick request of a trip page: when, who, how to reach you. It sends the same lead as the full planner
++// (same validation, spam checks, storage and confirmation page), with the trip attached and the questions
++// the trip already answers left as "not decided".
++export function TripRequest({ lang, tripSlug, tripTitle, planner, copy, turnstileSiteKey }: Props) {
++  const router = useRouter();
++  const [draft, setDraft] = useState<PlannerDraft>(quickDraft);
++  const [when, setWhen] = useState("");
++  const [showErrors, setShowErrors] = useState(false);
++  const [serverErrors, setServerErrors] = useState<FieldErrors>({});
++  const [problem, setProblem] = useState<Problem | null>(null);
++  const [submitting, setSubmitting] = useState(false);
++  const [token, setToken] = useState<string | null>(null);
++  const [captchaNonce, setCaptchaNonce] = useState(0);
++  const submittingRef = useRef(false);
++  const attempt = useRef<{ key: string; fingerprint: string } | null>(null);
++
++  const monthKey = useSyncExternalStore(noopSubscribe, readMonthKey, () => "");
++  const months = useMemo(
++    () =>
++      nextMonths(monthKey).map((value) => ({
++        value: `month:${value}`,
++        label: formatMonth(value, lang),
++      })),
++    [monthKey, lang],
++  );
++  // The names come from the browser's own language data, which can differ from the server's, so the
++  // list is only built once the browser is running (the same moment the month list appears).
++  const countries = useMemo(() => (monthKey ? countryOptions(lang) : []), [monthKey, lang]);
++
++  const update = (patch: Partial<PlannerDraft>) => {
++    setDraft((current) => ({ ...current, ...patch }));
++    setServerErrors({});
++    setProblem(null);
++  };
++  const clientErrors = useMemo(() => validateDraft(draft, lang), [draft, lang]);
++  const errors: FieldErrors = showErrors ? { ...clientErrors, ...serverErrors } : {};
++  const optional = ` (${planner.common.optional.toLowerCase()})`;
++
++  const failWith = (kind: Problem) => {
++    setProblem(kind);
++    setSubmitting(false);
++    submittingRef.current = false;
++    // Turnstile tokens are single use: ask for a fresh one before the next try.
++    setToken(null);
++    setCaptchaNonce((n) => n + 1);
++  };
++
++  const handleOutcome = (outcome: SubmitOutcome) => {
++    switch (outcome.kind) {
++      case "success":
++        saveReference(outcome.referenceCode);
++        trackOnce(
++          "lead_submit",
++          { locale: lang, trip: tripSlug },
++          `lead_submit:${outcome.referenceCode}`,
++        );
++        // replace: Back does not return to a re-submittable form. Stay "submitting" until navigation.
++        router.replace(plannerConfirmationPath(lang));
++        return;
++      case "validation":
++        setServerErrors(outcome.fieldErrors);
++        setShowErrors(true);
++        return failWith("validation");
++      case "rate_limited":
++        return failWith("rateLimited");
++      case "captcha_failed":
++        return failWith("captchaFailed");
++      case "network":
++        return failWith(navigator.onLine ? "network" : "offline");
++      default:
++        return failWith("service");
++    }
++  };
++
++  const submit = async (event: React.FormEvent) => {
++    event.preventDefault();
++    if (submittingRef.current) return;
++    if (Object.keys(clientErrors).length > 0) {
++      setShowErrors(true);
++      setProblem("validation");
++      return;
++    }
++    if (!navigator.onLine) return setProblem("offline");
++    if (turnstileSiteKey && !token) return setProblem("captchaPending");
++
++    submittingRef.current = true;
++    setSubmitting(true);
++    setProblem(null);
++
++    const attribution = captureAttribution(
++      sessionStorage,
++      readAttribution({
++        search: window.location.search,
++        pathname: window.location.pathname,
++        referrer: document.referrer,
++        ownHost: window.location.host,
++      }),
++    );
++    // Same answers => same idempotency key, so a retry after a lost response can never create a second lead.
++    const fingerprint = JSON.stringify(
++      buildPayload(draft, { locale: lang, attribution, tripSlug }),
++    );
++    if (!attempt.current || attempt.current.fingerprint !== fingerprint) {
++      attempt.current = { key: crypto.randomUUID(), fingerprint };
++    }
++    const payload = buildPayload(draft, {
++      locale: lang,
++      attribution,
++      tripSlug,
++      idempotencyKey: attempt.current.key,
++      turnstileToken: token ?? undefined,
++    });
++
++    const controller = new AbortController();
++    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
++    try {
++      handleOutcome(await postLead(payload, controller.signal));
++    } finally {
++      clearTimeout(timer);
++    }
++  };
++
++  const consentError = errorText(planner, errors.consent);
++  const stepProps = { copy: planner, locale: lang, draft, update, errors };
++
++  return (
++    <form onSubmit={submit} noValidate className="relative grid gap-6" aria-label={copy.title}>
++      {/* Honeypot: invisible to people and assistive tech; bots that fill every field get rejected. */}
++      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
++        <label>
++          {planner.review.honeypot}
++          <input
++            type="text"
++            name="hp_field"
++            tabIndex={-1}
++            autoComplete="off"
++            value={draft.website}
++            onChange={(event) => setDraft((d) => ({ ...d, website: event.target.value }))}
++          />
++        </label>
++      </div>
++
++      <p className="text-fg/85">
++        {copy.forTrip} <strong className="font-semibold text-fg">{tripTitle}</strong>
++      </p>
++
++      <Field label={copy.when} error={errorText(planner, errors.dateMode ?? errors.flexibleWhen)}>
++        {(props) => (
++          <Select
++            {...props}
++            required
++            value={when}
++            onChange={(event) => {
++              setWhen(event.target.value);
++              update(whenToDraft(event.target.value));
++            }}
++          >
++            <option value="">{planner.when.choosePlaceholder}</option>
++            <option value="undecided">{copy.notSure}</option>
++            <option value="any">{planner.when.any}</option>
++            <optgroup label={planner.when.seasonsGroup}>
++              {SEASONS.map((season) => (
++                <option key={season} value={`season:${season}`}>
++                  {planner.when.seasons[season]}
++                </option>
++              ))}
++            </optgroup>
++            {months.length > 0 && (
++              <optgroup label={planner.when.monthsGroup}>
++                {months.map((month) => (
++                  <option key={month.value} value={month.value}>
++                    {month.label}
++                  </option>
++                ))}
++              </optgroup>
++            )}
++          </Select>
++        )}
++      </Field>
++
++      <WhoStep {...stepProps} />
++
++      <div className="grid gap-5 sm:grid-cols-2">
++        <Field label={planner.contact.fullName} error={errorText(planner, errors.fullName)}>
++          {(props) => (
++            <Input
++              {...props}
++              type="text"
++              required
++              autoComplete="name"
++              maxLength={LIMITS.nameMax}
++              value={draft.fullName}
++              onChange={(event) => update({ fullName: event.target.value })}
++            />
++          )}
++        </Field>
++        <Field label={planner.contact.email} error={errorText(planner, errors.email)}>
++          {(props) => (
++            <Input
++              {...props}
++              type="email"
++              inputMode="email"
++              required
++              autoComplete="email"
++              autoCapitalize="none"
++              spellCheck={false}
++              maxLength={LIMITS.emailMax}
++              value={draft.email}
++              onChange={(event) => update({ email: event.target.value })}
++            />
++          )}
++        </Field>
++        <Field label={planner.contact.country} error={errorText(planner, errors.country)}>
++          {(props) => (
++            <Select
++              {...props}
++              required
++              autoComplete="country"
++              value={draft.country}
++              onChange={(event) => update({ country: event.target.value })}
++            >
++              <option value="">{planner.contact.countryPlaceholder}</option>
++              {countries.map((country) => (
++                <option key={country.code} value={country.code}>
++                  {country.name}
++                </option>
++              ))}
++            </Select>
++          )}
++        </Field>
++        <Field
++          label={`${planner.contact.phone}${optional}`}
++          error={errorText(planner, errors.phone)}
++        >
++          {(props) => (
++            <Input
++              {...props}
++              type="tel"
++              inputMode="tel"
++              autoComplete="tel"
++              placeholder="+49"
++              maxLength={LIMITS.phoneMax}
++              value={draft.phone}
++              onChange={(event) => update({ phone: event.target.value })}
++            />
++          )}
++        </Field>
++      </div>
++
++      <Field label={`${planner.contact.notes}${optional}`} error={errorText(planner, errors.notes)}>
++        {(props) => (
++          <Textarea
++            {...props}
++            rows={3}
++            maxLength={LIMITS.notesMax}
++            placeholder={planner.contact.notesPlaceholder}
++            value={draft.notes}
++            onChange={(event) => update({ notes: event.target.value })}
++          />
++        )}
++      </Field>
++
++      <div>
++        {/* Explicit, unchecked by default, one purpose only (answering this request). */}
++        <label className="flex cursor-pointer items-start gap-3">
++          <input
++            type="checkbox"
++            checked={draft.consent}
++            onChange={(event) => update({ consent: event.target.checked })}
++            aria-invalid={consentError ? true : undefined}
++            aria-describedby={consentError ? "trip-consent-error" : undefined}
++            className="mt-1 size-6 shrink-0 cursor-pointer accent-accent"
++          />
++          <span className="text-sm leading-relaxed text-fg/85">
++            {planner.review.consent.before}
++            <Link
++              href={privacyPath(lang)}
++              target="_blank"
++              rel="noopener"
++              className="text-accent underline underline-offset-4"
++            >
++              {planner.review.consent.link}
++            </Link>
++            {planner.review.consent.after}
++          </span>
++        </label>
++        {consentError && (
++          <p id="trip-consent-error" role="alert" className="mt-2 text-sm text-red-300">
++            {consentError}
++          </p>
++        )}
++      </div>
++
++      {turnstileSiteKey && (
++        <TurnstileWidget
++          siteKey={turnstileSiteKey}
++          locale={lang}
++          resetNonce={captchaNonce}
++          onToken={setToken}
++          label={planner.review.captchaLabel}
++          loadingLabel={planner.review.captchaLoading}
++        />
++      )}
++
++      {problem && (
++        <p role="alert" className="text-sm text-red-300">
++          {planner.status[problem]}
++        </p>
++      )}
++
++      <div>
++        <button
++          type="submit"
++          disabled={submitting}
++          aria-busy={submitting}
++          className="inline-flex w-full items-center justify-center rounded-full bg-accent px-7 py-4 text-lg font-semibold text-on-accent transition-colors hover:bg-accent-strong disabled:cursor-wait disabled:opacity-70 sm:w-auto"
++        >
++          {submitting ? planner.review.submitting : copy.submit}
++        </button>
++        <p className="mt-3 text-sm text-fg/70">{planner.review.reassurance}</p>
++      </div>
++    </form>
++  );
++}
+diff --git a/src/components/trips/TripShop.tsx b/src/components/trips/TripShop.tsx
+deleted file mode 100644
+index 3981ad7..0000000
+--- a/src/components/trips/TripShop.tsx
++++ /dev/null
+@@ -1,369 +0,0 @@
+-"use client";
+-
+-import Link from "next/link";
+-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+-import { DURATION_FILTERS, type TripFilter } from "@/content/trip-filter";
+-import type { Dictionary } from "@/i18n/dictionaries";
+-import { Container } from "@/components/ui/Container";
+-import { cn } from "@/lib/utils";
+-import { SHOP_ID } from "./route";
+-import {
+-  SHOP_QUERY_KEYS,
+-  SORTS,
+-  facetCounts,
+-  filterEntries,
+-  isFiltering,
+-  parseSort,
+-  sortEntries,
+-  toQuery,
+-  type ShopMeta,
+-  type Sort,
+-} from "./shop-state";
+-
+-export type ShopItem = {
+-  id: string;
+-  meta: ShopMeta;
+-  /** The card, rendered on the server. The browser only decides which ones to show and in what order. */
+-  node: ReactNode;
+-};
+-
+-type Option = { value: string; label: string };
+-
+-type TripShopProps = {
+-  items: ShopItem[];
+-  labels: Dictionary["trips"];
+-  places: Option[];
+-  styles: Option[];
+-  budgets: Option[];
+-  initialFilter: TripFilter;
+-  initialSort: Sort;
+-  /** The path of the trips page, for the links that work without JavaScript. */
+-  basePath: string;
+-  plannerHref: string;
+-};
+-
+-const selectClass =
+-  "rounded-full border border-fg/25 bg-surface px-4 py-2 text-sm text-fg focus:border-accent";
+-
+-// The trip shop (the trips page). The server renders every card and the first state from the address; from there the
+-// browser filters and sorts instantly and keeps the address in sync (so a filtered view can be shared)
+-// without asking the server again. Every control is also a plain link or form, so with JavaScript off the
+-// same controls still work by loading the filtered page.
+-export function TripShop({
+-  items,
+-  labels,
+-  places,
+-  styles,
+-  budgets,
+-  initialFilter,
+-  initialSort,
+-  basePath,
+-  plannerHref,
+-}: TripShopProps) {
+-  const t = labels.shop;
+-  const f = labels.list.filters;
+-  const [filter, setFilter] = useState<TripFilter>(initialFilter);
+-  const [sort, setSort] = useState<Sort>(initialSort);
+-  // Cards only animate after the person has acted: the first paint is still.
+-  const [acted, setActed] = useState(0);
+-  const synced = useRef(false);
+-
+-  const change = (patch: Partial<TripFilter>, nextSort: Sort = sort) => {
+-    setFilter((current) => ({ ...current, ...patch }));
+-    setSort(nextSort);
+-    setActed((n) => n + 1);
+-  };
+-  const clear = () => {
+-    setFilter({});
+-    setSort("featured");
+-    setActed((n) => n + 1);
+-  };
+-
+-  // Keep the address in step with what is shown. Other parameters (campaign tags) are left alone.
+-  useEffect(() => {
+-    if (!synced.current) {
+-      synced.current = true;
+-      return;
+-    }
+-    const url = new URL(window.location.href);
+-    for (const key of SHOP_QUERY_KEYS) url.searchParams.delete(key);
+-    new URLSearchParams(toQuery(filter, sort)).forEach((value, key) =>
+-      url.searchParams.set(key, value),
+-    );
+-    window.history.replaceState(null, "", url);
+-  }, [filter, sort]);
+-
+-  const visible = useMemo(
+-    () => sortEntries(filterEntries(items, filter), sort),
+-    [items, filter, sort],
+-  );
+-  const placeCounts = useMemo(
+-    () =>
+-      facetCounts(
+-        items,
+-        filter,
+-        "destination",
+-        places.map((place) => place.value),
+-      ),
+-    [items, filter, places],
+-  );
+-  const styleCounts = useMemo(
+-    () =>
+-      facetCounts(
+-        items,
+-        filter,
+-        "style",
+-        styles.map((style) => style.value),
+-      ),
+-    [items, filter, styles],
+-  );
+-
+-  const filtering = isFiltering(filter) || sort !== "featured";
+-  // With enough results the first card gets two columns and shows its highlights.
+-  const wide = sort === "featured" && visible.length >= 4;
+-  const countText = (
+-    visible.length === 1 ? labels.list.count.one : labels.list.count.other
+-  ).replace("{count}", String(visible.length));
+-  const href = (patch: Partial<TripFilter>) => {
+-    const query = toQuery({ ...filter, ...patch }, sort);
+-    return `${basePath}${query ? `?${query}` : ""}#${SHOP_ID}`;
+-  };
+-
+-  const durationOptions: Option[] = DURATION_FILTERS.map((value) => ({
+-    value,
+-    label: f.durations[value],
+-  }));
+-
+-  return (
+-    <section id={SHOP_ID} aria-label={labels.list.title} className="scroll-mt-16">
+-      <div className="sticky top-[calc(4rem+env(safe-area-inset-top,0px))] z-30 border-y border-fg/10 bg-surface/95 backdrop-blur">
+-        <Container>
+-          <nav aria-label={t.routeNav}>
+-            <ol className="flex [scrollbar-width:none] items-center overflow-x-auto py-3">
+-              {[{ value: "", label: t.allPlaces }, ...places].map((place, index) => {
+-                const active = (filter.destination ?? "") === place.value;
+-                const count = place.value ? placeCounts[place.value] : visibleAll(items, filter);
+-                const empty = count === 0 && !active;
+-                return (
+-                  <li key={place.value || "all"} className="flex shrink-0 items-center">
+-                    {index > 0 && <span aria-hidden className="h-px w-3 bg-fg/25 sm:w-6" />}
+-                    <Link
+-                      href={href({ destination: place.value || undefined })}
+-                      scroll={false}
+-                      aria-current={active ? "true" : undefined}
+-                      aria-disabled={empty || undefined}
+-                      onClick={(event) => {
+-                        event.preventDefault();
+-                        if (!empty) change({ destination: place.value || undefined });
+-                      }}
+-                      className={cn(
+-                        "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+-                        active
+-                          ? "border-fg bg-fg text-surface"
+-                          : "border-fg/25 hover:border-accent hover:text-accent",
+-                        empty && "pointer-events-none opacity-40",
+-                      )}
+-                    >
+-                      {place.value && (
+-                        <span
+-                          aria-hidden
+-                          className={cn(
+-                            "size-2 rounded-full",
+-                            active ? "bg-accent" : "border border-fg/40",
+-                          )}
+-                        />
+-                      )}
+-                      {place.label}
+-                      <span
+-                        className={cn("text-xs tabular-nums", active ? "opacity-70" : "text-fg/60")}
+-                      >
+-                        {count}
+-                      </span>
+-                    </Link>
+-                  </li>
+-                );
+-              })}
+-            </ol>
+-          </nav>
+-        </Container>
+-      </div>
+-
+-      <Container className="mt-8">
+-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+-          {styles.length > 0 && (
+-            <nav aria-label={t.stylesLabel}>
+-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+-                {[{ value: "", label: t.allStyles }, ...styles].map((style) => {
+-                  const active = (filter.style ?? "") === style.value;
+-                  const count = style.value ? styleCounts[style.value] : null;
+-                  const empty = count === 0 && !active;
+-                  return (
+-                    <li key={style.value || "all"}>
+-                      <Link
+-                        href={href({ style: style.value || undefined })}
+-                        scroll={false}
+-                        aria-current={active ? "true" : undefined}
+-                        aria-disabled={empty || undefined}
+-                        onClick={(event) => {
+-                          event.preventDefault();
+-                          if (!empty) change({ style: style.value || undefined });
+-                        }}
+-                        className={cn(
+-                          "border-b-2 pb-1 text-base transition-colors",
+-                          active
+-                            ? "border-accent font-semibold"
+-                            : "border-transparent text-fg/75 hover:text-accent",
+-                          empty && "pointer-events-none opacity-40",
+-                        )}
+-                      >
+-                        {style.label}
+-                      </Link>
+-                    </li>
+-                  );
+-                })}
+-              </ul>
+-            </nav>
+-          )}
+-
+-          <form
+-            method="get"
+-            action={`${basePath}#${SHOP_ID}`}
+-            className="flex flex-wrap items-center gap-3"
+-          >
+-            {filter.destination && (
+-              <input type="hidden" name="destination" value={filter.destination} />
+-            )}
+-            {filter.style && <input type="hidden" name="style" value={filter.style} />}
+-            <select
+-              name="duration"
+-              aria-label={t.length}
+-              value={filter.duration ?? ""}
+-              onChange={(event) =>
+-                change({ duration: DURATION_FILTERS.find((d) => d === event.target.value) })
+-              }
+-              className={selectClass}
+-            >
+-              <option value="">{t.length}</option>
+-              {durationOptions.map((option) => (
+-                <option key={option.value} value={option.value}>
+-                  {option.label}
+-                </option>
+-              ))}
+-            </select>
+-            {budgets.length > 0 && (
+-              <select
+-                name="budget"
+-                aria-label={t.budget}
+-                value={filter.budget ?? ""}
+-                onChange={(event) => change({ budget: event.target.value || undefined })}
+-                className={selectClass}
+-              >
+-                <option value="">{t.budget}</option>
+-                {budgets.map((option) => (
+-                  <option key={option.value} value={option.value}>
+-                    {option.label}
+-                  </option>
+-                ))}
+-              </select>
+-            )}
+-            <select
+-              name="sort"
+-              aria-label={t.sort.label}
+-              value={sort}
+-              onChange={(event) => change({}, parseSort(event.target.value))}
+-              className={selectClass}
+-            >
+-              {SORTS.map((value) => (
+-                <option key={value} value={value}>
+-                  {t.sort[value]}
+-                </option>
+-              ))}
+-            </select>
+-            <noscript>
+-              <button
+-                type="submit"
+-                className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-on-accent"
+-              >
+-                {t.apply}
+-              </button>
+-            </noscript>
+-          </form>
+-        </div>
+-
+-        <div className="mt-6 flex items-center gap-4 text-sm text-fg/75">
+-          <p aria-live="polite">{countText}</p>
+-          {filtering && (
+-            <Link
+-              href={`${basePath}#${SHOP_ID}`}
+-              scroll={false}
+-              onClick={(event) => {
+-                event.preventDefault();
+-                clear();
+-              }}
+-              className="underline hover:text-accent"
+-            >
+-              {f.clear}
+-            </Link>
+-          )}
+-        </div>
+-
+-        {visible.length === 0 ? (
+-          <div className="mt-8 rounded-[1.25rem] border border-fg/15 p-8 text-center sm:p-12">
+-            <h3 className="font-display text-3xl font-semibold">
+-              {labels.list.emptyFiltered.title}
+-            </h3>
+-            <p className="mx-auto mt-3 max-w-xl text-fg/80">{labels.list.emptyFiltered.text}</p>
+-            <Link
+-              href={plannerHref}
+-              className="mt-6 inline-flex rounded-full bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-strong"
+-            >
+-              {t.custom.button}
+-            </Link>
+-          </div>
+-        ) : (
+-          <ul className="mt-8 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+-            {visible.map((item, index) => (
+-              <li
+-                key={`${item.id}:${acted}`}
+-                className={cn(
+-                  wide && index === 0 && "lg:col-span-2",
+-                  acted > 0 && "motion-safe:animate-shop-in",
+-                )}
+-                style={acted > 0 ? { animationDelay: `${Math.min(index, 8) * 45}ms` } : undefined}
+-              >
+-                {item.node}
+-              </li>
+-            ))}
+-            <li
+-              key={`custom:${acted}`}
+-              className={cn(acted > 0 && "motion-safe:animate-shop-in")}
+-              style={
+-                acted > 0 ? { animationDelay: `${Math.min(visible.length, 8) * 45}ms` } : undefined
+-              }
+-            >
+-              <div className="flex h-full min-h-[22rem] flex-col justify-between gap-8 rounded-[1.25rem] border border-dashed border-fg/35 p-7">
+-                <div>
+-                  <h3 className="font-display text-3xl leading-tight font-semibold text-balance">
+-                    {t.custom.title}
+-                  </h3>
+-                  <p className="mt-3 text-fg/80">{t.custom.text}</p>
+-                </div>
+-                <Link
+-                  href={plannerHref}
+-                  className="inline-flex w-fit rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
+-                >
+-                  {t.custom.button}
+-                </Link>
+-              </div>
+-            </li>
+-          </ul>
+-        )}
+-      </Container>
+-    </section>
+-  );
+-}
+-
+-// How many trips match everything except the destination: the number on "All of Egypt".
+-function visibleAll(items: ShopItem[], filter: TripFilter): number {
+-  return filterEntries(items, { ...filter, destination: undefined }).length;
+-}
+diff --git a/src/components/trips/request-state.test.ts b/src/components/trips/request-state.test.ts
+new file mode 100644
+index 0000000..ca31a83
+--- /dev/null
++++ b/src/components/trips/request-state.test.ts
+@@ -0,0 +1,52 @@
++import assert from "node:assert/strict";
++import { describe, it } from "node:test";
++import { validateDraft } from "@/components/planner/state";
++import { nextMonths, quickDraft, whenToDraft } from "./request-state";
++
++const filled = () => ({
++  ...quickDraft(),
++  ...whenToDraft("month:2099-01"),
++  fullName: "Anna Meyer",
++  email: "anna@example.com",
++  country: "DE",
++  consent: true,
++});
++
++describe("quick trip request", () => {
++  it("is a valid lead with only when, who, contact and consent filled in", () => {
++    // The date horizon is checked against the real clock, so use a month well inside it.
++    const now = new Date();
++    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
++    const errors = validateDraft({ ...filled(), ...whenToDraft(`month:${month}`) }, "en");
++    assert.deepEqual(errors, {});
++  });
++
++  it("accepts 'not sure yet' as the date and needs one", () => {
++    assert.deepEqual(validateDraft({ ...filled(), ...whenToDraft("undecided") }, "en"), {});
++    assert.ok(validateDraft({ ...filled(), ...whenToDraft("") }, "en").dateMode);
++  });
++
++  it("still needs a name, an email, a country and the consent", () => {
++    const errors = validateDraft({ ...quickDraft(), ...whenToDraft("undecided") }, "en");
++    for (const field of ["fullName", "email", "country", "consent"]) {
++      assert.ok(errors[field], field);
++    }
++  });
++
++  it("asks for each child's age", () => {
++    const errors = validateDraft(
++      { ...filled(), ...whenToDraft("undecided"), children: 1, childrenAges: [null] },
++      "en",
++    );
++    assert.ok(errors["childrenAges.0"] ?? errors.childrenAges);
++  });
++});
++
++describe("nextMonths", () => {
++  it("counts forward across the year end", () => {
++    assert.deepEqual(nextMonths("2026-11", 4), ["2026-11", "2026-12", "2027-01", "2027-02"]);
++  });
++  it("returns nothing before the browser has told the month", () => {
++    assert.deepEqual(nextMonths(""), []);
++  });
++});
+diff --git a/src/components/trips/request-state.ts b/src/components/trips/request-state.ts
+new file mode 100644
+index 0000000..ea748c1
+--- /dev/null
++++ b/src/components/trips/request-state.ts
+@@ -0,0 +1,33 @@
++import type { Locale } from "@/i18n/config";
++import { initialDraft, type PlannerDraft } from "@/components/planner/state";
++
++// The quick request on a trip page asks only what the person can answer at once: when, who, and how to
++// reach them. Everything the full planner would ask about the trip itself is already decided by the
++// trip, so it is sent as "not decided / no preference" and the trip slug says what they want. These are
++// values the lead schema already knows (duration and budget "unsure", interest "everything"); nothing
++// is invented about the person.
++export const quickDraft = (): PlannerDraft => ({
++  ...initialDraft,
++  interests: ["everything"],
++  duration: "unsure",
++  budget: "unsure",
++});
++
++/** The value of the "when" select ("" none, "undecided", "any", "season:x", "month:YYYY-MM") as draft fields. */
++export function whenToDraft(value: string): Pick<PlannerDraft, "dateMode" | "flexibleWhen"> {
++  if (value === "") return { dateMode: null, flexibleWhen: "" };
++  if (value === "undecided") return { dateMode: "undecided", flexibleWhen: "" };
++  return { dateMode: "flexible", flexibleWhen: value };
++}
++
++/** The next `count` months as "YYYY-MM", starting with the one `nowKey` ("YYYY-M") is in. */
++export function nextMonths(nowKey: string, count = 12): string[] {
++  const [year, month] = nowKey.split("-").map(Number);
++  if (!year || !month) return [];
++  return Array.from({ length: count }, (_, i) => {
++    const date = new Date(year, month - 1 + i, 1);
++    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
++  });
++}
++
++export type { Locale };
+diff --git a/src/components/trips/route.ts b/src/components/trips/route.ts
+index 93a9172..29a52fa 100644
+--- a/src/components/trips/route.ts
++++ b/src/components/trips/route.ts
+@@ -1,18 +1,10 @@
+ import type { StationId } from "@/components/journey/stations";
+ 
+-// The route of the site: the five destinations from north to south. It is the order of the scroll
+-// journey, of the route strip on every trip card and of the route filter in the shop.
+-export const ROUTE_ORDER = ["alexandria", "giza", "luxor", "aswan", "abu-simbel"] as const;
+-export type RouteStop = (typeof ROUTE_ORDER)[number];
+-
+ // The journey names its stations in camelCase; destinations use the content ids.
+-export const stationDestination: Record<StationId, RouteStop> = {
++export const stationDestination: Record<StationId, string> = {
+   alexandria: "alexandria",
+   giza: "giza",
+   luxor: "luxor",
+   aswan: "aswan",
+   abuSimbel: "abu-simbel",
+ };
+-
+-/** The id of the shop section: links from the home page land on it. */
+-export const SHOP_ID = "shop";
+diff --git a/src/components/trips/shop-state.test.ts b/src/components/trips/shop-state.test.ts
+deleted file mode 100644
+index df702a0..0000000
+--- a/src/components/trips/shop-state.test.ts
++++ /dev/null
+@@ -1,98 +0,0 @@
+-import assert from "node:assert/strict";
+-import { describe, it } from "node:test";
+-import {
+-  facetCounts,
+-  filterEntries,
+-  parseSort,
+-  sortEntries,
+-  toQuery,
+-  type ShopEntry,
+-} from "./shop-state";
+-
+-const entry = (
+-  id: string,
+-  days: number,
+-  price: number | null,
+-  destinationIds: string[],
+-  styleIds: string[] = ["classic"],
+-  budgetCategory = "1000-1500",
+-): ShopEntry => ({
+-  id,
+-  meta: { styleIds, destinationIds, durationDays: days, budgetCategory, priceFromEUR: price },
+-});
+-
+-const entries = [
+-  entry("a", 8, 1500, ["giza", "luxor"]),
+-  entry("b", 4, null, ["giza"], ["red-sea"]),
+-  entry("c", 12, 900, ["luxor", "aswan"]),
+-  entry("d", 4, 900, ["aswan"], ["nile-cruise"]),
+-];
+-
+-describe("shop filtering", () => {
+-  it("combines every filter", () => {
+-    assert.deepEqual(
+-      filterEntries(entries, { destination: "giza" }).map((e) => e.id),
+-      ["a", "b"],
+-    );
+-    assert.deepEqual(
+-      filterEntries(entries, { destination: "giza", duration: "short" }).map((e) => e.id),
+-      ["b"],
+-    );
+-    assert.equal(filterEntries(entries, { style: "nile-cruise", destination: "giza" }).length, 0);
+-  });
+-
+-  it("counts a facet with the other filters applied but not its own", () => {
+-    const counts = facetCounts(entries, { destination: "giza", duration: "short" }, "destination", [
+-      "giza",
+-      "luxor",
+-      "aswan",
+-    ]);
+-    // Short trips only: b (giza) and d (aswan).
+-    assert.deepEqual(counts, { giza: 1, luxor: 0, aswan: 1 });
+-  });
+-});
+-
+-describe("shop sorting", () => {
+-  it("keeps the editor's order for featured", () => {
+-    assert.deepEqual(
+-      sortEntries(entries, "featured").map((e) => e.id),
+-      ["a", "b", "c", "d"],
+-    );
+-  });
+-
+-  it("sorts by price with unpriced trips last and ties in the editor's order", () => {
+-    assert.deepEqual(
+-      sortEntries(entries, "price").map((e) => e.id),
+-      ["c", "d", "a", "b"],
+-    );
+-  });
+-
+-  it("sorts by duration, shortest first, ties in the editor's order", () => {
+-    assert.deepEqual(
+-      sortEntries(entries, "duration").map((e) => e.id),
+-      ["b", "d", "a", "c"],
+-    );
+-  });
+-
+-  it("does not change the input array", () => {
+-    const copy = [...entries];
+-    sortEntries(entries, "price");
+-    assert.deepEqual(entries, copy);
+-  });
+-
+-  it("ignores unknown sort values", () => {
+-    assert.equal(parseSort("evil"), "featured");
+-    assert.equal(parseSort("price"), "price");
+-    assert.equal(parseSort(undefined), "featured");
+-  });
+-});
+-
+-describe("shop query string", () => {
+-  it("writes only what is set", () => {
+-    assert.equal(toQuery({}, "featured"), "");
+-    assert.equal(
+-      toQuery({ destination: "luxor", duration: "medium" }, "price"),
+-      "destination=luxor&duration=medium&sort=price",
+-    );
+-  });
+-});
+diff --git a/src/components/trips/shop-state.ts b/src/components/trips/shop-state.ts
+deleted file mode 100644
+index f64e786..0000000
+--- a/src/components/trips/shop-state.ts
++++ /dev/null
+@@ -1,84 +0,0 @@
+-import { DURATION_FILTERS, durationBucket, type TripFilter } from "@/content/trip-filter";
+-
+-// Pure helpers of the trip shop (filtering, sorting, query string). The server renders the first state
+-// from the URL and the browser keeps it in sync, so both must use exactly this code.
+-
+-export const SORTS = ["featured", "price", "duration"] as const;
+-export type Sort = (typeof SORTS)[number];
+-
+-export type ShopMeta = {
+-  styleIds: string[];
+-  destinationIds: string[];
+-  durationDays: number;
+-  budgetCategory: string;
+-  priceFromEUR: number | null;
+-};
+-
+-export type ShopEntry = { id: string; meta: ShopMeta };
+-
+-export const parseSort = (value: string | undefined | null): Sort =>
+-  SORTS.find((sort) => sort === value) ?? "featured";
+-
+-export const isFiltering = (filter: TripFilter) => Object.values(filter).some(Boolean);
+-
+-export function matches(meta: ShopMeta, filter: TripFilter): boolean {
+-  return (
+-    (!filter.style || meta.styleIds.includes(filter.style)) &&
+-    (!filter.destination || meta.destinationIds.includes(filter.destination)) &&
+-    (!filter.duration || durationBucket(meta.durationDays) === filter.duration) &&
+-    (!filter.budget || meta.budgetCategory === filter.budget)
+-  );
+-}
+-
+-export const filterEntries = <T extends ShopEntry>(entries: T[], filter: TripFilter): T[] =>
+-  entries.filter((entry) => matches(entry.meta, filter));
+-
+-/**
+- * "featured" keeps the editor's order. "price" puts the cheapest first and trips without a price last.
+- * "duration" puts the shortest first. Ties keep the editor's order (the sort is stable).
+- */
+-export function sortEntries<T extends ShopEntry>(entries: T[], sort: Sort): T[] {
+-  if (sort === "featured") return entries;
+-  const key = (entry: T) =>
+-    sort === "price"
+-      ? (entry.meta.priceFromEUR ?? Number.POSITIVE_INFINITY)
+-      : entry.meta.durationDays;
+-  return entries
+-    .map((entry, index) => ({ entry, index }))
+-    .sort((a, b) => key(a.entry) - key(b.entry) || a.index - b.index)
+-    .map(({ entry }) => entry);
+-}
+-
+-/** How many trips each value of one filter would show, with every other filter still applied. */
+-export function facetCounts<T extends ShopEntry>(
+-  entries: T[],
+-  filter: TripFilter,
+-  field: "destination" | "style",
+-  values: string[],
+-): Record<string, number> {
+-  const others = { ...filter, [field]: undefined };
+-  const rest = filterEntries(entries, others);
+-  const result: Record<string, number> = {};
+-  for (const value of values) {
+-    result[value] = rest.filter((entry) =>
+-      (field === "destination" ? entry.meta.destinationIds : entry.meta.styleIds).includes(value),
+-    ).length;
+-  }
+-  return result;
+-}
+-
+-const FILTER_KEYS = ["destination", "style", "duration", "budget"] as const;
+-export const SHOP_QUERY_KEYS = [...FILTER_KEYS, "sort"] as const;
+-
+-/** The query string of a shop state ("" when nothing is set), without the leading "?". */
+-export function toQuery(filter: TripFilter, sort: Sort): string {
+-  const params = new URLSearchParams();
+-  for (const key of FILTER_KEYS) {
+-    const value = filter[key];
+-    if (value) params.set(key, value);
+-  }
+-  if (sort !== "featured") params.set("sort", sort);
+-  return params.toString();
+-}
+-
+-export { DURATION_FILTERS };
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index 6b65e92..bbda6c3 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -59,29 +59,25 @@
+       "verified": "Geprüfte Route",
+       "perPerson": "pro Person",
+       "startingPrice": "Ab-Preis, nicht verbindlich",
+-      "request": "Angebot anfragen",
+-      "routeLabel": "Route: {places}"
++      "request": "Angebot anfragen"
++    },
++    "request": {
++      "title": "Angebot für diese Reise erhalten",
++      "text": "Sagen Sie uns, wann Sie reisen möchten und wer mitkommt. Wir stellen Optionen und Preis für Sie zusammen und antworten innerhalb von 48 Stunden.",
++      "pointReply": "Ein persönliches Angebot innerhalb von 48 Stunden",
++      "pointFree": "Keine Zahlung, keine Verpflichtung",
++      "forTrip": "Ihre Anfrage gilt für:",
++      "when": "Wann möchten Sie reisen?",
++      "notSure": "Ich bin noch unsicher",
++      "submit": "Angebot erhalten"
+     },
+     "shop": {
+       "seeAll": "Alle Reisen ansehen",
+-      "routeNav": "Nach Reiseziel filtern",
+-      "allPlaces": "Ganz Ägypten",
+-      "allStyles": "Alle Stile",
+-      "stylesLabel": "Reisestil",
+-      "length": "Dauer",
+-      "budget": "Budget",
+-      "sort": {
+-        "label": "Sortieren nach",
+-        "featured": "Unsere Auswahl",
+-        "price": "Niedrigster Preis",
+-        "duration": "Kürzeste Reise"
+-      },
+       "custom": {
+         "title": "Noch nicht das Richtige dabei?",
+         "text": "Sagen Sie uns, was Sie interessiert. Wir stellen die besten Optionen und Preise zusammen, und Sie hören innerhalb von 48 Stunden von uns.",
+         "button": "Wunsch mitteilen"
+-      },
+-      "apply": "Reisen anzeigen"
++      }
+     },
+     "list": {
+       "meta": {
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 45654e3..673c1d1 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -59,29 +59,25 @@
+       "verified": "Verified itinerary",
+       "perPerson": "per person",
+       "startingPrice": "Starting price, not final",
+-      "request": "Request an offer",
+-      "routeLabel": "Route: {places}"
++      "request": "Request an offer"
++    },
++    "request": {
++      "title": "Get your offer for this trip",
++      "text": "Tell us when you would like to travel and who is coming. We prepare the options and the price for you and reply within 48 hours.",
++      "pointReply": "A tailored offer within 48 hours",
++      "pointFree": "No payment, no commitment",
++      "forTrip": "Your request is for:",
++      "when": "When would you like to travel?",
++      "notSure": "I’m not sure yet",
++      "submit": "Get my offer"
+     },
+     "shop": {
+       "seeAll": "See all trips",
+-      "routeNav": "Filter by destination",
+-      "allPlaces": "All of Egypt",
+-      "allStyles": "All styles",
+-      "stylesLabel": "Travel style",
+-      "length": "Length",
+-      "budget": "Budget",
+-      "sort": {
+-        "label": "Sort by",
+-        "featured": "Our picks",
+-        "price": "Lowest price",
+-        "duration": "Shortest trip"
+-      },
+       "custom": {
+         "title": "Not quite what you had in mind?",
+         "text": "Tell us what interests you. We prepare the best options and prices, and you hear from us within 48 hours.",
+         "button": "Tell us what you want"
+-      },
+-      "apply": "Show trips"
++      }
+     },
+     "list": {
+       "meta": {
+-- 
+2.43.0
+
