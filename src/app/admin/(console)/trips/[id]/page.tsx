@@ -5,23 +5,12 @@ import { requireSession } from "@/admin/auth/session";
 import { Badge, PageHeader, buttonClass } from "@/admin/ui/primitives";
 import { readinessContext } from "@/admin/trips/context";
 import { ERRORS, NOTICES } from "@/admin/trips/messages";
-import {
-  BUDGET_CATEGORIES,
-  STATE_LABEL,
-  displayTitle,
-  toDraft,
-  tripState,
-} from "@/admin/trips/model";
+import { STATE_LABEL, displayTitle, toDraft, tripState } from "@/admin/trips/model";
 import { checkTrip } from "@/admin/trips/readiness";
 import { getTripStore } from "@/admin/trips/store";
-import { DESTINATION_OPTIONS, PHOTO_OPTIONS, knownChips } from "@/admin/trips/taxonomy";
-import { supabaseConfig } from "@/admin/config";
-import { adminDatabaseConfigured } from "@/admin/db/sql";
-import { listUploadedPhotos } from "@/admin/media/library";
-import { mediaConfig } from "@/admin/media/storage";
+import { editorEnvironment } from "@/admin/trips/editor-env";
 import { TripEditor } from "@/admin/trips/TripEditor";
 import { WorkflowPanel } from "@/admin/trips/WorkflowPanel";
-import { groupIssues, parseStep } from "@/admin/trips/wizard";
 
 export const metadata: Metadata = { title: "Edit trip" };
 
@@ -48,7 +37,7 @@ export default async function Page({
   const query = await searchParams;
 
   const store = getTripStore();
-  const uploadedPhotos = await listUploadedPhotos().catch(() => []);
+  const env = await editorEnvironment();
   const trip = await store.get(safeDecode(id));
   if (!trip) notFound();
 
@@ -60,18 +49,12 @@ export default async function Page({
   const notice = NOTICES[first(query.msg) ?? ""];
   const error = ERRORS[first(query.err) ?? ""];
   const initialTab = first(query.tab) === "de" ? "de" : "en";
-  // After a status action (or its error) the person lands on the last step; a new or copied trip starts at
-  // the first step; saving returns to the step it was made on.
-  const statusMsg = ["review", "draft", "published", "unpublished"].includes(
-    first(query.msg) ?? "",
-  );
-  const initialStep = parseStep(first(query.step)) ?? (statusMsg || error ? "review" : "basics");
 
   return (
     <>
       <PageHeader
         title={displayTitle(trip)}
-        description="Edit the trip, then save. Status changes and the checklist work on the saved version."
+        description="Everything about the trip on one page. Save at any time; nothing is public until you publish."
         actions={
           <div className="flex items-center gap-3">
             <Badge tone={state === "published" ? "ok" : state === "review" ? "warn" : "neutral"}>
@@ -115,18 +98,11 @@ export default async function Page({
               de: trip.translations.de?.status ?? null,
             }}
             initialTab={initialTab}
-            initialStep={initialStep}
-            issues={groupIssues(forPublish)}
-            review={<WorkflowPanel trip={trip} forReview={forReview} forPublish={forPublish} />}
-            chips={knownChips(await store.list())}
-            destinations={DESTINATION_OPTIONS}
-            photos={[...uploadedPhotos, ...PHOTO_OPTIONS]}
-            upload={{
-              supabase: supabaseConfig(),
-              enabled: mediaConfig() !== null && adminDatabaseConfigured(),
-            }}
-            budgetCategories={[...BUDGET_CATEGORIES]}
-            persistent={store.persistent}
+            manage={<WorkflowPanel trip={trip} forReview={forReview} forPublish={forPublish} />}
+            previewHref={(locale) =>
+              `/trips/${encodeURIComponent(trip.id)}/preview?locale=${locale}`
+            }
+            {...env}
           />
         )}
         {trip.archivedAt && (

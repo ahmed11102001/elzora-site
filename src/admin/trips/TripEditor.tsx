@@ -3,23 +3,27 @@
 import { ChipField } from "./ChipField";
 import type { KnownChip } from "./chip-values";
 import { useActionState, useEffect, useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Badge, Card, buttonClass } from "../ui/primitives";
 import { AreaField, CheckField, InputField, SelectField } from "../ui/fields";
-import { PhotoUploader, type SupabasePublic } from "../media/PhotoUploader";
+import type { SupabasePublic } from "../media/PhotoUploader";
+import { PhotoManager } from "./PhotoManager";
 import { saveTrip, type SaveState } from "./actions";
 import { photoThumb, type PhotoOption } from "./taxonomy";
 import { LIMITS, SEO_GUIDE, emptyDay, emptyTranslation } from "./constants";
 import {
   dayGap,
   duplicateDay,
+  fromPhotoList,
   matchDays,
   moveItem,
+  parseProgram,
+  photoList,
   slugify,
   startFromEnglish,
 } from "./editor-helpers";
-import { STEPS, nextStep, previousStep, type StepId, type StepIssues } from "./wizard";
+import { clip } from "./autofill";
+import { missingToPublish, suggestions } from "./quick-check";
 import type {
   BudgetCategory,
   DayDraft,
@@ -37,15 +41,17 @@ import type {
 type Option = { id: string; label: string };
 
 export type TripEditorProps = {
+  /** The trip's id, or "new" for a trip that is not saved yet (the first save creates it). */
   tripId: string;
   initial: TripDraft;
   statuses: Record<Locale, TripStatus | null>;
   initialTab: Locale;
-  initialStep: StepId;
-  /** Checklist of the saved version, grouped by step. */
-  issues: StepIssues;
-  /** The status and publishing panel (server rendered: its buttons are forms of their own). */
-  review: ReactNode;
+  /** Status panel for a saved trip: unpublish, duplicate, archive, delete (server rendered forms). */
+  manage: ReactNode;
+  /** Whether this person may publish (otherwise the main button submits for review). */
+  canPublish: boolean;
+  /** Where the preview of the saved trip opens, null for a trip that is not saved yet. */
+  previewHref: (locale: Locale) => string | null;
   chips: KnownChip[];
   destinations: Option[];
   photos: PhotoOption[];
@@ -161,10 +167,9 @@ function PhotoPicker({
 
 export function TripEditor(props: TripEditorProps) {
   const { tripId, initial, statuses, chips, destinations, budgetCategories } = props;
-  const [photos, setPhotos] = useState<PhotoOption[]>(props.photos);
+  const [library, setLibrary] = useState<PhotoOption[]>(props.photos);
   const [draft, setDraft] = useState<TripDraft>(initial);
-  const [step, setStep] = useState<StepId>(props.initialStep);
-  const [tab, setTab] = useState<Locale>(props.initialTab); // language shown in the SEO step
+  const [tab, setTab] = useState<Locale>(props.initialTab); // language shown under Advanced
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrip, {});
 
   const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(initial), [draft, initial]);
@@ -253,9 +258,6 @@ export function TripEditor(props: TripEditorProps) {
     setDays(locale, list);
   };
 
-  const setGallery = (gallery: MediaRef[]) => patch({ gallery });
-  const mainAlt = draft.mainImage?.alt ?? { en: "", de: "" };
-
   const lengthTone = (len: number, guide: { min: number; max: number }) =>
     len === 0
       ? "text-ink/55"
@@ -286,13 +288,13 @@ export function TripEditor(props: TripEditorProps) {
     </div>
   );
 
-  const textFields = (locale: Locale) => {
+  const titleSummary = (locale: Locale) => {
     const t = draft.translations[locale];
     if (!t) return missing(locale);
     return (
-      <div className="grid gap-5">
+      <>
         <InputField
-          id={`title-${locale}`}
+          id={`field-title-${locale}`}
           label={`Title (${LANGUAGE[locale]})`}
           value={t.title}
           maxLength={LIMITS.title}
@@ -305,6 +307,25 @@ export function TripEditor(props: TripEditorProps) {
             patchT(locale, follows ? { title, slug: slugify(title) } : { title });
           }}
         />
+        <AreaField
+          id={`field-summary-${locale}`}
+          label="Short description"
+          hint="Shown on the trip card and at the top of the trip page."
+          rows={3}
+          value={t.summary}
+          maxLength={LIMITS.summary}
+          counter={count(t.summary, LIMITS.summary)}
+          onChange={(e) => patchT(locale, { summary: e.target.value })}
+        />
+      </>
+    );
+  };
+
+  const moreText = (locale: Locale) => {
+    const t = draft.translations[locale];
+    if (!t) return missing(locale);
+    return (
+      <>
         <InputField
           id={`subtitle-${locale}`}
           label="Subtitle"
@@ -314,18 +335,8 @@ export function TripEditor(props: TripEditorProps) {
           onChange={(e) => patchT(locale, { subtitle: e.target.value })}
         />
         <AreaField
-          id={`summary-${locale}`}
-          label="Summary"
-          hint="Shown on trip cards and in the trip header."
-          rows={3}
-          value={t.summary}
-          maxLength={LIMITS.summary}
-          counter={count(t.summary, LIMITS.summary)}
-          onChange={(e) => patchT(locale, { summary: e.target.value })}
-        />
-        <AreaField
           id={`description-${locale}`}
-          label="Description"
+          label="Long description"
           rows={8}
           value={t.description}
           maxLength={LIMITS.description}
@@ -340,9 +351,21 @@ export function TripEditor(props: TripEditorProps) {
           value={toLines(t.highlights)}
           onChange={(e) => patchT(locale, { highlights: fromLines(e.target.value) })}
         />
-      </div>
+      </>
     );
   };
+
+  const textFieldsBasic = () => titleSummary("en");
+  const textFieldsMore = (locale: Locale) => moreText(locale);
+  const textFields = (locale: Locale) =>
+    draft.translations[locale] ? (
+      <div className="grid gap-5">
+        {titleSummary(locale)}
+        {moreText(locale)}
+      </div>
+    ) : (
+      missing(locale)
+    );
 
   const inclusionFields = (locale: Locale) => {
     const t = draft.translations[locale];
@@ -556,7 +579,7 @@ export function TripEditor(props: TripEditorProps) {
           Search appearance ({LANGUAGE[locale]})
         </h3>
         <InputField
-          id={`slug-${locale}`}
+          id={`field-slug-${locale}`}
           label="URL slug"
           hint={`Public address: ${PATH_PREFIX[locale]}${t.slug || "your-slug"}. Each language has its own slug. ${
             slugLocked
@@ -584,6 +607,8 @@ export function TripEditor(props: TripEditorProps) {
         <InputField
           id={`metaTitle-${locale}`}
           label="SEO title"
+          hint="Left empty, it is made from the title when you save."
+          placeholder={clip(t.title, SEO_GUIDE.title.max)}
           value={t.metaTitle}
           maxLength={LIMITS.metaTitle}
           counter={`${titleLen} (aim for ${SEO_GUIDE.title.min}–${SEO_GUIDE.title.max})`}
@@ -592,6 +617,8 @@ export function TripEditor(props: TripEditorProps) {
         <AreaField
           id={`metaDescription-${locale}`}
           label="SEO description"
+          hint="Left empty, it is made from the summary when you save."
+          placeholder={clip(t.summary, SEO_GUIDE.description.max)}
           rows={3}
           value={t.metaDescription}
           maxLength={LIMITS.metaDescription}
@@ -606,7 +633,7 @@ export function TripEditor(props: TripEditorProps) {
         <PhotoPicker
           id={`ogImage-${locale}`}
           label="Social sharing image (Open Graph)"
-          photos={photos}
+          photos={library}
           allowNone
           value={t.ogImage}
           onChange={(ogImage) =>
@@ -648,235 +675,195 @@ export function TripEditor(props: TripEditorProps) {
     );
   };
 
-  const index = STEPS.findIndex((s) => s.id === step);
-  const current = STEPS[index];
-  const stepIssues = props.issues[step];
-  const blockerCount = (id: StepId) => props.issues[id].blockers.length;
-  const last = step === "review";
+  const tripPhotos = photoList(draft);
+  const setTripPhotos = (list: MediaRef[]) => patch(fromPhotoList(list));
+  const missingEn = missingToPublish(draft, "en");
+  const missingDe = draft.translations.de ? missingToPublish(draft, "de") : [];
+  const hints = suggestions(draft);
+  const [paste, setPaste] = useState("");
+  const [pasteNote, setPasteNote] = useState("");
 
-  const removeDe = () => (
+  const removeDe = () =>
+    draft.translations.de && statuses.de === "draft" ? (
+      <div>
+        <button
+          type="button"
+          className={buttonClass("ghost")}
+          onClick={() => setDraft((d) => ({ ...d, translations: { ...d.translations, de: null } }))}
+        >
+          Remove German version
+        </button>
+      </div>
+    ) : null;
+
+  const germanStatus = () => {
+    const status = statuses.de;
+    return (
+      <div className="grid gap-3 rounded-xl border border-ink/10 p-4">
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          German status{" "}
+          {status ? (
+            <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
+          ) : (
+            <Badge tone="soon">Not saved yet</Badge>
+          )}
+        </p>
+        {status === "published" ? (
+          <p className="text-sm text-emerald-800">Live. Changes go live when you save.</p>
+        ) : missingDe.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-ink/60">Still missing in German:</span>
+            {missingDe.slice(0, 4).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => jump(item.anchor)}
+                className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900"
+              >
+                {item.text}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-emerald-800">The German version is ready to publish.</p>
+        )}
+        {status !== "published" && props.canPublish && tripId !== "new" && (
+          <div>
+            <button
+              type="submit"
+              form="trip-form"
+              name="intent"
+              value="publish:de"
+              disabled={pending || missingDe.length > 0}
+              onClick={(e) => {
+                if (
+                  !window.confirm(
+                    "Publish the German version? It goes live on the public site now.",
+                  )
+                )
+                  e.preventDefault();
+              }}
+              className={buttonClass("ghost")}
+            >
+              Publish German
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const jump = (anchor: string) => {
+    const el = document.getElementById(anchor);
+    if (!el) return;
+    const details = el.closest("details");
+    if (details) details.open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const focusable = el.matches("input,textarea,select,button")
+      ? el
+      : el.querySelector("input,textarea,select,button");
+    (focusable as HTMLElement | null)?.focus({ preventScroll: true });
+  };
+
+  const splitProgram = () => {
+    const days = parseProgram(paste);
+    if (days.length === 0) {
+      setPasteNote(
+        "No days found. Start each day on its own line with “Day 1”, or separate days with a blank line.",
+      );
+      return;
+    }
+    const existing = draft.translations.en.itinerary.some((d) => d.title || d.description);
+    if (existing && !window.confirm("Replace the days you already wrote?")) return;
+    setDraft((d) => ({
+      ...d,
+      durationDays: Math.min(90, Math.max(1, days.length)),
+      translations: { ...d.translations, en: { ...d.translations.en, itinerary: days } },
+    }));
+    setPaste("");
+    setPasteNote(`${days.length} days added. Check them below.`);
+  };
+
+  const sectionTitle = (n: number, title: string, note?: string) => (
+    <div className="flex flex-wrap items-baseline gap-x-3">
+      <h2 className="font-display text-2xl font-semibold">
+        <span className="me-2 text-gold">{n}</span>
+        {title}
+      </h2>
+      {note && <span className="text-sm text-ink/60">{note}</span>}
+    </div>
+  );
+
+  const placesAndChips = (
     <>
-      {draft.translations.de && statuses.de === "draft" && (
-        <div>
-          <button
-            type="button"
-            className={buttonClass("ghost")}
-            onClick={() =>
-              setDraft((d) => ({ ...d, translations: { ...d.translations, de: null } }))
-            }
-          >
-            Remove German translation
-          </button>
-        </div>
-      )}
+      <div id="field-places">
+        <CheckGroup
+          legend="Places on the trip"
+          options={destinations}
+          selected={draft.destinationIds}
+          onChange={(destinationIds) => patch({ destinationIds })}
+        />
+      </div>
+      <ChipField
+        known={chips}
+        selected={draft.styleIds}
+        onChange={(styleIds) => patch({ styleIds })}
+      />
     </>
   );
 
-  const body = (() => {
-    switch (step) {
-      case "basics":
-        return (
-          <Card className="grid gap-5">
-            <h2 className="font-display text-2xl font-semibold">Basics</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <InputField
-                id="durationDays"
-                label="Duration (days)"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={90}
-                value={draft.durationDays}
-                onChange={(e) => patch({ durationDays: Number(e.target.value) || 0 })}
-              />
-            </div>
-            <CheckField
-              id="flexibleDuration"
-              label="Flexible duration"
-              hint="The itinerary may have a different number of days than the duration above."
-              checked={draft.flexibleDuration}
-              onChange={(e) => patch({ flexibleDuration: e.target.checked })}
-            />
-            <ChipField
-              known={chips}
-              selected={draft.styleIds}
-              onChange={(styleIds) => patch({ styleIds })}
-            />
-            <CheckGroup
-              legend="Destinations"
-              options={destinations}
-              selected={draft.destinationIds}
-              onChange={(destinationIds) => patch({ destinationIds })}
-            />
-            <p className="rounded-lg bg-ink/5 px-4 py-3 text-sm text-ink/70">
-              The order of trips and the three “featured on the home page” slots are set on the{" "}
-              <Link href="/trips" className="font-semibold underline underline-offset-4">
-                Trips page
-              </Link>
-              , by dragging.
-            </p>
-            <h3 className="font-display text-xl font-semibold">English text</h3>
-            {textFields("en")}
-          </Card>
-        );
-      case "photos":
-        return (
-          <Card className="grid gap-5">
-            <h2 className="font-display text-2xl font-semibold">Images</h2>
-            <p className="-mt-3 text-sm text-ink/65">
-              Choose from the photo library or upload a new photo. Every published image needs alt
-              text in each language.
-            </p>
-            <PhotoUploader
-              supabase={props.upload.supabase}
-              enabled={props.upload.enabled}
-              onUploaded={(photo) => setPhotos((list) => [photo, ...list])}
-            />
-            <PhotoPicker
-              id="mainImage"
-              label="Main image"
-              photos={photos}
-              allowNone
-              value={draft.mainImage?.photoId ?? ""}
-              onChange={(photoId) =>
-                patch({
-                  mainImage: photoId
-                    ? {
-                        photoId: photoId as MediaRef["photoId"],
-                        alt: draft.mainImage?.alt ??
-                          photos.find((p) => p.id === photoId)?.alt ?? { en: "", de: "" },
-                      }
-                    : null,
-                })
-              }
-            />
-            {draft.mainImage && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {(["en", "de"] as const).map((locale) => (
-                  <InputField
-                    key={locale}
-                    id={`mainAlt-${locale}`}
-                    label={`Main image alt text (${LANGUAGE[locale]})`}
-                    value={mainAlt[locale]}
-                    maxLength={LIMITS.alt}
-                    counter={count(mainAlt[locale], LIMITS.alt)}
-                    onChange={(e) =>
-                      patch({
-                        mainImage: draft.mainImage
-                          ? { ...draft.mainImage, alt: { ...mainAlt, [locale]: e.target.value } }
-                          : null,
-                      })
-                    }
-                  />
-                ))}
-              </div>
-            )}
+  const body = (
+    <div className="grid gap-6">
+      <Card className="grid gap-4">
+        {sectionTitle(1, "Photos", "The first photo is the main image.")}
+        <div id="field-photos">
+          <PhotoManager
+            library={library}
+            onLibraryAdd={(photo) => setLibrary((list) => [photo, ...list])}
+            list={tripPhotos}
+            onChange={setTripPhotos}
+            titles={{ en: draft.translations.en.title, de: draft.translations.de?.title ?? "" }}
+            upload={props.upload}
+          />
+        </div>
+      </Card>
 
-            <div className="grid gap-4">
-              <h3 className="text-sm font-semibold">
-                Gallery ({draft.gallery.length}/{LIMITS.gallery})
-              </h3>
-              {draft.gallery.map((item, index) => (
-                <div key={index} className="grid gap-3 rounded-xl border border-ink/10 p-4">
-                  <PhotoPicker
-                    id={`gallery-${index}`}
-                    label={`Gallery image ${index + 1}`}
-                    photos={photos}
-                    allowNone={false}
-                    value={item.photoId}
-                    onChange={(photoId) =>
-                      setGallery(
-                        draft.gallery.map((g, i) =>
-                          i === index ? { ...g, photoId: photoId as MediaRef["photoId"] } : g,
-                        ),
-                      )
-                    }
-                  />
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {(["en", "de"] as const).map((locale) => (
-                      <InputField
-                        key={locale}
-                        id={`gallery-${index}-alt-${locale}`}
-                        label={`Alt text (${LANGUAGE[locale]})`}
-                        value={item.alt[locale]}
-                        maxLength={LIMITS.alt}
-                        onChange={(e) =>
-                          setGallery(
-                            draft.gallery.map((g, i) =>
-                              i === index
-                                ? { ...g, alt: { ...g.alt, [locale]: e.target.value } }
-                                : g,
-                            ),
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className={buttonClass("ghost")}
-                      disabled={index === 0}
-                      onClick={() => {
-                        const list = [...draft.gallery];
-                        [list[index - 1], list[index]] = [list[index], list[index - 1]];
-                        setGallery(list);
-                      }}
-                    >
-                      Move up
-                    </button>
-                    <button
-                      type="button"
-                      className={buttonClass("ghost")}
-                      onClick={() => setGallery(draft.gallery.filter((_, i) => i !== index))}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              ))}
-              <div>
-                <button
-                  type="button"
-                  className={buttonClass("ghost")}
-                  disabled={draft.gallery.length >= LIMITS.gallery || photos.length === 0}
-                  onClick={() =>
-                    setGallery([
-                      ...draft.gallery,
-                      { photoId: photos[0].id as MediaRef["photoId"], alt: { en: "", de: "" } },
-                    ])
-                  }
-                >
-                  Add gallery image
-                </button>
-              </div>
-            </div>
-          </Card>
-        );
-      case "program":
-        return (
-          <Card className="grid gap-5">
-            <h2 className="font-display text-2xl font-semibold">Program</h2>
-            {itinerary("en")}
-          </Card>
-        );
-      case "pricing":
-        return (
-          <Card className="grid gap-5">
-            <h2 className="font-display text-2xl font-semibold">Prices &amp; inclusions</h2>
+      <Card className="grid gap-5">
+        {sectionTitle(2, "The basics")}
+        {textFieldsBasic()}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <InputField
+            id="field-days"
+            label="Days"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={90}
+            value={draft.durationDays}
+            onChange={(e) => patch({ durationDays: Number(e.target.value) || 0 })}
+          />
+          <InputField
+            id="field-price"
+            label="Price from (EUR)"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            value={draft.priceFromEUR ?? ""}
+            hint="Shown as “from €…” on the trip card."
+            onChange={(e) =>
+              patch({ priceFromEUR: e.target.value === "" ? null : Number(e.target.value) })
+            }
+          />
+        </div>
+        {placesAndChips}
+        <details className="rounded-xl border border-ink/10 p-4">
+          <summary className="cursor-pointer text-sm font-semibold">
+            More details (optional): subtitle, long text, highlights, what is included
+          </summary>
+          <div className="mt-4 grid gap-5">
+            {textFieldsMore("en")}
+            {inclusionFields("en")}
             <div className="grid gap-4 sm:grid-cols-2">
-              <InputField
-                id="priceFromEUR"
-                label="Price from (EUR)"
-                type="number"
-                inputMode="decimal"
-                min={0}
-                value={draft.priceFromEUR ?? ""}
-                hint="Leave empty until the price is confirmed."
-                onChange={(e) =>
-                  patch({ priceFromEUR: e.target.value === "" ? null : Number(e.target.value) })
-                }
-              />
               <SelectField
                 id="budgetCategory"
                 label="Budget category"
@@ -891,21 +878,69 @@ export function TripEditor(props: TripEditorProps) {
                 ))}
               </SelectField>
             </div>
-            <h3 className="font-display text-xl font-semibold">English</h3>
-            {inclusionFields("en")}
-          </Card>
-        );
-      case "german":
-        return (
-          <Card className="grid gap-6">
-            <h2 className="font-display text-2xl font-semibold">German</h2>
+            <CheckField
+              id="flexibleDuration"
+              label="Flexible duration"
+              hint="The program may have a different number of days than the duration above."
+              checked={draft.flexibleDuration}
+              onChange={(e) => patch({ flexibleDuration: e.target.checked })}
+            />
+          </div>
+        </details>
+      </Card>
+
+      <Card className="grid gap-4">
+        {sectionTitle(3, "Program", "Optional. Day by day, if you have it.")}
+        <div id="field-program-en" className="grid gap-4">
+          <details className="rounded-xl border border-dashed border-ink/25 p-4">
+            <summary className="cursor-pointer text-sm font-semibold">
+              Paste the whole program and split it into days
+            </summary>
+            <div className="mt-3 grid gap-3">
+              <AreaField
+                id="program-paste"
+                label="Program text"
+                hint="Start each day with “Day 1: Title”. Without “Day” lines, separate the days with a blank line."
+                rows={8}
+                value={paste}
+                onChange={(e) => setPaste(e.target.value)}
+              />
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className={buttonClass("ghost")}
+                  onClick={splitProgram}
+                  disabled={!paste.trim()}
+                >
+                  Split into days
+                </button>
+                {pasteNote && (
+                  <span role="status" className="text-sm text-ink/70">
+                    {pasteNote}
+                  </span>
+                )}
+              </div>
+            </div>
+          </details>
+          {itinerary("en")}
+        </div>
+      </Card>
+
+      <Card className="grid gap-4">
+        <details id="field-translation-de" open={Boolean(initial.translations.de)}>
+          <summary className="cursor-pointer">
+            <span className="font-display text-2xl font-semibold">
+              <span className="me-2 text-gold">4</span>German version
+            </span>{" "}
+            <span className="text-sm text-ink/60">
+              Optional. {draft.translations.de ? "" : "Closed until you need it."}
+            </span>
+          </summary>
+          <div className="mt-5 grid gap-6">
             {draft.translations.de ? (
               <>
                 <div className="flex flex-wrap items-center gap-3 rounded-lg bg-ink/5 px-4 py-3 text-sm text-ink/75">
-                  <span>
-                    Start from the English version: empty German fields are filled with the English
-                    text to translate. Nothing you already wrote is replaced.
-                  </span>
+                  <span>Empty German fields are filled with the English text, to translate.</span>
                   <button
                     type="button"
                     className={buttonClass("ghost")}
@@ -919,18 +954,26 @@ export function TripEditor(props: TripEditorProps) {
                 </div>
                 {textFields("de")}
                 {inclusionFields("de")}
-                {itinerary("de")}
+                <div id="field-program-de">{itinerary("de")}</div>
+                {germanStatus()}
                 {removeDe()}
               </>
             ) : (
               missing("de")
             )}
-          </Card>
-        );
-      case "seo":
-        return (
-          <Card className="grid gap-5">
-            <h2 className="font-display text-2xl font-semibold">SEO</h2>
+          </div>
+        </details>
+      </Card>
+
+      <Card className="grid gap-4">
+        <details>
+          <summary className="cursor-pointer">
+            <span className="font-display text-2xl font-semibold">Advanced</span>{" "}
+            <span className="text-sm text-ink/60">
+              Web address, search appearance and sharing image. Filled in for you.
+            </span>
+          </summary>
+          <div className="mt-5 grid gap-5">
             <div role="tablist" aria-label="Language" className="flex flex-wrap gap-2">
               {(["en", "de"] as const).map((locale) => {
                 const status = statuses[locale];
@@ -939,10 +982,9 @@ export function TripEditor(props: TripEditorProps) {
                   <button
                     key={locale}
                     type="button"
-                    role="locale"
+                    role="tab"
                     id={`locale-${locale}`}
                     aria-selected={tab === locale}
-                    aria-controls="seo-panel"
                     onClick={() => setTab(locale)}
                     className={cn(
                       "inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold",
@@ -961,96 +1003,70 @@ export function TripEditor(props: TripEditorProps) {
                 );
               })}
             </div>
-            <div
-              id="seo-panel"
-              role="tabpanel"
-              aria-labelledby={`tab-${tab}`}
-              className="grid gap-5"
-            >
+            <div role="tabpanel" aria-labelledby={`locale-${tab}`} className="grid gap-5">
               {seoFields(tab)}
             </div>
-          </Card>
-        );
-      default:
-        return null;
-    }
-  })();
-
-  const previewLocale: Locale = step === "german" ? "de" : step === "seo" ? tab : "en";
-  const pt = draft.translations[previewLocale] ?? draft.translations.en;
-  const cover = draft.mainImage?.photoId ? photoThumb(draft.mainImage.photoId) : "";
-  const preview = (
-    <Card className="grid gap-3">
-      <h2 className="font-display text-lg font-semibold">
-        Trip card preview ({previewLocale.toUpperCase()})
-      </h2>
-      <div className="overflow-hidden rounded-xl border border-ink/10 bg-white">
-        {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- admin preview
-          <img src={cover} alt="" className="h-36 w-full object-cover" />
-        ) : (
-          <div className="flex h-36 items-center justify-center bg-ink/10 text-xs text-ink/50">
-            No main image yet
           </div>
-        )}
-        <div className="grid gap-1 p-3">
-          <p className="font-display text-lg leading-tight font-semibold">
-            {pt.title || "Trip title"}
-          </p>
-          {pt.subtitle && <p className="text-sm text-ink/65">{pt.subtitle}</p>}
-          <p className="line-clamp-3 text-sm text-ink/75">{pt.summary || "The short summary."}</p>
-          <p className="mt-1 text-xs font-semibold text-ink/70">
-            {draft.durationDays || "?"} days
-            {draft.priceFromEUR !== null && ` · from €${draft.priceFromEUR}`}
-          </p>
-        </div>
-      </div>
-    </Card>
+        </details>
+      </Card>
+
+      {props.manage}
+    </div>
   );
 
-  const checklist = !last && (
-    <aside aria-label="Checklist for this step" className="grid content-start gap-3">
-      {preview}
+  const pt = draft.translations.en;
+  const cover = draft.mainImage?.photoId ? photoThumb(draft.mainImage.photoId) : "";
+  const preview = (
+    <aside aria-label="Trip card preview" className="grid content-start gap-3 lg:sticky lg:top-4">
       <Card className="grid gap-3">
-        <h2 className="font-display text-lg font-semibold">Checklist</h2>
-        {stepIssues.blockers.length === 0 && stepIssues.warnings.length === 0 ? (
-          <p className="text-sm text-emerald-800">Nothing is missing in this step.</p>
-        ) : (
-          <>
-            {stepIssues.blockers.length > 0 && (
-              <div>
-                <p className="mb-1 text-xs font-semibold tracking-wide text-red-800 uppercase">
-                  Needed to publish
-                </p>
-                <ul className="grid gap-1.5 text-sm text-ink/85">
-                  {stepIssues.blockers.map((issue) => (
-                    <li key={issue.message}>• {issue.message}</li>
-                  ))}
-                </ul>
-              </div>
+        <h2 className="font-display text-lg font-semibold">How the card looks</h2>
+        <div className="overflow-hidden rounded-xl border border-ink/10 bg-white">
+          {cover ? (
+            // eslint-disable-next-line @next/next/no-img-element -- admin preview
+            <img src={cover} alt="" className="h-36 w-full object-cover" />
+          ) : (
+            <div className="flex h-36 items-center justify-center bg-ink/10 text-xs text-ink/50">
+              No photo yet
+            </div>
+          )}
+          <div className="grid gap-1 p-3">
+            <p className="font-display text-lg leading-tight font-semibold">
+              {pt.title || "Trip title"}
+            </p>
+            <p className="line-clamp-3 text-sm text-ink/75">
+              {pt.summary || "The short description."}
+            </p>
+            <p className="mt-1 text-xs font-semibold text-ink/70">
+              {draft.durationDays || "?"} days
+              {draft.priceFromEUR !== null && ` · from €${draft.priceFromEUR}`}
+            </p>
+            {draft.styleIds.length > 0 && (
+              <p className="mt-1 flex flex-wrap gap-1">
+                {draft.styleIds.slice(0, 4).map((chip) => (
+                  <span key={chip} className="rounded-full bg-ink/8 px-2 py-0.5 text-[0.7rem]">
+                    {chip}
+                  </span>
+                ))}
+              </p>
             )}
-            {stepIssues.warnings.length > 0 && (
-              <div>
-                <p className="mb-1 text-xs font-semibold tracking-wide text-amber-800 uppercase">
-                  Worth a look
-                </p>
-                <ul className="grid gap-1.5 text-sm text-ink/80">
-                  {stepIssues.warnings.map((issue) => (
-                    <li key={issue.message}>• {issue.message}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </>
+          </div>
+        </div>
+        {hints.length > 0 && (
+          <ul className="grid gap-1 text-xs text-ink/60">
+            {hints.map((h) => (
+              <li key={h}>· {h}</li>
+            ))}
+          </ul>
         )}
-        <p className="text-xs text-ink/55">
-          {dirty
-            ? "You have unsaved changes. Save to refresh this list."
-            : "Based on the saved version."}
-        </p>
       </Card>
     </aside>
   );
+
+  const livePath = props.previewHref("en");
+  const enStatus = statuses.en;
+  const mainIntent = props.canPublish ? "publish:en" : "review:en";
+  const mainLabel = props.canPublish ? "Publish" : "Submit for review";
+  const showMain = enStatus !== "published" && !(enStatus === "review" && !props.canPublish);
 
   return (
     <div className="grid gap-6">
@@ -1083,128 +1099,108 @@ export function TripEditor(props: TripEditorProps) {
         </div>
       )}
 
-      <nav aria-label="Trip steps">
-        <ol className="flex flex-wrap gap-2">
-          {STEPS.map((s, i) => {
-            const count = blockerCount(s.id);
-            const optionalEmpty = s.id === "german" && !draft.translations.de;
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  aria-current={s.id === step ? "step" : undefined}
-                  onClick={() => setStep(s.id)}
-                  className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold",
-                    s.id === step
-                      ? "border-ink bg-ink text-sand"
-                      : "border-ink/25 bg-white text-ink",
-                  )}
-                >
-                  <span aria-hidden className="text-xs opacity-70">
-                    {i + 1}
-                  </span>
-                  {s.label}
-                  {s.id !== "review" &&
-                    (optionalEmpty ? (
-                      <Badge tone="soon">Optional</Badge>
-                    ) : count > 0 ? (
-                      <Badge tone="warn">
-                        {count}
-                        <span className="sr-only"> to do</span>
-                      </Badge>
-                    ) : (
-                      <span aria-label="complete" className="text-emerald-700">
-                        ✓
-                      </span>
-                    ))}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="mt-2 text-sm text-ink/65">{current.hint}</p>
-      </nav>
-
-      {last ? (
-        <>
-          {dirty && (
-            <p role="note" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              You have unsaved changes. Status changes and the checklist use the saved version, so
-              save first.
-            </p>
-          )}
-          {props.review}
-        </>
-      ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="grid gap-4">{body}</div>
-          {checklist}
-        </div>
-      )}
-
-      <div className="flex flex-wrap justify-between gap-2">
-        <button
-          type="button"
-          className={buttonClass("ghost")}
-          disabled={index === 0}
-          onClick={() => setStep(previousStep(step))}
-        >
-          Back
-        </button>
-        {!last && (
-          <button
-            type="button"
-            className={buttonClass("ghost")}
-            onClick={() => setStep(nextStep(step))}
-          >
-            Next: {STEPS[index + 1].label}
-          </button>
-        )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {body}
+        {preview}
       </div>
 
       {/* Saving posts the whole draft. The fields above are controlled by state and need no form. */}
       <form id="trip-form" action={action}>
         <input type="hidden" name="tripId" value={tripId} />
         <input type="hidden" name="tab" value={tab} />
-        <input type="hidden" name="step" value={step} />
         <input type="hidden" name="payload" value={JSON.stringify(draft)} />
       </form>
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 bg-[#f7f4ee]/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:-mx-8 sm:px-8">
-        <div aria-live="polite" className="text-sm">
+      <div className="sticky bottom-0 z-10 -mx-4 grid gap-2 border-t border-ink/10 bg-[#f7f4ee]/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:-mx-8 sm:px-8">
+        <div className="flex flex-wrap items-center gap-2" aria-live="polite">
           {state.error ? (
-            <span role="alert" className="text-red-700">
+            <span role="alert" className="text-sm font-semibold text-red-700">
               {state.error}
             </span>
-          ) : dirty ? (
-            <span className="text-amber-800">Unsaved changes</span>
+          ) : enStatus === "published" ? (
+            <Badge tone="ok">Live</Badge>
+          ) : missingEn.length === 0 ? (
+            <span className="text-sm font-semibold text-emerald-800">Ready to publish</span>
           ) : (
-            <span className="text-ink/60">All changes saved</span>
+            <>
+              <span className="text-sm text-ink/60">Still missing:</span>
+              {missingEn.slice(0, 4).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => jump(item.anchor)}
+                  className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                >
+                  {item.text}
+                </button>
+              ))}
+              {missingEn.length > 4 && (
+                <span className="text-xs text-ink/60">+{missingEn.length - 4} more</span>
+              )}
+            </>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="submit"
-            form="trip-form"
-            disabled={pending || !dirty}
-            aria-busy={pending}
-            className={buttonClass(last ? "primary" : "ghost")}
-          >
-            {pending ? "Saving…" : "Save changes"}
-          </button>
-          {!last && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm">
+            {dirty ? (
+              <span className="text-amber-800">Unsaved changes</span>
+            ) : (
+              <span className="text-ink/60">All changes saved</span>
+            )}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {livePath ? (
+              <a
+                href={livePath}
+                target="_blank"
+                rel="noreferrer"
+                title={dirty ? "Preview shows the last saved version" : undefined}
+                className={buttonClass("ghost")}
+              >
+                Preview
+              </a>
+            ) : (
+              <span
+                className={cn(buttonClass("ghost"), "cursor-not-allowed opacity-50")}
+                title="Save first"
+              >
+                Preview
+              </span>
+            )}
             <button
               type="submit"
               form="trip-form"
-              name="advance"
-              value="1"
-              disabled={pending}
-              className={buttonClass()}
+              name="intent"
+              value="save"
+              disabled={pending || !dirty}
+              aria-busy={pending}
+              className={buttonClass(showMain ? "ghost" : "primary")}
             >
-              {dirty ? "Save and continue" : "Continue"}
+              {pending ? "Saving…" : tripId === "new" ? "Save draft" : "Save"}
             </button>
-          )}
+            {showMain && (
+              <button
+                type="submit"
+                form="trip-form"
+                name="intent"
+                value={mainIntent}
+                disabled={pending || missingEn.length > 0}
+                title={missingEn.length > 0 ? "Fill in the missing items first" : undefined}
+                onClick={(e) => {
+                  if (
+                    props.canPublish &&
+                    !window.confirm(
+                      "Publish the English version? It goes live on the public site now.",
+                    )
+                  )
+                    e.preventDefault();
+                }}
+                className={buttonClass()}
+              >
+                {mainLabel}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

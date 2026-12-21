@@ -29,7 +29,7 @@ type Props = {
 };
 
 /** Reads the pixel size in the browser, so a too-small image is refused before it is uploaded. */
-function readSize(file: File): Promise<{ width: number; height: number }> {
+export function readSize(file: File): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

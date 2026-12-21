@@ -4,8 +4,11 @@ import { emptyDay, emptyTranslation } from "./constants";
 import {
   dayGap,
   duplicateDay,
+  fromPhotoList,
   matchDays,
   moveItem,
+  parseProgram,
+  photoList,
   slugify,
   startFromEnglish,
 } from "./editor-helpers";
@@ -70,4 +73,66 @@ test("startFromEnglish fills only empty German fields and never the slug or SEO"
   assert.equal(out.metaTitle, "");
   assert.deepEqual(out.highlights, ["h"]);
   assert.equal(out.itinerary.length, 1);
+});
+
+test("photoList and fromPhotoList keep the first photo as the main image", () => {
+  const ref = (id: string) => ({ photoId: id as never, alt: { en: "", de: "" } });
+  const list = [ref("a"), ref("b"), ref("c")];
+  const stored = fromPhotoList(list);
+  assert.equal(stored.mainImage?.photoId, "a");
+  assert.deepEqual(
+    stored.gallery.map((g) => g.photoId),
+    ["b", "c"],
+  );
+  assert.deepEqual(photoList(stored), list);
+  assert.deepEqual(fromPhotoList([]), { mainImage: null, gallery: [] });
+  assert.deepEqual(photoList({ mainImage: null, gallery: [ref("x")] }), [ref("x")]);
+});
+
+test("parseProgram splits on Day N lines", () => {
+  const days = parseProgram(
+    [
+      "Intro line that is ignored",
+      "Day 1: Arrival in Cairo",
+      "Transfer to the hotel.",
+      "- Dinner at the Nile",
+      "Day 2 - Giza",
+      "Pyramids and Sphinx.",
+      "Day 3",
+      "Fly to Luxor",
+      "Karnak in the evening.",
+    ].join("\n"),
+  );
+  assert.equal(days.length, 3);
+  assert.deepEqual(
+    days.map((d) => d.dayNumber),
+    [1, 2, 3],
+  );
+  assert.equal(days[0].title, "Arrival in Cairo");
+  assert.equal(days[0].description, "Transfer to the hotel.\nDinner at the Nile");
+  assert.equal(days[1].title, "Giza");
+  assert.equal(days[2].title, "Fly to Luxor");
+  assert.equal(days[2].description, "Karnak in the evening.");
+});
+
+test("parseProgram understands German, Arabic and numbered lines", () => {
+  assert.equal(parseProgram("Tag 1: Kairo\nText").length, 1);
+  assert.equal(parseProgram("اليوم 1: القاهرة\nنص\nاليوم 2: الأقصر\nنص").length, 2);
+  const numbered = parseProgram("1. Cairo\nA\n2) Luxor\nB");
+  assert.deepEqual(
+    numbered.map((d) => d.title),
+    ["Cairo", "Luxor"],
+  );
+});
+
+test("parseProgram falls back to blank-line blocks and caps the length", () => {
+  const days = parseProgram("Cairo\nPyramids\n\nLuxor\nKarnak");
+  assert.equal(days.length, 2);
+  assert.equal(days[1].title, "Luxor");
+  assert.equal(days[1].description, "Karnak");
+  assert.equal(parseProgram("").length, 0);
+  assert.equal(
+    parseProgram(Array.from({ length: 80 }, (_, i) => `Day ${i + 1}: x`).join("\n")).length,
+    60,
+  );
 });

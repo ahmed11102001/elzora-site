@@ -1,7 +1,7 @@
 // Small pure helpers of the trip editor (7.12): slug from a title, list moves, day tools and "start the
 // German text from the English one". Client-safe: no zod, no content imports.
 import { LIMITS, emptyDay } from "./constants";
-import type { DayDraft, TranslationDraft } from "./model";
+import type { DayDraft, MediaRef, TranslationDraft, TripDraft } from "./model";
 
 /** URL slug from a title: lower case, accents folded (ü → u), words joined by "-". */
 export const slugify = (value: string) =>
@@ -74,4 +74,62 @@ export function startFromEnglish(en: TranslationDraft, de: TranslationDraft): Tr
         ? de.itinerary
         : en.itinerary.map((d) => ({ ...d, highlights: [...d.highlights] })),
   };
+}
+
+// ---------------------------------------------------------------- photos: one ordered list
+
+/** The trip's photos as one list: the first is the main image, the rest are the gallery. */
+export function photoList(draft: Pick<TripDraft, "mainImage" | "gallery">): MediaRef[] {
+  return draft.mainImage ? [draft.mainImage, ...draft.gallery] : [...draft.gallery];
+}
+
+/** Back to the stored shape: first photo = main image, others = gallery (at most LIMITS.gallery). */
+export function fromPhotoList(list: MediaRef[]): Pick<TripDraft, "mainImage" | "gallery"> {
+  const [main, ...rest] = list.slice(0, LIMITS.gallery + 1);
+  return { mainImage: main ?? null, gallery: rest };
+}
+
+// ---------------------------------------------------------------- program: paste it whole
+
+// "Day 3: Luxor", "Tag 3 - Luxor", "اليوم 3: الأقصر". A bare "3. Luxor" also starts a day.
+const DAY_MARK = /^\s*(?:day|tag|يوم|اليوم)\s*(\d{1,2})\s*[:.\-–—)]*\s*(.*)$/iu;
+const NUMBERED = /^\s*(\d{1,2})\s*[.)]\s+(.+)$/u;
+const bullet = (line: string) => line.replace(/^\s*[-•*–]\s+/u, "").trim();
+
+/**
+ * Splits a pasted program into days. A line that starts with "Day N" (or "Tag N", "N.") begins a new day; its
+ * rest is the title and the lines below are the description. Without any such line, each block separated by a
+ * blank line is one day (first line = title). Text before the first "Day" line is ignored.
+ */
+export function parseProgram(text: string): DayDraft[] {
+  const lines = text.replace(/\r/g, "").split("\n");
+  type Raw = { title: string; body: string[] };
+  const marks = lines.filter((l) => DAY_MARK.test(l) || NUMBERED.test(l)).length;
+  const raw: Raw[] = [];
+
+  if (marks > 0) {
+    for (const line of lines) {
+      const m = DAY_MARK.exec(line) ?? NUMBERED.exec(line);
+      if (m) raw.push({ title: (m[2] ?? "").trim(), body: [] });
+      else if (raw.length > 0 && line.trim()) raw[raw.length - 1].body.push(bullet(line));
+    }
+  } else {
+    for (const block of text.replace(/\r/g, "").split(/\n\s*\n/)) {
+      const rows = block
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (rows.length > 0) raw.push({ title: bullet(rows[0]), body: rows.slice(1).map(bullet) });
+    }
+  }
+
+  return raw.slice(0, LIMITS.days).map((day, index) => {
+    // "Day 2" with no title: the first description line becomes the title.
+    const [first, ...rest] = day.title ? [day.title, ...day.body] : day.body;
+    return {
+      ...emptyDay(index + 1),
+      title: (first ?? "").slice(0, LIMITS.dayTitle),
+      description: rest.join("\n").slice(0, LIMITS.dayDescription),
+    };
+  });
 }

@@ -48,12 +48,14 @@ export type NewPhoto = {
   alt: { en: string; de: string };
   credit: string;
   source: string;
+  /** True when the uploader confirmed the right to use the photo. */
+  licenseConfirmed?: boolean;
   userId: string;
 };
 
 /**
- * Records an uploaded photo. No licence confirmation is collected, so it is stored as "unconfirmed";
- * publishing does not depend on it. Returns null when the id is already taken.
+ * Records an uploaded photo: "confirmed" when the uploader ticked the right-to-use box, else "unconfirmed".
+ * Publishing does not depend on it. Returns null when the id is already taken.
  */
 export async function insertUploadedPhoto(photo: NewPhoto): Promise<PhotoOption | null> {
   const sql = adminSql();
@@ -64,7 +66,8 @@ export async function insertUploadedPhoto(photo: NewPhoto): Promise<PhotoOption 
     VALUES (
       ${photo.id}, ${photo.id}, ${photo.originalName.slice(0, 200)}, ${photo.alt.en || null},
       ${photo.alt.de || null}, ${photo.width}, ${photo.height}, ${photo.mimeType}, ${photo.bytes},
-      ${photo.source || null}, ${photo.credit || null}, 'unconfirmed', ${photo.userId})
+      ${photo.source || null}, ${photo.credit || null},
+      ${photo.licenseConfirmed ? "confirmed" : "unconfirmed"}, ${photo.userId})
     ON CONFLICT (photo_id) DO NOTHING
     RETURNING photo_id, credit, license_status, alt_en, alt_de`;
   const parsed = Row.safeParse(rows[0]);

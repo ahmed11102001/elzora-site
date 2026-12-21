@@ -3,14 +3,12 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { recordAudit } from "../audit";
+import { can } from "../auth/permissions";
 import { requireSession } from "../auth/session";
 import { refreshPublicSite } from "../publishing/revalidate";
 import { readinessContext } from "./context";
 import {
-  SLUG_RE,
   TripDraft,
-  emptyDraft,
-  emptyTranslation,
   freshState,
   locales,
   type Locale,
@@ -19,7 +17,9 @@ import {
   type TripRecord,
 } from "./model";
 import { checkTranslation } from "./readiness";
-import { nextStep, parseStep } from "./wizard";
+import { autofillDraft } from "./autofill";
+import { slugify } from "./editor-helpers";
+import { NEW_TRIP } from "./new-trip";
 import { getTripStore } from "./store";
 import { canonicalChips } from "./chip-values";
 import { DESTINATION_OPTIONS, knownChips } from "./taxonomy";
@@ -52,68 +52,29 @@ const contentOf = (t: Translation): TranslationDraft => {
   return draft;
 };
 
-// ---------------------------------------------------------------- create
-
-const CreateInput = z.object({
-  title: z.string().trim().min(1, "Give the trip an English title.").max(120),
-  slug: z
-    .string()
-    .trim()
-    .min(1, "Choose an English URL slug.")
-    .max(80)
-    .regex(SLUG_RE, "Use lowercase letters, digits and single hyphens."),
-  durationDays: z.coerce.number().int().min(1, "Duration is at least 1 day.").max(90),
-});
-
-export async function createTrip(_state: SaveState, formData: FormData): Promise<SaveState> {
-  const { user } = await requireSession("trips.manage");
-  const parsed = CreateInput.safeParse({
-    title: formData.get("title"),
-    slug: formData.get("slug"),
-    durationDays: formData.get("durationDays"),
-  });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form." };
-
-  const store = getTripStore();
-  if (await store.slugTaken("en", parsed.data.slug))
-    return { error: "Another trip already uses that English slug." };
-
-  const stamp = now();
-  const draft = emptyDraft();
-  const id = crypto.randomUUID();
-  const record: TripRecord = {
-    ...draft,
-    durationDays: parsed.data.durationDays,
-    id,
-    archivedAt: null,
-    createdAt: stamp,
-    createdBy: user.id,
-    updatedAt: stamp,
-    updatedBy: user.id,
-    translations: {
-      en: {
-        ...emptyTranslation(),
-        slug: parsed.data.slug,
-        title: parsed.data.title,
-        ...freshState(),
-      },
-      de: null,
-    },
-  };
-  if (!(await store.insert(record))) return { error: "Could not create the trip. Try again." };
-  recordAudit({ action: "trip.create", userId: user.id, detail: { tripId: id } });
-  return go(id, { msg: "created" });
-}
-
 // ---------------------------------------------------------------- save
 
 const hasAll = (ids: string[], allowed: { id: string }[]) =>
   ids.every((id) => allowed.some((option) => option.id === id));
 
+/** Free slug for an automatic one ("classic-egypt" taken: "classic-egypt-2"). */
+async function freeSlug(
+  store: ReturnType<typeof getTripStore>,
+  locale: Locale,
+  base: string,
+  tripId: string,
+): Promise<string> {
+  let slug = base;
+  for (let n = 2; n < 50 && (await store.slugTaken(locale, slug, tripId)); n += 1)
+    slug = `${base.slice(0, 76)}-${n}`;
+  return slug;
+}
+
 export async function saveTrip(_state: SaveState, formData: FormData): Promise<SaveState> {
-  const { user } = await requireSession("trips.manage");
+  const { user, role } = await requireSession("trips.manage");
   const id = TripId.safeParse(formData.get("tripId"));
   if (!id.success) return { error: "Missing trip." };
+  const isNew = id.data === NEW_TRIP;
 
   let raw: unknown;
   try {
@@ -127,9 +88,10 @@ export async function saveTrip(_state: SaveState, formData: FormData): Promise<S
     const where = issue?.path.join(" › ");
     return { error: `${issue?.message ?? "Check the form."}${where ? ` (${where})` : ""}` };
   }
-  const draft = parsed.data;
+  // Web address, search texts and photo alt texts start from the title and summary when left empty.
+  const draft = autofillDraft(parsed.data);
 
-  if (!draft.translations.en.title) return { error: "The English title is required." };
+  if (!draft.translations.en.title) return { error: "Give the trip an English title first." };
   if (!hasAll(draft.destinationIds, DESTINATION_OPTIONS)) return { error: "Unknown destination." };
   for (const locale of locales) {
     const days = draft.translations[locale]?.itinerary ?? [];
@@ -142,16 +104,31 @@ export async function saveTrip(_state: SaveState, formData: FormData): Promise<S
   }
 
   const store = getTripStore();
-  const current = await store.get(id.data);
-  if (!current) return { error: "That trip no longer exists." };
-  if (current.archivedAt) return { error: "Restore the trip before editing it." };
+  const current = isNew ? null : await store.get(id.data);
+  if (!isNew && !current) return { error: "That trip no longer exists." };
+  if (current?.archivedAt) return { error: "Restore the trip before editing it." };
+  const tripId = current?.id ?? crypto.randomUUID();
   // "nile cruise" and "Nile Cruise" are one chip: reuse the built-in id or the spelling already in use.
   draft.styleIds = canonicalChips(draft.styleIds, knownChips(await store.list()));
+
+  // A web address that simply follows the title never blocks a save: if it is taken, add a number.
+  for (const locale of locales) {
+    const t = draft.translations[locale];
+    const previous = current?.translations[locale];
+    if (
+      t &&
+      t.slug &&
+      t.slug === slugify(t.title) &&
+      t.slug !== previous?.slug &&
+      previous?.status !== "published"
+    )
+      t.slug = await freeSlug(store, locale, t.slug, tripId);
+  }
 
   const stamp = now();
   const merge = (locale: Locale): Translation | null => {
     const next = draft.translations[locale];
-    const previous = current.translations[locale];
+    const previous = current?.translations[locale] ?? null;
     if (!next) return previous && previous.status === "draft" ? null : previous;
     if (!previous) return { ...next, ...freshState() };
     const changed = stable(contentOf(previous)) !== stable(next);
@@ -167,8 +144,14 @@ export async function saveTrip(_state: SaveState, formData: FormData): Promise<S
     };
   };
 
+  const base = current ?? {
+    id: tripId,
+    archivedAt: null,
+    createdAt: stamp,
+    createdBy: user.id,
+  };
   const updated: TripRecord = {
-    ...current,
+    ...base,
     ...draft,
     translations: { en: merge("en") as Translation, de: merge("de") },
     updatedAt: stamp,
@@ -190,15 +173,51 @@ export async function saveTrip(_state: SaveState, formData: FormData): Promise<S
       return { error: `Another trip already uses the ${locale.toUpperCase()} slug "${slug}".` };
   }
 
-  if (!(await store.replace(updated))) return { error: "That trip no longer exists." };
-  recordAudit({ action: "trip.update", userId: user.id, detail: { tripId: id.data } });
-  // A published language is live: its edit (or a slug change) must reach the public site now.
-  if (anyPublished(updated)) refreshPublicSite(updated.id);
-  const tab = formData.get("tab");
-  // "Save and continue" moves on to the next step; plain save stays where the person is.
-  const here = parseStep(formData.get("step")) ?? "basics";
-  const step = formData.get("advance") ? nextStep(here) : here;
-  return go(id.data, { msg: "saved", tab: tab === "de" ? "de" : "en", step });
+  if (isNew) {
+    if (!(await store.insert(updated))) return { error: "Could not create the trip. Try again." };
+    recordAudit({ action: "trip.create", userId: user.id, detail: { tripId } });
+  } else {
+    if (!(await store.replace(updated))) return { error: "That trip no longer exists." };
+    recordAudit({ action: "trip.update", userId: user.id, detail: { tripId } });
+    // A published language is live: its edit (or a slug change) must reach the public site now.
+    if (anyPublished(updated)) refreshPublicSite(updated.id);
+  }
+
+  const tab = formData.get("tab") === "de" ? "de" : "en";
+  const saved = isNew ? "created" : "saved";
+
+  // One button saves and then publishes (or submits for review) the chosen language.
+  const [intent, target] = String(formData.get("intent") ?? "save").split(":");
+  const locale: Locale = target === "de" ? "de" : "en";
+  const translation = updated.translations[locale];
+  if ((intent === "publish" || intent === "review") && translation) {
+    if (intent === "publish" && !can(role, "trips.publish"))
+      return go(tripId, { msg: saved, tab, err: "no-permission" });
+    if (translation.status === "published") return go(tripId, { msg: saved, tab });
+    const level = intent === "publish" ? "publish" : "review";
+    const { blockers } = checkTranslation(updated, locale, level, context);
+    if (blockers.length > 0) return go(tripId, { msg: saved, tab, err: "not-ready" });
+    updated.translations[locale] =
+      intent === "publish"
+        ? { ...translation, status: "published", publishedAt: stamp }
+        : { ...translation, status: "review" };
+    if (!(await store.replace(updated)))
+      return go(tripId, { msg: saved, tab, err: "slug-conflict" });
+    recordAudit({
+      action: intent === "publish" ? "trip.publish" : "trip.status",
+      userId: user.id,
+      detail: {
+        tripId,
+        locale,
+        slug: translation.slug,
+        from: translation.status,
+        to: updated.translations[locale]?.status,
+      },
+    });
+    if (intent === "publish") refreshPublicSite(tripId);
+    return go(tripId, { msg: intent === "publish" ? "published" : "review", tab });
+  }
+  return go(tripId, { msg: saved, tab });
 }
 
 // ---------------------------------------------------------------- workflow (form buttons)

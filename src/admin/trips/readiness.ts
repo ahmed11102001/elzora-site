@@ -95,8 +95,8 @@ export function checkTranslation(
     // Shared commercial and media data
     if (!(trip.durationDays > 0))
       block("duration.missing", "durationDays", "set the duration in days.");
-    if (trip.styleIds.length === 0)
-      block("styles.missing", "styleIds", "add at least one trip chip.");
+    if (!(trip.priceFromEUR !== null && trip.priceFromEUR > 0))
+      block("price.missing", "priceFromEUR", "add the “from” price.");
     if (trip.destinationIds.length === 0)
       block("destinations.missing", "destinationIds", "pick at least one destination.");
     if (!trip.mainImage) block("image.missing", "mainImage", "choose a main image.");
@@ -106,25 +106,28 @@ export function checkTranslation(
     // Itinerary
     for (const issue of itineraryIssues(translation, locale))
       blockers.push({ ...issue, message: issue.message });
+    // The day-by-day program is optional: a trip can be sold as a "from" price and a few highlights. These
+    // are suggestions, never blockers.
+    if (trip.styleIds.length === 0)
+      warn("styles.missing", "styleIds", "no chips yet, so the trip is missing from the filters.");
     if (translation.itinerary.length === 0) {
-      block("itinerary.empty", "itinerary", "add the day-by-day itinerary.");
+      warn("itinerary.empty", "itinerary", "no day-by-day program yet.");
     } else if (!trip.flexibleDuration && translation.itinerary.length !== trip.durationDays) {
-      block(
+      warn(
         "itinerary.length",
         "itinerary",
-        `the itinerary has ${translation.itinerary.length} days but the duration is ${trip.durationDays}. Match them, or mark the duration as flexible.`,
+        `the program has ${translation.itinerary.length} days but the duration is ${trip.durationDays}.`,
       );
     }
-    // Both languages must describe the same days before both go live.
     const other = trip.translations[locale === "en" ? "de" : "en"];
     if (other && other.itinerary.length > 0 && translation.itinerary.length > 0) {
       const mine = translation.itinerary.map((d) => d.dayNumber).join(",");
       const theirs = other.itinerary.map((d) => d.dayNumber).join(",");
       if (mine !== theirs)
-        block(
+        warn(
           "itinerary.mismatch",
           "itinerary",
-          "the English and German itineraries must have the same day numbers.",
+          "the English and German programs have different day numbers.",
         );
     }
 

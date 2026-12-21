@@ -2,7 +2,7 @@
 // crafted link cannot put arbitrary words on the page.
 export const NOTICES: Record<string, string> = {
   saved: "Saved.",
-  created: "Trip created. Add the details below, then submit it for review.",
+  created: "Saved as a draft. Nothing is public until you publish it.",
   duplicated: "Copy created. Give each language its own slug before submitting it.",
   review: "Submitted for review.",
   draft: "Moved back to draft.",
@@ -14,7 +14,9 @@ export const NOTICES: Record<string, string> = {
 };
 
 export const ERRORS: Record<string, string> = {
-  "not-ready": "That language is not ready yet. The checklist below lists what is missing.",
+  "not-ready":
+    "Saved, but not published yet: something is still missing. The bar at the bottom lists it.",
+  "no-permission": "Saved. Your role cannot publish, so ask an owner to publish it.",
   "not-found": "That trip no longer exists.",
   "no-translation": "That language has no translation yet.",
   "wrong-status": "That action is not available for the current status.",

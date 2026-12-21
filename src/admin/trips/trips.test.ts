@@ -52,6 +52,7 @@ function readyTrip(): TripRecord {
     ...emptyDraft(),
     id: "t1",
     durationDays: 3,
+    priceFromEUR: 1200,
     styleIds: ["classic"],
     destinationIds: ["giza"],
     mainImage: { photoId: "giza-pyramids", alt: { en: "Pyramids", de: "Pyramiden" } },
@@ -137,27 +138,38 @@ describe("readiness", () => {
     assert.ok(codes.includes("slug.duplicate"));
     assert.ok(codes.includes("image.alt"));
   });
-  it("checks the itinerary against the duration unless it is flexible", () => {
+  it("needs a price to publish, but not a program, chips or matching days", () => {
     const trip = readyTrip();
-    trip.translations.en.itinerary = days(2);
+    trip.priceFromEUR = null;
     assert.ok(
       checkTranslation(trip, "en", "publish", okContext()).blockers.some(
-        (b) => b.code === "itinerary.length",
+        (b) => b.code === "price.missing",
       ),
     );
+    const bare = readyTrip();
+    bare.styleIds = [];
+    bare.translations.en.itinerary = [];
+    bare.translations.de = null;
+    assert.deepEqual(checkTranslation(bare, "en", "publish", okContext()).blockers, []);
+    const codes = checkTranslation(bare, "en", "publish", okContext()).warnings.map((w) => w.code);
+    assert.ok(codes.includes("itinerary.empty"));
+    assert.ok(codes.includes("styles.missing"));
+  });
+  it("warns, without blocking, when the program and the duration or the languages disagree", () => {
+    const trip = readyTrip();
+    trip.translations.en.itinerary = days(2);
+    trip.translations.de = readyTranslation("eine-reise", 3);
+    const result = checkTranslation(trip, "en", "publish", okContext());
+    assert.deepEqual(result.blockers, []);
+    const codes = result.warnings.map((w) => w.code);
+    assert.ok(codes.includes("itinerary.length"));
+    assert.ok(codes.includes("itinerary.mismatch"));
     trip.flexibleDuration = true;
     assert.ok(
-      !checkTranslation(trip, "en", "publish", okContext()).blockers.some(
-        (b) => b.code === "itinerary.length",
+      !checkTranslation(trip, "en", "publish", okContext()).warnings.some(
+        (w) => w.code === "itinerary.length",
       ),
     );
-  });
-  it("requires the same day numbers in both languages", () => {
-    const trip = readyTrip();
-    trip.flexibleDuration = true;
-    trip.translations.de = readyTranslation("eine-reise", 2);
-    const codes = checkTranslation(trip, "en", "publish", okContext()).blockers.map((b) => b.code);
-    assert.ok(codes.includes("itinerary.mismatch"));
   });
   it("flags out-of-order days and empty day text", () => {
     const issues = itineraryIssues(

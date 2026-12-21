@@ -82,6 +82,8 @@ const FinishInput = z.object({
   altDe: text(300).min(1, "Write the German alt text."),
   credit: text(200), // optional
   source: text(300),
+  /** The uploader ticked "I have the right to use these photos". */
+  licenseConfirmed: z.boolean().optional(),
   /** Replacing: every trip that shows this photo switches to the new one. */
   replaces: z.string().refine(isUploadedPhotoId, "bad id").optional(),
 });
@@ -117,6 +119,7 @@ export async function finishUpload(input: unknown): Promise<FinishResult> {
       alt: { en: data.altEn, de: data.altDe },
       credit: data.credit,
       source: data.source,
+      licenseConfirmed: data.licenseConfirmed === true,
       userId: user.id,
     });
     if (!photo) {
