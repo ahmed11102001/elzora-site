@@ -642,11 +642,11 @@
   "explore": {
     "meta": {
       "title": "Explore Egypt",
-      "description": "Travel Egypt on one map: Alexandria, Siwa, Cairo, Sinai, the Red Sea, Luxor, Aswan and Abu Simbel, and what to see in each."
+      "description": "Travel Egypt on one map: Alexandria, Siwa, Cairo, Sinai, Hurghada, the Red Sea, Luxor, Aswan and Abu Simbel, and what to see in each."
     },
     "eyebrow": "Egypt, place by place",
     "title": "Explore Egypt",
-    "intro": "One country, thirteen places that shape most journeys. Scroll and the map takes you there.",
+    "intro": "One country, fourteen places that shape most journeys. Scroll and the map takes you there.",
     "scroll": "Scroll to travel",
     "count": "{count} places",
     "progress": "Journey progress",

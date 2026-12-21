@@ -642,11 +642,11 @@
   "explore": {
     "meta": {
       "title": "Ägypten entdecken",
-      "description": "Ägypten auf einer Karte: Alexandria, Siwa, Kairo, Sinai, Rotes Meer, Luxor, Assuan und Abu Simbel und was es dort zu sehen gibt."
+      "description": "Ägypten auf einer Karte: Alexandria, Siwa, Kairo, Sinai, Hurghada, Rotes Meer, Luxor, Assuan und Abu Simbel und was es dort zu sehen gibt."
     },
     "eyebrow": "Ägypten, Ort für Ort",
     "title": "Ägypten entdecken",
-    "intro": "Ein Land, dreizehn Orte, die die meisten Reisen prägen. Scrollen Sie, und die Karte bringt Sie hin.",
+    "intro": "Ein Land, vierzehn Orte, die die meisten Reisen prägen. Scrollen Sie, und die Karte bringt Sie hin.",
     "scroll": "Scrollen und reisen",
     "count": "{count} Orte",
     "progress": "Reisefortschritt",

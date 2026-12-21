@@ -232,15 +232,15 @@ export const stops: Stop[] = [
     ],
   },
   {
-    id: "red-sea",
-    coord: [33.8, 27.25],
-    zoom: 2.3,
-    kinds: ["sea", "nature"],
-    title: { en: "Red Sea", de: "Rotes Meer" },
-    region: { en: "Hurghada to Marsa Alam", de: "Hurghada bis Marsa Alam" },
+    id: "hurghada",
+    coord: [33.81, 27.26],
+    zoom: 2.9,
+    kinds: ["sea", "city", "nature"],
+    title: { en: "Hurghada", de: "Hurghada" },
+    region: { en: "Red Sea coast", de: "Rotmeerküste" },
     blurb: {
-      en: "Warm water all year: coral gardens, dolphins and quiet beach days between temple weeks.",
-      de: "Ganzjährig warmes Wasser: Korallengärten, Delfine und ruhige Strandtage zwischen den Tempelwochen.",
+      en: "Egypt’s Red Sea hub: boats to the reefs of Giftun Island, a lively marina and the desert a few minutes behind the hotels.",
+      de: "Ägyptens Drehkreuz am Roten Meer: Boote zu den Riffen der Giftun-Insel, eine lebhafte Marina und die Wüste gleich hinter den Hotels.",
     },
     featured: {
       label: { en: "Giftun Island", de: "Giftun-Insel" },
@@ -248,9 +248,40 @@ export const stops: Stop[] = [
       motif: "wave",
     },
     spots: [
-      { label: { en: "El Gouna", de: "El Gouna" }, tone: "nile", motif: "palm" },
-      { label: { en: "Marsa Alam", de: "Marsa Alam" }, tone: "sea", motif: "wave" },
-      { label: { en: "Dolphin reefs", de: "Delfinriffe" }, tone: "night", motif: "wave" },
+      {
+        label: { en: "Coral reefs & snorkelling", de: "Korallenriffe & Schnorcheln" },
+        tone: "night",
+        motif: "wave",
+      },
+      { label: { en: "Hurghada Marina", de: "Marina von Hurghada" }, tone: "nile", motif: "palm" },
+      { label: { en: "El Gouna", de: "El Gouna" }, tone: "sand", motif: "palm" },
+      { label: { en: "Desert safari", de: "Wüstensafari" }, tone: "desert", motif: "dune" },
+    ],
+  },
+  {
+    id: "red-sea",
+    coord: [34.89, 25.07],
+    zoom: 2.4,
+    kinds: ["sea", "nature"],
+    title: { en: "Marsa Alam & the south", de: "Marsa Alam & der Süden" },
+    region: { en: "Southern Red Sea", de: "Südliches Rotes Meer" },
+    blurb: {
+      en: "The quiet end of the Red Sea: dolphin reefs, turtles and sea-grass bays, and long beach days between temple weeks.",
+      de: "Das ruhige Ende des Roten Meeres: Delfinriffe, Schildkröten und Seegrasbuchten, dazu lange Strandtage zwischen den Tempelwochen.",
+    },
+    featured: {
+      label: { en: "Dolphin reefs", de: "Delfinriffe" },
+      tone: "sea",
+      motif: "wave",
+    },
+    spots: [
+      { label: { en: "Abu Dabbab bay", de: "Bucht Abu Dabbab" }, tone: "night", motif: "wave" },
+      {
+        label: { en: "Wadi El Gemal National Park", de: "Nationalpark Wadi El Gemal" },
+        tone: "desert",
+        motif: "dune",
+      },
+      { label: { en: "Quiet beaches", de: "Ruhige Strände" }, tone: "nile", motif: "palm" },
     ],
   },
   {
