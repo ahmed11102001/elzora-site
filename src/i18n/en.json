@@ -63,6 +63,12 @@
       "perPerson": "per person",
       "startingPrice": "Starting price, not final",
       "request": "Request an offer",
+      "gallery": {
+        "label": "Photos of {trip}",
+        "prev": "Previous photo",
+        "next": "Next photo",
+        "position": "Photo {n} of {total}"
+      },
       "reply": "Offer within 48 hours"
     },
     "request": {

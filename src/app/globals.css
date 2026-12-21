@@ -350,3 +350,40 @@ html {
   stroke-width: calc(2.4px / var(--s, 1));
   stroke-dasharray: calc(3px / var(--s, 1)) calc(11px / var(--s, 1));
 }
+
+/* Trip cards: each card rises into place and its photo opens from the top as the card scrolls into view.
+   Scroll-linked and CSS only, so nothing flashes before JavaScript runs, and cards that are already on
+   screen at load simply appear. Skipped for "reduce motion", and in browsers without view timelines
+   (Firefox for now) the cards are shown as they are. */
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes card-open {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .card-reveal {
+      animation: card-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    .card-reveal-media {
+      animation: card-open linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 60%;
+    }
+  }
+}

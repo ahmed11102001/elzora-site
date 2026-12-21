@@ -158,6 +158,7 @@ async function Gallery({
           styleIds: trip.styleIds,
           destinationIds: trip.destinationIds,
           image: trip.image,
+          gallery: trip.gallery,
         }))}
         styles={shopStyles}
         places={shopPlaces}

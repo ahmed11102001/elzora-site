@@ -63,6 +63,12 @@
       "perPerson": "pro Person",
       "startingPrice": "Ab-Preis, nicht verbindlich",
       "request": "Angebot anfragen",
+      "gallery": {
+        "label": "Fotos von {trip}",
+        "prev": "Vorheriges Foto",
+        "next": "Nächstes Foto",
+        "position": "Foto {n} von {total}"
+      },
       "reply": "Angebot in 48 Stunden"
     },
     "request": {
