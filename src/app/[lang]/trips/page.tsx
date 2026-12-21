@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTripStyles } from "@/content";
-import { localize } from "@/content/schema";
+import { usedChips } from "@/content/chips";
 import { getDestinationViews, getPublicTrips } from "@/content/public";
 import { DURATION_FILTERS, SORTS } from "@/content/trip-filter";
 import { hasLocale, type Locale } from "@/i18n/config";
@@ -119,9 +119,7 @@ async function Gallery({
     );
   }
 
-  const shopStyles = styles.flatMap((style) =>
-    style.title[lang] ? [{ id: style.id, name: localize(style.title, lang) }] : [],
-  );
+  const shopStyles = usedChips(all, styles, lang);
   const shopPlaces = places.map((place) => ({ id: place.id, name: place.name }));
 
   // Unknown values in the address are dropped, never trusted.

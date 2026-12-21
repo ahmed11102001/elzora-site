@@ -54,15 +54,11 @@ const fail = (message: string): never => {
   throw new Error(`Content error: ${message}`);
 };
 
-/** Every trip must point at styles and destinations that exist. */
+/** Every trip must point at destinations that exist. Style chips are free text and are not checked. */
 function assertTripReferences(tripList: Trip[]) {
-  const styleIds = new Set(tripStyles.map((s) => s.id));
   const destinationIds = new Set(destinations.map((d) => d.id));
 
   for (const trip of tripList) {
-    trip.styleIds.forEach(
-      (id) => styleIds.has(id) || fail(`trip "${trip.id}" uses unknown style "${id}"`),
-    );
     trip.destinationIds.forEach(
       (id) => destinationIds.has(id) || fail(`trip "${trip.id}" uses unknown destination "${id}"`),
     );

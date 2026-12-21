@@ -4,10 +4,23 @@ import manifest from "@/content/images.generated.json";
 import { photoFileUrl } from "@/lib/media/uploaded";
 import { destinations } from "@/content/seed/destinations";
 import { tripStyles } from "@/content/seed/trip-styles";
+import type { KnownChip } from "./chip-values";
 
 export type Option = { id: string; label: string };
 
 export const STYLE_OPTIONS: Option[] = tripStyles.map((s) => ({ id: s.id, label: s.title.en }));
+/** Everything the editor knows as a chip: the built-in styles and the ones typed on other trips. */
+export function knownChips(trips: { styleIds: string[] }[]): KnownChip[] {
+  const builtIn = tripStyles.map((s) => ({
+    id: s.id,
+    label: s.title.en,
+    alsoKnownAs: s.title.de ? [s.title.de] : [],
+  }));
+  const typed = new Set(trips.flatMap((t) => t.styleIds));
+  for (const s of tripStyles) typed.delete(s.id);
+  return [...builtIn, ...[...typed].sort().map((id) => ({ id, label: id }))];
+}
+
 export const DESTINATION_OPTIONS: Option[] = destinations.map((d) => ({
   id: d.id,
   label: d.name.en,

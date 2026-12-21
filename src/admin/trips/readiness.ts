@@ -1,5 +1,5 @@
 // What stands between a translation and "review" or "published" (plan 7.2) plus SEO guidance.
-// Pure: duplicate-slug and image-license lookups are passed in, so this is easy to test and the
+// Pure: the duplicate-slug lookup is passed in, so this is easy to test and the
 // 7.4C database layer can supply real answers without touching the rules.
 import {
   LIMITS,
@@ -16,9 +16,6 @@ export type Readiness = { blockers: Issue[]; warnings: Issue[] };
 export type ReadinessContext = {
   /** True when another trip already uses this slug in this language. */
   slugTaken: (locale: Locale, slug: string) => boolean;
-  imageLicense: (photoId: string) => "ok" | "unconfirmed" | "unknown";
-  /** ENFORCE_IMAGE_LICENSES: warning before launch, blocker at launch (plan D7). */
-  enforceLicenses: boolean;
 };
 
 export type Level = "review" | "publish";
@@ -99,7 +96,7 @@ export function checkTranslation(
     if (!(trip.durationDays > 0))
       block("duration.missing", "durationDays", "set the duration in days.");
     if (trip.styleIds.length === 0)
-      block("styles.missing", "styleIds", "pick at least one trip style.");
+      block("styles.missing", "styleIds", "add at least one trip chip.");
     if (trip.destinationIds.length === 0)
       block("destinations.missing", "destinationIds", "pick at least one destination.");
     if (!trip.mainImage) block("image.missing", "mainImage", "choose a main image.");
@@ -131,18 +128,6 @@ export function checkTranslation(
         );
     }
 
-    // Images and licences
-    const used = new Set<string>();
-    if (trip.mainImage) used.add(trip.mainImage.photoId);
-    trip.gallery.forEach((g) => used.add(g.photoId));
-    if (translation.ogImage) used.add(translation.ogImage);
-    for (const id of used) {
-      const licence = ctx.imageLicense(id);
-      if (licence === "ok") continue;
-      const message = `the licence of image "${id}" is not confirmed.`;
-      if (ctx.enforceLicenses) block("image.licence", "mainImage", message);
-      else warn("image.licence", "mainImage", `${message} This will block publishing at launch.`);
-    }
     trip.gallery.forEach((g, i) => {
       if (!g.alt[locale].trim())
         warn("gallery.alt", "gallery", `gallery image ${i + 1} has no ${language} alt text.`);

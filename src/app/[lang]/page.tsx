@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFaqs, getReviews, getTripStyles, getTrips } from "@/content";
-import { localize } from "@/content/schema";
+import { usedChips } from "@/content/chips";
 import { getDestinationViews, getPublicTrips } from "@/content/public";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -35,12 +35,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     getReviews(),
     getTripStyles(),
   ]);
-  // Styles that at least one visible trip has: each one is a shortcut into the filtered trips page.
-  const styleLinks = styles.flatMap((style) =>
-    style.title[lang] && trips.some((trip) => trip.styleIds.includes(style.id))
-      ? [{ id: style.id, name: localize(style.title, lang) }]
-      : [],
-  );
+  // Chips that at least one visible trip has: each one is a shortcut into the filtered trips page.
+  const styleLinks = usedChips(trips, styles, lang);
   const whatsappUrl = whatsappNumber ? `https://wa.me/${whatsappNumber}` : null;
 
   return (

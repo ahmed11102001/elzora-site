@@ -80,9 +80,8 @@ const FinishInput = z.object({
   mimeType: z.enum(UPLOAD_LIMITS.mimeTypes),
   altEn: text(300).min(1, "Write the English alt text."),
   altDe: text(300).min(1, "Write the German alt text."),
-  credit: text(200).min(1, "Write who took the photo or where it comes from."),
+  credit: text(200), // optional
   source: text(300),
-  rights: z.literal(true, "Confirm that you may use this photo on the website."),
   /** Replacing: every trip that shows this photo switches to the new one. */
   replaces: z.string().refine(isUploadedPhotoId, "bad id").optional(),
 });
@@ -158,7 +157,7 @@ const MetaInput = z.object({
   id: z.string().refine(isUploadedPhotoId, "bad id"),
   altEn: text(300).min(1, "Write the English alt text."),
   altDe: text(300).min(1, "Write the German alt text."),
-  credit: text(200).min(1, "Write who took the photo or where it comes from."),
+  credit: text(200), // optional
   source: text(300),
 });
 

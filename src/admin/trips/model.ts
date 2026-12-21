@@ -84,7 +84,7 @@ export const TripDraft = z.object({
   budgetCategory: z
     .enum(BUDGET_CATEGORIES as [BudgetCategory, ...BudgetCategory[]])
     .or(z.literal("")),
-  styleIds: z.array(taxonomyId).max(12),
+  styleIds: z.array(z.string().trim().min(1).max(40)).max(12),
   destinationIds: z.array(taxonomyId).max(12),
   mainImage: MediaRef.nullable(),
   gallery: z.array(MediaRef).max(LIMITS.gallery),

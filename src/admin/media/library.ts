@@ -52,8 +52,8 @@ export type NewPhoto = {
 };
 
 /**
- * Records an uploaded photo. The ticked "I may use this photo" box is the confirmation, so the photo
- * counts as licensed (the trip checklist's licence rule). Returns false when the id is already taken.
+ * Records an uploaded photo. No licence confirmation is collected, so it is stored as "unconfirmed";
+ * publishing does not depend on it. Returns null when the id is already taken.
  */
 export async function insertUploadedPhoto(photo: NewPhoto): Promise<PhotoOption | null> {
   const sql = adminSql();
@@ -64,22 +64,11 @@ export async function insertUploadedPhoto(photo: NewPhoto): Promise<PhotoOption 
     VALUES (
       ${photo.id}, ${photo.id}, ${photo.originalName.slice(0, 200)}, ${photo.alt.en || null},
       ${photo.alt.de || null}, ${photo.width}, ${photo.height}, ${photo.mimeType}, ${photo.bytes},
-      ${photo.source || null}, ${photo.credit}, 'confirmed', ${photo.userId})
+      ${photo.source || null}, ${photo.credit || null}, 'unconfirmed', ${photo.userId})
     ON CONFLICT (photo_id) DO NOTHING
     RETURNING photo_id, credit, license_status, alt_en, alt_de`;
   const parsed = Row.safeParse(rows[0]);
   return parsed.success ? toOption(parsed.data) : null;
-}
-
-/** Licence status of photos by id, for the publish checklist. Unknown ids are left out. */
-export async function uploadedLicenses(ids: string[]): Promise<Map<string, string>> {
-  const wanted = ids.filter((id) => UPLOADED_ID_RE.test(id));
-  const result = new Map<string, string>();
-  if (wanted.length === 0 || !adminDatabaseConfigured()) return result;
-  const rows = await adminSql()<{ photo_id: string; license_status: string }[]>`
-    SELECT photo_id, license_status FROM media_assets WHERE photo_id IN ${adminSql()(wanted)}`;
-  for (const row of rows) result.set(row.photo_id, row.license_status);
-  return result;
 }
 
 // ------------------------------------------------------------------------------------ library (7.9)

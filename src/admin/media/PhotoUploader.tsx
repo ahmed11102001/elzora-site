@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { useRef, useState } from "react";
 import { UPLOAD_LIMITS, checkImageSize, checkUploadCandidate } from "@/lib/media/uploaded";
 import { buttonClass } from "../ui/primitives";
-import { CheckField, InputField } from "../ui/fields";
+import { InputField } from "../ui/fields";
 import type { PhotoOption } from "../trips/taxonomy";
 import { finishUpload, prepareUpload } from "./actions";
 
@@ -64,7 +64,6 @@ export function PhotoUploader({
   const [altDe, setAltDe] = useState(initial?.altDe ?? "");
   const [credit, setCredit] = useState(initial?.credit ?? "");
   const [source, setSource] = useState(initial?.source ?? "");
-  const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
@@ -85,7 +84,6 @@ export function PhotoUploader({
     setAltDe(initial?.altDe ?? "");
     setCredit(initial?.credit ?? "");
     setSource(initial?.source ?? "");
-    setRights(false);
     if (fileRef.current) fileRef.current.value = "";
   };
 
@@ -97,8 +95,6 @@ export function PhotoUploader({
     if (early) return setError(early);
     if (!altEn.trim() || !altDe.trim())
       return setError("Write the alt text in English and German.");
-    if (!credit.trim()) return setError("Write who took the photo or where it comes from.");
-    if (!rights) return setError("Confirm that you may use this photo on the website.");
 
     setBusy(true);
     try {
@@ -126,7 +122,6 @@ export function PhotoUploader({
         altDe,
         credit,
         source,
-        rights,
         ...(replaces ? { replaces } : {}),
       });
       if (!finished.ok) throw new Error(finished.error);
@@ -188,7 +183,7 @@ export function PhotoUploader({
         <InputField
           id="photo-credit"
           label="Credit"
-          hint="Photographer or owner."
+          hint="Optional: photographer or owner."
           value={credit}
           maxLength={200}
           onChange={(e) => setCredit(e.target.value)}
@@ -202,12 +197,6 @@ export function PhotoUploader({
           onChange={(e) => setSource(e.target.value)}
         />
       </div>
-      <CheckField
-        id="photo-rights"
-        label="I own this photo or have the licence to use it on the website"
-        checked={rights}
-        onChange={(e) => setRights(e.target.checked)}
-      />
       {error && (
         <p role="alert" className="text-sm font-semibold text-red-700">
           {error}

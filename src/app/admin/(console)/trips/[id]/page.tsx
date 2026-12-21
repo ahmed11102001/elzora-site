@@ -14,7 +14,7 @@ import {
 } from "@/admin/trips/model";
 import { checkTrip } from "@/admin/trips/readiness";
 import { getTripStore } from "@/admin/trips/store";
-import { DESTINATION_OPTIONS, PHOTO_OPTIONS, STYLE_OPTIONS } from "@/admin/trips/taxonomy";
+import { DESTINATION_OPTIONS, PHOTO_OPTIONS, knownChips } from "@/admin/trips/taxonomy";
 import { supabaseConfig } from "@/admin/config";
 import { adminDatabaseConfigured } from "@/admin/db/sql";
 import { listUploadedPhotos } from "@/admin/media/library";
@@ -118,7 +118,7 @@ export default async function Page({
             initialStep={initialStep}
             issues={groupIssues(forPublish)}
             review={<WorkflowPanel trip={trip} forReview={forReview} forPublish={forPublish} />}
-            styles={STYLE_OPTIONS}
+            chips={knownChips(await store.list())}
             destinations={DESTINATION_OPTIONS}
             photos={[...uploadedPhotos, ...PHOTO_OPTIONS]}
             upload={{

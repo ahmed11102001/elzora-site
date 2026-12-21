@@ -6,7 +6,7 @@ import { EmptyState, PageHeader, buttonClass } from "@/admin/ui/primitives";
 import { ERRORS, NOTICES } from "@/admin/trips/messages";
 import { displayTitle, tripState, type TripRecord, type TripState } from "@/admin/trips/model";
 import { getTripStore } from "@/admin/trips/store";
-import { DESTINATION_OPTIONS, STYLE_OPTIONS, photoThumb } from "@/admin/trips/taxonomy";
+import { DESTINATION_OPTIONS, knownChips, photoThumb } from "@/admin/trips/taxonomy";
 import { homeSlots } from "@/admin/trips/ordering";
 import { TripsBoard, type BoardRow } from "@/admin/trips/TripsBoard";
 import { HomeSlots, type SlotOption } from "@/admin/trips/HomeSlots";
@@ -42,13 +42,14 @@ export default async function Page({
     : "all";
   const styleParam = first(params.style) ?? "";
   const destParam = first(params.dest) ?? "";
-  const style = STYLE_OPTIONS.some((o) => o.id === styleParam) ? styleParam : "";
   const dest = DESTINATION_OPTIONS.some((o) => o.id === destParam) ? destParam : "";
   const notice = NOTICES[first(params.msg) ?? ""];
   const error = ERRORS[first(params.err) ?? ""];
 
   const store = getTripStore();
   const all = await store.list();
+  const chips = knownChips(all);
+  const style = chips.some((o) => o.id === styleParam) ? styleParam : "";
 
   const counts: Record<TripState, number> = { draft: 0, review: 0, published: 0, archived: 0 };
   for (const trip of all) counts[tripState(trip)] += 1;
@@ -205,8 +206,8 @@ export default async function Page({
               Style
             </label>
             <select id="style" name="style" defaultValue={style} className={selectClass}>
-              <option value="">All styles</option>
-              {STYLE_OPTIONS.map((o) => (
+              <option value="">All chips</option>
+              {chips.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label}
                 </option>

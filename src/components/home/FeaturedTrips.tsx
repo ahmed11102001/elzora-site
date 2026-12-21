@@ -57,7 +57,7 @@ export function FeaturedTrips({ lang, dict, trips, places, styles = [] }: Featur
             {styles.map((style) => (
               <Link
                 key={style.id}
-                href={`${routePath(lang, "trips")}?style=${style.id}`}
+                href={`${routePath(lang, "trips")}?style=${encodeURIComponent(style.id)}`}
                 className="shrink-0 rounded-full border border-fg/20 bg-card px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors hover:border-accent hover:text-accent"
               >
                 {style.name}

@@ -1,5 +1,7 @@
 "use client";
 
+import { ChipField } from "./ChipField";
+import type { KnownChip } from "./chip-values";
 import { useActionState, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -44,7 +46,7 @@ export type TripEditorProps = {
   issues: StepIssues;
   /** The status and publishing panel (server rendered: its buttons are forms of their own). */
   review: ReactNode;
-  styles: Option[];
+  chips: KnownChip[];
   destinations: Option[];
   photos: PhotoOption[];
   /** Photo upload: public Supabase settings and whether the server side is set up. */
@@ -137,7 +139,6 @@ function PhotoPicker({
         {photos.map((photo) => (
           <option key={photo.id} value={photo.id}>
             {photo.id}
-            {photo.licensed ? "" : " (licence not confirmed)"}
           </option>
         ))}
       </SelectField>
@@ -151,10 +152,7 @@ function PhotoPicker({
             height={64}
             className="h-16 w-24 rounded-md object-cover"
           />
-          <span>
-            {chosen.credit}
-            {!chosen.licensed && <Badge tone="warn">Licence not confirmed</Badge>}
-          </span>
+          <span>{chosen.credit}</span>
         </div>
       )}
     </div>
@@ -162,7 +160,7 @@ function PhotoPicker({
 }
 
 export function TripEditor(props: TripEditorProps) {
-  const { tripId, initial, statuses, styles, destinations, budgetCategories } = props;
+  const { tripId, initial, statuses, chips, destinations, budgetCategories } = props;
   const [photos, setPhotos] = useState<PhotoOption[]>(props.photos);
   const [draft, setDraft] = useState<TripDraft>(initial);
   const [step, setStep] = useState<StepId>(props.initialStep);
@@ -699,9 +697,8 @@ export function TripEditor(props: TripEditorProps) {
               checked={draft.flexibleDuration}
               onChange={(e) => patch({ flexibleDuration: e.target.checked })}
             />
-            <CheckGroup
-              legend="Trip styles"
-              options={styles}
+            <ChipField
+              known={chips}
               selected={draft.styleIds}
               onChange={(styleIds) => patch({ styleIds })}
             />

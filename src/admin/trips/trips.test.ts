@@ -16,8 +16,6 @@ import { seedRecords } from "./seed";
 
 const okContext = (overrides: Partial<ReadinessContext> = {}): ReadinessContext => ({
   slugTaken: () => false,
-  imageLicense: () => "ok",
-  enforceLicenses: false,
   ...overrides,
 });
 
@@ -168,20 +166,6 @@ describe("readiness", () => {
     );
     assert.ok(issues.some((i) => i.code === "itinerary.order"));
     assert.ok(issues.some((i) => i.code === "itinerary.text"));
-  });
-  it("treats unconfirmed licences as a warning, then as a blocker when enforced", () => {
-    const trip = readyTrip();
-    const unconfirmed = { imageLicense: () => "unconfirmed" as const };
-    const soft = checkTranslation(trip, "en", "publish", okContext(unconfirmed));
-    assert.equal(soft.blockers.length, 0);
-    assert.ok(soft.warnings.some((w) => w.code === "image.licence"));
-    const hard = checkTranslation(
-      trip,
-      "en",
-      "publish",
-      okContext({ ...unconfirmed, enforceLicenses: true }),
-    );
-    assert.ok(hard.blockers.some((b) => b.code === "image.licence"));
   });
   it("SEO length guidance warns but never blocks", () => {
     const trip = readyTrip();

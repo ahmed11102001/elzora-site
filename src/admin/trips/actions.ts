@@ -21,7 +21,8 @@ import {
 import { checkTranslation } from "./readiness";
 import { nextStep, parseStep } from "./wizard";
 import { getTripStore } from "./store";
-import { DESTINATION_OPTIONS, STYLE_OPTIONS } from "./taxonomy";
+import { canonicalChips } from "./chip-values";
+import { DESTINATION_OPTIONS, knownChips } from "./taxonomy";
 
 // Every export here is a Server Action: callable from the browser by anyone who can reach the admin host,
 // so each one starts with requireSession("trips.manage") and validates its input again.
@@ -129,7 +130,6 @@ export async function saveTrip(_state: SaveState, formData: FormData): Promise<S
   const draft = parsed.data;
 
   if (!draft.translations.en.title) return { error: "The English title is required." };
-  if (!hasAll(draft.styleIds, STYLE_OPTIONS)) return { error: "Unknown trip style." };
   if (!hasAll(draft.destinationIds, DESTINATION_OPTIONS)) return { error: "Unknown destination." };
   for (const locale of locales) {
     const days = draft.translations[locale]?.itinerary ?? [];
@@ -145,6 +145,8 @@ export async function saveTrip(_state: SaveState, formData: FormData): Promise<S
   const current = await store.get(id.data);
   if (!current) return { error: "That trip no longer exists." };
   if (current.archivedAt) return { error: "Restore the trip before editing it." };
+  // "nile cruise" and "Nile Cruise" are one chip: reuse the built-in id or the spelling already in use.
+  draft.styleIds = canonicalChips(draft.styleIds, knownChips(await store.list()));
 
   const stamp = now();
   const merge = (locale: Locale): Translation | null => {

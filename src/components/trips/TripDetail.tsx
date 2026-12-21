@@ -1,7 +1,7 @@
+import { chipName } from "@/content/chips";
 import Link from "next/link";
 import type { TripView } from "@/content/trips-public";
 import type { Destination, TripStyle } from "@/content/schema";
-import { localize } from "@/content/schema";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -40,10 +40,7 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
   const price = trip.priceFromEUR
     ? `${t.from} €${trip.priceFromEUR.toLocaleString(lang)}`
     : t.priceOnRequest;
-  const styleNames = trip.styleIds.flatMap((id) => {
-    const style = styles.find((s) => s.id === id);
-    return style ? [localize(style.title, lang)] : [];
-  });
+  const styleNames = trip.styleIds.map((id) => chipName(id, styles, lang));
   const places = trip.destinationIds.flatMap((id) => {
     const place = destinations.find((x) => x.id === id);
     return place?.name[lang] ? [{ id, name: place.name[lang] as string }] : [];
