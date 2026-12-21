@@ -12,3 +12,12 @@ export type TripFilter = {
   budget?: string;
   destination?: string;
 };
+
+export const SORTS = [
+  "recommended",
+  "priceAsc",
+  "priceDesc",
+  "durationAsc",
+  "durationDesc",
+] as const;
+export type Sort = (typeof SORTS)[number];

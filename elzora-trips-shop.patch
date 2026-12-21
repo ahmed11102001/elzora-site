@@ -1,0 +1,1620 @@
+diff --git a/src/app/[lang]/design/page.tsx b/src/app/[lang]/design/page.tsx
+index 36ffd4e..71e807d 100644
+--- a/src/app/[lang]/design/page.tsx
++++ b/src/app/[lang]/design/page.tsx
+@@ -5,6 +5,7 @@ import { getPublicTrips } from "@/content/public";
+ import { localize } from "@/content/schema";
+ import { hasLocale } from "@/i18n/config";
+ import { getDictionary } from "@/i18n/dictionaries";
++import { routePath } from "@/lib/routes";
+ import { TripCard, TripCardSkeleton } from "@/components/trips/TripCard";
+ import { Accordion } from "@/components/ui/Accordion";
+ import { Button } from "@/components/ui/Button";
+@@ -97,7 +98,13 @@ export default async function DesignPage({ params }: PageProps<"/[lang]/design">
+       >
+         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+           {trips.map((trip) => (
+-            <TripCard key={trip.id} trip={trip} lang={lang} labels={dict.trips} />
++            <TripCard
++              key={trip.id}
++              trip={trip}
++              lang={lang}
++              labels={dict.trips}
++              href={routePath(lang, "trips", `/${trip.slug}`)}
++            />
+           ))}
+         </div>
+         <p className="mt-10 mb-4 text-sm text-fg/70">Skeleton</p>
+diff --git a/src/app/[lang]/page.tsx b/src/app/[lang]/page.tsx
+index 39a9223..2f73680 100644
+--- a/src/app/[lang]/page.tsx
++++ b/src/app/[lang]/page.tsx
+@@ -1,6 +1,7 @@
+ import type { Metadata } from "next";
+ import { notFound } from "next/navigation";
+-import { getFaqs, getReviews, getTrips } from "@/content";
++import { getFaqs, getReviews, getTripStyles, getTrips } from "@/content";
++import { localize } from "@/content/schema";
+ import { getDestinationViews, getPublicTrips } from "@/content/public";
+ import { hasLocale } from "@/i18n/config";
+ import { getDictionary } from "@/i18n/dictionaries";
+@@ -26,20 +27,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
+ 
+   // Content is read once here and handed to the sections. Each section hides itself when it has
+   // nothing publishable, so the page stays intact with empty or unpublished content.
+-  const [trips, places, siteTrips, faqs, reviews] = await Promise.all([
++  const [trips, places, siteTrips, faqs, reviews, styles] = await Promise.all([
+     getPublicTrips(lang),
+     getDestinationViews(lang),
+     getTrips(),
+     getFaqs(),
+     getReviews(),
++    getTripStyles(),
+   ]);
++  // Styles that at least one visible trip has: each one is a shortcut into the filtered trips page.
++  const styleLinks = styles.flatMap((style) =>
++    style.title[lang] && trips.some((trip) => trip.styleIds.includes(style.id))
++      ? [{ id: style.id, name: localize(style.title, lang) }]
++      : [],
++  );
+   const whatsappUrl = whatsappNumber ? `https://wa.me/${whatsappNumber}` : null;
+ 
+   return (
+     <>
+       <Hero lang={lang} dict={dict} />
+       <HowItWorks lang={lang} dict={dict} />
+-      <FeaturedTrips lang={lang} dict={dict} trips={trips} places={places} />
++      <FeaturedTrips lang={lang} dict={dict} trips={trips} places={places} styles={styleLinks} />
+       <ReviewsSection lang={lang} dict={dict} reviews={reviews} trips={siteTrips} />
+       <FAQSection lang={lang} dict={dict} faqs={faqs} whatsappUrl={whatsappUrl} />
+       <FinalCTA lang={lang} dict={dict} whatsappUrl={whatsappUrl} />
+diff --git a/src/app/[lang]/trips/page.tsx b/src/app/[lang]/trips/page.tsx
+index a9c9fd0..a68bce9 100644
+--- a/src/app/[lang]/trips/page.tsx
++++ b/src/app/[lang]/trips/page.tsx
+@@ -1,16 +1,21 @@
+ import type { Metadata } from "next";
+-import Link from "next/link";
+ import { notFound } from "next/navigation";
+ import { Suspense } from "react";
++import { getTripStyles } from "@/content";
++import { localize } from "@/content/schema";
+ import { getDestinationViews, getPublicTrips } from "@/content/public";
++import { DURATION_FILTERS, SORTS } from "@/content/trip-filter";
+ import { hasLocale, type Locale } from "@/i18n/config";
+ import { getDictionary } from "@/i18n/dictionaries";
+-import { plannerPath, routePath } from "@/lib/routes";
++import { plannerPath } from "@/lib/routes";
+ import { routeAlternates } from "@/lib/seo";
+-import { TripCard, TripCardSkeleton } from "@/components/trips/TripCard";
++import { QuickRequestProvider } from "@/components/trips/QuickRequest";
++import { TripCardSkeleton } from "@/components/trips/TripCard";
++import { TripsShop, type ShopFilter } from "@/components/trips/TripsShop";
+ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+ import { Button } from "@/components/ui/Button";
+ import { Container } from "@/components/ui/Container";
++import { Check } from "@/components/ui/icons";
+ 
+ export async function generateMetadata({ params }: PageProps<"/[lang]/trips">): Promise<Metadata> {
+   const { lang } = await params;
+@@ -24,14 +29,15 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/trips">):
+   };
+ }
+ 
+-// The trips page is a short, curated gallery: every trip is on it, nothing to filter. A trip opens its
+-// own page, where the request form is. The scroll journey on the home page links here; with a
+-// destination it puts the trips that pass through it first (they are never hidden).
++// The trips page is the shop: every trip as a compact card, with filters and sorting on top. A card opens
++// its trip page, or the quick request dialog. The home page journey links here with ?destination=, which
++// opens the shop with that destination already chosen (one click on "All" clears it).
+ export default async function TripsPage({ params, searchParams }: PageProps<"/[lang]/trips">) {
+   const { lang } = await params;
+   if (!hasLocale(lang)) notFound();
+   const dict = await getDictionary(lang);
+   const l = dict.trips.list;
++  const trust = [dict.hero.trust.reply, dict.hero.trust.free, dict.hero.trust.noCommitment];
+ 
+   return (
+     <>
+@@ -40,17 +46,25 @@ export default async function TripsPage({ params, searchParams }: PageProps<"/[l
+         items={[{ label: dict.trips.detail.home, href: `/${lang}` }, { label: dict.nav.trips }]}
+       />
+       <Container>
+-        <header className="max-w-2xl pt-12 pb-10 sm:pt-16">
+-          <p className="mb-3 text-xs font-semibold tracking-[0.3em] text-accent uppercase">
++        <header className="max-w-3xl pt-6 pb-6 sm:pt-10 sm:pb-8">
++          <p className="mb-2 text-xs font-semibold tracking-[0.3em] text-accent uppercase">
+             {l.eyebrow}
+           </p>
+-          <h1 className="font-display text-4xl leading-tight font-semibold text-balance sm:text-6xl">
++          <h1 className="font-display text-4xl leading-tight font-semibold text-balance sm:text-5xl">
+             {l.title}
+           </h1>
+-          <p className="mt-4 text-lg text-fg/80">{l.description}</p>
++          <p className="mt-3 text-lg text-fg/80">{l.description}</p>
++          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-sm font-medium text-fg/85">
++            {trust.map((item) => (
++              <li key={item} className="flex items-center gap-1.5">
++                <Check className="size-4 text-accent" />
++                {item}
++              </li>
++            ))}
++          </ul>
+         </header>
+       </Container>
+-      {/* The destination comes from the query string, which is only known per request. */}
++      {/* The initial filter comes from the query string, which is only known per request. */}
+       <Suspense fallback={<GallerySkeleton />}>
+         <Gallery lang={lang} searchParams={searchParams} />
+       </Suspense>
+@@ -60,10 +74,10 @@ export default async function TripsPage({ params, searchParams }: PageProps<"/[l
+ 
+ function GallerySkeleton() {
+   return (
+-    <section aria-hidden className="pb-16 sm:pb-24">
++    <section aria-hidden className="py-10 sm:py-12">
+       <Container>
+-        <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+-          {Array.from({ length: 3 }, (_, i) => (
++        <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
++          {Array.from({ length: 6 }, (_, i) => (
+             <TripCardSkeleton key={i} />
+           ))}
+         </div>
+@@ -72,6 +86,8 @@ function GallerySkeleton() {
+   );
+ }
+ 
++const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
++
+ async function Gallery({
+   lang,
+   searchParams,
+@@ -81,7 +97,11 @@ async function Gallery({
+ }) {
+   const dict = await getDictionary(lang);
+   const l = dict.trips.list;
+-  const [all, places] = await Promise.all([getPublicTrips(lang), getDestinationViews(lang)]);
++  const [all, places, styles] = await Promise.all([
++    getPublicTrips(lang),
++    getDestinationViews(lang),
++    getTripStyles(),
++  ]);
+ 
+   if (all.length === 0) {
+     return (
+@@ -99,57 +119,50 @@ async function Gallery({
+     );
+   }
+ 
+-  // Trips through a destination come first; the rest follow in the editor's order. Nothing is hidden.
++  const shopStyles = styles.flatMap((style) =>
++    style.title[lang] ? [{ id: style.id, name: localize(style.title, lang) }] : [],
++  );
++  const shopPlaces = places.map((place) => ({ id: place.id, name: place.name }));
++
++  // Unknown values in the address are dropped, never trusted.
+   const query = await searchParams;
+-  const asked = Array.isArray(query.destination) ? query.destination[0] : query.destination;
+-  const place = places.find((p) => p.id === asked);
+-  const through = place ? all.filter((trip) => trip.destinationIds.includes(place.id)) : [];
+-  const ordered =
+-    through.length > 0 && through.length < all.length
+-      ? [...through, ...all.filter((trip) => !through.includes(trip))]
+-      : all;
+-  const note =
+-    place && through.length > 0 && through.length < all.length
+-      ? (through.length === 1 ? dict.journey.peek.one : dict.journey.peek.other)
+-          .replace("{count}", String(through.length))
+-          .replace("{place}", place.name)
+-      : null;
+-  const custom = dict.trips.shop.custom;
++  const style = first(query.style);
++  const destination = first(query.destination);
++  const duration = first(query.duration);
++  const sort = first(query.sort);
++  const initial: ShopFilter = {
++    style: shopStyles.some((s) => s.id === style) ? (style as string) : "",
++    destination: shopPlaces.some((p) => p.id === destination) ? (destination as string) : "",
++    duration: DURATION_FILTERS.find((d) => d === duration) ?? "",
++    sort: SORTS.find((s) => s === sort) ?? "recommended",
++  };
+ 
+   return (
+-    <section aria-label={l.title} className="pb-16 sm:pb-24">
+-      <Container>
+-        {note && <p className="mb-8 text-lg font-medium text-fg/85">{note}</p>}
+-        <ul className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+-          {ordered.map((trip, index) => (
+-            <li key={trip.id} className={index === 0 && ordered.length >= 3 ? "lg:col-span-2" : ""}>
+-              <TripCard
+-                trip={trip}
+-                lang={lang}
+-                labels={dict.trips}
+-                href={routePath(lang, "trips", `/${trip.slug}`)}
+-                places={places}
+-              />
+-            </li>
+-          ))}
+-          <li>
+-            <div className="flex h-full min-h-[22rem] flex-col justify-between gap-8 rounded-[1.25rem] border border-dashed border-fg/35 p-7">
+-              <div>
+-                <h2 className="font-display text-3xl leading-tight font-semibold text-balance">
+-                  {custom.title}
+-                </h2>
+-                <p className="mt-3 text-fg/80">{custom.text}</p>
+-              </div>
+-              <Link
+-                href={plannerPath(lang)}
+-                className="inline-flex w-fit rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
+-              >
+-                {custom.button}
+-              </Link>
+-            </div>
+-          </li>
+-        </ul>
+-      </Container>
+-    </section>
++    <QuickRequestProvider
++      lang={lang}
++      planner={dict.planner}
++      trips={dict.trips}
++      closeLabel={dict.common.close}
++      turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
++    >
++      <TripsShop
++        lang={lang}
++        labels={dict.trips}
++        trips={all.map((trip) => ({
++          id: trip.id,
++          slug: trip.slug,
++          title: trip.title,
++          summary: trip.summary,
++          durationDays: trip.durationDays,
++          priceFromEUR: trip.priceFromEUR,
++          styleIds: trip.styleIds,
++          destinationIds: trip.destinationIds,
++          image: trip.image,
++        }))}
++        styles={shopStyles}
++        places={shopPlaces}
++        initial={initial}
++      />
++    </QuickRequestProvider>
+   );
+ }
+diff --git a/src/components/home/FeaturedTrips.tsx b/src/components/home/FeaturedTrips.tsx
+index 209a9f5..5bef337 100644
+--- a/src/components/home/FeaturedTrips.tsx
++++ b/src/components/home/FeaturedTrips.tsx
+@@ -1,3 +1,4 @@
++import Link from "next/link";
+ import type { TripView } from "@/content/trips-public";
+ import type { Locale } from "@/i18n/config";
+ import type { Dictionary } from "@/i18n/dictionaries";
+@@ -5,6 +6,7 @@ import { TripCard, TripCardSkeleton } from "@/components/trips/TripCard";
+ import { Button } from "@/components/ui/Button";
+ import { plannerPath, routePath } from "@/lib/routes";
+ import { Container } from "@/components/ui/Container";
++import { QuickRequestProvider } from "@/components/trips/QuickRequest";
+ import { FEATURED_TRIPS_LIMIT, featuredTrips } from "./home-data";
+ 
+ type FeaturedTripsProps = {
+@@ -13,13 +15,17 @@ type FeaturedTripsProps = {
+   trips: TripView[];
+   /** Destination names by id, for the route on each card. */
+   places?: { id: string; name: string }[];
++  /** Trip styles that have at least one trip: each is a shortcut into the filtered shop. */
++  styles?: { id: string; name: string }[];
+ };
+ 
+-const gridClassName = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
++// A row you swipe on phones (each card snaps), a three-column grid from the tablet size up.
++const gridClassName =
++  "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden";
+ 
+ // The one trips section of the home page: a few trips, and the way into the whole shop. Each card links
+ // to its trip page.
+-export function FeaturedTrips({ lang, dict, trips, places }: FeaturedTripsProps) {
++export function FeaturedTrips({ lang, dict, trips, places, styles = [] }: FeaturedTripsProps) {
+   const featured = featuredTrips(trips);
+   if (featured.length === 0) return null;
+   const t = dict.home.trips;
+@@ -40,20 +46,51 @@ export function FeaturedTrips({ lang, dict, trips, places }: FeaturedTripsProps)
+           <p className="mt-4 text-lg text-fg/80">{t.description}</p>
+         </header>
+ 
+-        <ul className={gridClassName}>
+-          {featured.map((trip) => (
+-            <li key={trip.id} id={`trip-${trip.id}`}>
+-              <TripCard
+-                trip={trip}
+-                lang={lang}
+-                labels={dict.trips}
+-                href={routePath(lang, "trips", `/${trip.slug}`)}
+-                places={places}
+-                showHighlights
+-              />
+-            </li>
+-          ))}
+-        </ul>
++        {styles.length > 0 && (
++          <nav
++            aria-label={t.browse}
++            className="-mx-4 mb-6 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
++          >
++            <span className="mr-1 shrink-0 text-sm font-medium whitespace-nowrap text-fg/70">
++              {t.browse}
++            </span>
++            {styles.map((style) => (
++              <Link
++                key={style.id}
++                href={`${routePath(lang, "trips")}?style=${style.id}`}
++                className="shrink-0 rounded-full border border-fg/20 bg-card px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors hover:border-accent hover:text-accent"
++              >
++                {style.name}
++              </Link>
++            ))}
++          </nav>
++        )}
++
++        <QuickRequestProvider
++          lang={lang}
++          planner={dict.planner}
++          trips={dict.trips}
++          closeLabel={dict.common.close}
++          turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
++        >
++          <ul className={gridClassName}>
++            {featured.map((trip) => (
++              <li
++                key={trip.id}
++                id={`trip-${trip.id}`}
++                className="w-[82%] shrink-0 snap-start sm:w-auto"
++              >
++                <TripCard
++                  trip={trip}
++                  lang={lang}
++                  labels={dict.trips}
++                  href={routePath(lang, "trips", `/${trip.slug}`)}
++                  places={places}
++                />
++              </li>
++            ))}
++          </ul>
++        </QuickRequestProvider>
+ 
+         <div className="mt-10 flex justify-center sm:mt-14">
+           <Button href={routePath(lang, "trips")} variant="ghost">
+@@ -73,7 +110,9 @@ export function FeaturedTripsSkeleton() {
+   return (
+     <div className={gridClassName} aria-hidden>
+       {Array.from({ length: FEATURED_TRIPS_LIMIT }, (_, i) => (
+-        <TripCardSkeleton key={i} />
++        <div key={i} className="w-[82%] shrink-0 snap-start sm:w-auto">
++          <TripCardSkeleton />
++        </div>
+       ))}
+     </div>
+   );
+diff --git a/src/components/trips/QuickRequest.tsx b/src/components/trips/QuickRequest.tsx
+new file mode 100644
+index 0000000..53eff0c
+--- /dev/null
++++ b/src/components/trips/QuickRequest.tsx
+@@ -0,0 +1,95 @@
++"use client";
++
++import Link from "next/link";
++import { createContext, useCallback, useContext, useMemo, useState } from "react";
++import type { Locale } from "@/i18n/config";
++import type { Dictionary } from "@/i18n/dictionaries";
++import { Modal } from "@/components/ui/Modal";
++import { Check } from "@/components/ui/icons";
++import { TripRequest } from "./TripRequest";
++
++type Target = { slug: string; title: string };
++type Open = (target: Target) => void;
++
++const QuickRequestContext = createContext<Open | null>(null);
++
++type ProviderProps = {
++  lang: Locale;
++  planner: Dictionary["planner"];
++  trips: Dictionary["trips"];
++  closeLabel: string;
++  turnstileSiteKey?: string;
++  children: React.ReactNode;
++};
++
++// One request dialog for a whole list of trips. A card's "Request an offer" opens it for that trip, so a
++// visitor can ask for an offer without leaving the list. It sends the same lead as the form on the trip
++// page (TripRequest). The dictionaries cross to the browser once here, not once per card.
++export function QuickRequestProvider({
++  lang,
++  planner,
++  trips,
++  closeLabel,
++  turnstileSiteKey,
++  children,
++}: ProviderProps) {
++  const [target, setTarget] = useState<Target | null>(null);
++  const open = useCallback<Open>((next) => setTarget(next), []);
++  const value = useMemo(() => open, [open]);
++
++  return (
++    <QuickRequestContext.Provider value={value}>
++      {children}
++      <Modal
++        open={target !== null}
++        onClose={() => setTarget(null)}
++        title={trips.quick.title}
++        closeLabel={closeLabel}
++      >
++        {target && (
++          <>
++            <p className="mb-5 flex gap-2 text-sm text-fg/80">
++              <Check className="mt-0.5 size-4 shrink-0 text-accent" />
++              {trips.quick.subtitle}
++            </p>
++            <TripRequest
++              key={target.slug}
++              lang={lang}
++              tripSlug={target.slug}
++              tripTitle={target.title}
++              planner={planner}
++              copy={trips.request}
++              turnstileSiteKey={turnstileSiteKey}
++            />
++          </>
++        )}
++      </Modal>
++    </QuickRequestContext.Provider>
++  );
++}
++
++type ButtonProps = {
++  slug: string;
++  title: string;
++  /** Where the button goes when no dialog is mounted on the page (the request form of the trip page). */
++  fallbackHref: string;
++  className?: string;
++  children: React.ReactNode;
++};
++
++// Opens the request dialog when the page has one, and is a plain link to the trip's form otherwise.
++export function RequestTripButton({ slug, title, fallbackHref, className, children }: ButtonProps) {
++  const open = useContext(QuickRequestContext);
++  if (!open) {
++    return (
++      <Link href={fallbackHref} className={className}>
++        {children}
++      </Link>
++    );
++  }
++  return (
++    <button type="button" onClick={() => open({ slug, title })} className={className}>
++      {children}
++    </button>
++  );
++}
+diff --git a/src/components/trips/StickyTripBar.tsx b/src/components/trips/StickyTripBar.tsx
+new file mode 100644
+index 0000000..1c68134
+--- /dev/null
++++ b/src/components/trips/StickyTripBar.tsx
+@@ -0,0 +1,66 @@
++"use client";
++
++import { useEffect, useState } from "react";
++
++type Props = {
++  title: string;
++  price: string;
++  perPerson: string | null;
++  label: string;
++};
++
++// A bar fixed to the bottom of a trip page: the price and the way to the request form. It shows once the
++// visitor has scrolled past the first button of the page and hides again while the form itself is on
++// screen (there it would only be in the way). Kept apart from the phone-only "Plan my trip" pill, which
++// hides itself on trip pages while the form is in view.
++export function StickyTripBar({ title, price, perPerson, label }: Props) {
++  const [pastHero, setPastHero] = useState(false);
++  const [atForm, setAtForm] = useState(false);
++
++  useEffect(() => {
++    const hero = document.getElementById("trip-hero-cta");
++    const form = document.getElementById("request");
++    if (!hero || !form) return;
++    const heroObserver = new IntersectionObserver(([entry]) =>
++      // Below the button, not above it: before the page is scrolled the button is simply in view.
++      setPastHero(!entry.isIntersecting && entry.boundingClientRect.top < 0),
++    );
++    const formObserver = new IntersectionObserver(([entry]) => setAtForm(entry.isIntersecting));
++    heroObserver.observe(hero);
++    formObserver.observe(form);
++    return () => {
++      heroObserver.disconnect();
++      formObserver.disconnect();
++    };
++  }, []);
++
++  const visible = pastHero && !atForm;
++
++  return (
++    <div
++      aria-hidden={!visible}
++      className={`dark-zone fixed inset-x-0 bottom-0 z-30 border-t border-fg/15 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur transition-transform duration-300 motion-reduce:transition-none ${
++        visible ? "translate-y-0" : "pointer-events-none translate-y-full"
++      }`}
++    >
++      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
++        <div className="min-w-0">
++          <p className="hidden truncate text-sm font-medium text-fg/80 sm:block">{title}</p>
++          <p className="font-display text-2xl leading-none font-semibold tabular-nums">
++            {price}
++            {perPerson && (
++              <span className="ml-1.5 font-sans text-xs font-normal text-fg/70">{perPerson}</span>
++            )}
++          </p>
++        </div>
++        <a
++          href="#request"
++          tabIndex={visible ? 0 : -1}
++          className="shrink-0 rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
++        >
++          {label}
++        </a>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/components/trips/TripCard.tsx b/src/components/trips/TripCard.tsx
+index 8a9ce5b..85fdd26 100644
+--- a/src/components/trips/TripCard.tsx
++++ b/src/components/trips/TripCard.tsx
+@@ -2,136 +2,103 @@ import Link from "next/link";
+ import type { TripView } from "@/content/trips-public";
+ import type { Locale } from "@/i18n/config";
+ import type { Dictionary } from "@/i18n/dictionaries";
+-import { Check } from "@/components/ui/icons";
++import { Clock } from "@/components/ui/icons";
+ import { Photo } from "@/components/ui/Photo";
+ import { Skeleton } from "@/components/ui/Skeleton";
+-import { cn } from "@/lib/utils";
++import { RequestTripButton } from "./QuickRequest";
++
++/** What a card needs from a trip. A full TripView satisfies it, and so does the slimmer shape the shop sends to the browser. */
++export type CardTrip = Pick<
++  TripView,
++  "id" | "slug" | "title" | "summary" | "durationDays" | "priceFromEUR" | "destinationIds" | "image"
++>;
+ 
+ type TripCardProps = {
+-  trip: TripView;
++  trip: CardTrip;
+   lang: Locale;
+   labels: Dictionary["trips"];
+-  /** Link to the trip page. Omit to render a card without links. */
+-  href?: string;
+-  /** Destination names by id. With them the card names where the trip goes; without them it leaves that out. */
++  /** Link to the trip page. */
++  href: string;
++  /** Destination names by id: the card names where the trip goes. */
+   places?: { id: string; name: string }[];
+-  /** Always list the first highlights. By default only a wide card (two columns of the shop) shows them. */
+-  showHighlights?: boolean;
++  /** First card of a list: its photo loads right away. */
++  priority?: boolean;
+ };
+ 
+-// A trip card: the picture first, then what it is called, where it goes and what it costs. The whole card
+-// opens the trip (the title link is stretched over it); "Request an offer" sits above that link and goes
+-// to the request form of the trip page. The card adapts to the width it is given (container query): a
+-// narrow slot is a column, a wide one puts the picture beside the text.
+-export function TripCard({
+-  trip,
+-  lang,
+-  labels,
+-  href,
+-  places,
+-  showHighlights = false,
+-}: TripCardProps) {
++const sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
++
++// A store card: photo, what it is, where it goes, "from" price and one clear action. The title link is
++// stretched over the whole card, so the card opens the trip; the request button sits above that link and
++// opens the quick request (a dialog when the page has one, the trip's form otherwise).
++export function TripCard({ trip, lang, labels, href, places, priority = false }: TripCardProps) {
+   const c = labels.card;
+   const days = `${trip.durationDays} ${trip.durationDays === 1 ? labels.day : labels.days}`;
+   const price = trip.priceFromEUR ? `€${trip.priceFromEUR.toLocaleString(lang)}` : null;
+   const visited = places
+     ? trip.destinationIds.flatMap((id) => places.find((place) => place.id === id)?.name ?? [])
+     : [];
+-  const second = trip.gallery.find((photo) => photo.photoId !== trip.image?.photoId);
+-  const sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+-
+-  const title = href ? (
+-    <Link href={href} className="after:absolute after:inset-0 after:z-0 after:content-['']">
+-      {trip.title}
+-    </Link>
+-  ) : (
+-    trip.title
+-  );
+ 
+   return (
+-    // The article is the container; the grid inside it reacts to its width (a container cannot restyle itself).
+-    <article className="@container h-full">
+-      <div className="group/card relative flex h-full flex-col gap-5 @xl:grid @xl:grid-cols-[1.1fr_1fr] @xl:gap-8">
+-        <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-indigo to-teal/30 @xl:aspect-auto @xl:min-h-[28rem]">
+-          {trip.image && (
+-            <Photo
+-              id={trip.image.photoId}
+-              alt={trip.image.alt}
+-              sizes={sizes}
+-              className="absolute inset-0 h-full transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
+-            />
+-          )}
+-          {second && (
+-            // Only on devices that can hover, so phones never download it.
+-            <Photo
+-              id={second.photoId}
+-              alt=""
+-              sizes={sizes}
+-              className="absolute inset-0 hidden h-full opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover/card:scale-[1.05] group-hover/card:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
+-            />
+-          )}
+-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start p-3">
+-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-fg backdrop-blur">
+-              <Check className="size-3.5 text-accent" />
+-              {c.verified}
+-            </span>
+-          </div>
+-        </div>
++    <article className="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-fg/10 bg-card shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xl hover:shadow-fg/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
++      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-indigo to-teal/30">
++        {trip.image && (
++          <Photo
++            id={trip.image.photoId}
++            alt={trip.image.alt}
++            sizes={sizes}
++            priority={priority}
++            className="absolute inset-0 h-full"
++            imgClassName="transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
++          />
++        )}
++        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-fg shadow-sm backdrop-blur">
++          <Clock className="size-3.5 text-accent" />
++          {days}
++        </span>
++      </div>
+ 
+-        <div className="flex flex-1 flex-col gap-3 @xl:py-2">
+-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg/75">
+-            <span className="rounded-full bg-fg/10 px-2.5 py-0.5 text-xs font-medium text-fg">
+-              {days}
+-            </span>
+-            {visited.length > 0 && <span>{visited.join(", ")}</span>}
++      <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
++        {visited.length > 0 && (
++          <p className="truncate text-xs font-medium tracking-wide text-accent uppercase">
++            {visited.join(" · ")}
+           </p>
+-          <h3 className="font-display text-[1.7rem] leading-[1.1] font-semibold text-balance @xl:text-[2.6rem]">
+-            {title}
+-          </h3>
+-          <p className="line-clamp-2 text-fg/75 @xl:line-clamp-4 @xl:text-lg">{trip.summary}</p>
+-          {trip.highlights.length > 0 && (
+-            <ul
+-              className={cn(
+-                "space-y-2 text-sm text-fg/80",
+-                showHighlights ? "block" : "hidden @xl:block",
+-              )}
+-            >
+-              {trip.highlights.slice(0, 3).map((highlight) => (
+-                <li key={highlight} className="flex gap-2">
+-                  <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+-                  {highlight}
+-                </li>
+-              ))}
+-            </ul>
+-          )}
++        )}
++        <h3 className="font-display text-2xl leading-[1.1] font-semibold text-balance">
++          <Link href={href} className="after:absolute after:inset-0 after:z-0 after:content-['']">
++            {trip.title}
++          </Link>
++        </h3>
++        <p className="line-clamp-2 text-sm text-fg/75">{trip.summary}</p>
+ 
+-          <div className="mt-auto flex items-end justify-between gap-4 border-t border-fg/15 pt-4">
+-            <div>
+-              {price ? (
+-                <>
+-                  <p className="text-sm text-fg/70">{labels.from}</p>
+-                  <p className="font-display text-3xl leading-none font-semibold tabular-nums">
+-                    {price}{" "}
+-                    <span className="font-sans text-sm font-normal text-fg/70">{c.perPerson}</span>
+-                  </p>
+-                  <p className="mt-1.5 text-xs text-fg/65">{c.startingPrice}</p>
+-                </>
+-              ) : (
+-                <p className="font-display text-2xl leading-none font-semibold">
+-                  {labels.priceOnRequest}
++        <div className="mt-auto flex items-end justify-between gap-3 border-t border-fg/10 pt-4">
++          <div>
++            {price ? (
++              <>
++                <p className="text-xs text-fg/70">{labels.from}</p>
++                <p className="font-display text-3xl leading-none font-semibold tabular-nums">
++                  {price}
+                 </p>
+-              )}
+-            </div>
+-            {href && (
+-              <Link
+-                href={`${href}#request`}
+-                className="relative z-10 rounded-full border border-fg/40 px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
+-              >
+-                {c.request}
+-              </Link>
++                <p className="mt-1 text-xs text-fg/65">{c.perPerson}</p>
++              </>
++            ) : (
++              <p className="font-display text-xl leading-none font-semibold">
++                {labels.priceOnRequest}
++              </p>
+             )}
+           </div>
++          <RequestTripButton
++            slug={trip.slug}
++            title={trip.title}
++            fallbackHref={`${href}#request`}
++            className="relative z-10 cursor-pointer rounded-full bg-accent px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-on-accent transition-colors hover:bg-accent-strong"
++          >
++            {c.request}
++          </RequestTripButton>
+         </div>
++        <p className="flex items-center gap-1.5 text-xs text-fg/65">
++          <Clock className="size-3.5" />
++          {c.reply}
++        </p>
+       </div>
+     </article>
+   );
+@@ -140,16 +107,19 @@ export function TripCard({
+ // Same shape as TripCard, shown while CMS data loads.
+ export function TripCardSkeleton() {
+   return (
+-    <div className="flex h-full flex-col gap-5" aria-hidden>
+-      <Skeleton className="aspect-[4/5] rounded-[1.25rem]" />
+-      <div className="flex flex-1 flex-col gap-3">
+-        <Skeleton className="h-4 w-40" />
+-        <Skeleton className="h-8 w-4/5" />
++    <div
++      className="flex h-full flex-col overflow-hidden rounded-2xl border border-fg/10 bg-card"
++      aria-hidden
++    >
++      <Skeleton className="aspect-[4/3] rounded-none" />
++      <div className="flex flex-1 flex-col gap-3 p-5">
++        <Skeleton className="h-3 w-32" />
++        <Skeleton className="h-7 w-4/5" />
+         <Skeleton className="h-4 w-full" />
+         <Skeleton className="h-4 w-3/5" />
+-        <div className="mt-4 flex items-end justify-between border-t border-fg/15 pt-4">
+-          <Skeleton className="h-9 w-28" />
+-          <Skeleton className="h-9 w-32 rounded-full" />
++        <div className="mt-4 flex items-end justify-between border-t border-fg/10 pt-4">
++          <Skeleton className="h-10 w-24" />
++          <Skeleton className="h-10 w-32 rounded-full" />
+         </div>
+       </div>
+     </div>
+diff --git a/src/components/trips/TripDetail.tsx b/src/components/trips/TripDetail.tsx
+index e9ec6c8..6943c28 100644
+--- a/src/components/trips/TripDetail.tsx
++++ b/src/components/trips/TripDetail.tsx
+@@ -11,6 +11,7 @@ import { Chip } from "@/components/ui/Chip";
+ import { Container } from "@/components/ui/Container";
+ import { Check, Clock } from "@/components/ui/icons";
+ import { Photo } from "@/components/ui/Photo";
++import { StickyTripBar } from "@/components/trips/StickyTripBar";
+ import { TripCard } from "@/components/trips/TripCard";
+ import { TripRequest } from "@/components/trips/TripRequest";
+ import { absolutePhotoUrl } from "@/lib/media/uploaded";
+@@ -115,7 +116,7 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
+             {trip.subtitle && <p className="mt-3 text-xl text-accent">{trip.subtitle}</p>}
+             <p className="mt-5 text-lg text-fg/85">{trip.summary}</p>
+             <p className="mt-3 text-sm text-fg/70">{trip.priceNote || d.priceNoteDefault}</p>
+-            <div className="mt-7">
++            <div id="trip-hero-cta" className="mt-7">
+               <Button href="#request">{t.request.submit}</Button>
+             </div>
+           </div>
+@@ -313,12 +314,21 @@ export function TripDetail({ trip, lang, dict, styles, destinations, related, pr
+           </section>
+         )}
+ 
++        {!preview && (
++          <StickyTripBar
++            title={trip.title}
++            price={price}
++            perPerson={trip.priceFromEUR ? t.card.perPerson : null}
++            label={t.request.submit}
++          />
++        )}
++
+         {related.length > 0 && (
+           <section aria-labelledby="related">
+             <h2 id="related" className={h2}>
+               {d.related}
+             </h2>
+-            <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
++            <ul className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+               {related.map((other) => (
+                 <li key={other.id}>
+                   <TripCard
+diff --git a/src/components/trips/TripsShop.tsx b/src/components/trips/TripsShop.tsx
+new file mode 100644
+index 0000000..88fa1d3
+--- /dev/null
++++ b/src/components/trips/TripsShop.tsx
+@@ -0,0 +1,301 @@
++"use client";
++
++import Link from "next/link";
++import { useEffect, useMemo, useRef, useState } from "react";
++import {
++  DURATION_FILTERS,
++  SORTS,
++  durationBucket,
++  type DurationFilter,
++  type Sort,
++} from "@/content/trip-filter";
++import type { Locale } from "@/i18n/config";
++import type { Dictionary } from "@/i18n/dictionaries";
++import { plannerPath, routePath } from "@/lib/routes";
++import { cn } from "@/lib/utils";
++import { TripCard, type CardTrip } from "./TripCard";
++
++export type ShopTrip = CardTrip & { styleIds: string[] };
++
++export type ShopFilter = {
++  style: string;
++  duration: DurationFilter | "";
++  destination: string;
++  sort: Sort;
++};
++
++type Option = { id: string; name: string };
++
++type Props = {
++  lang: Locale;
++  labels: Dictionary["trips"];
++  trips: ShopTrip[];
++  styles: Option[];
++  places: Option[];
++  initial: ShopFilter;
++};
++
++const selectClass =
++  "w-full rounded-full border border-fg/20 bg-card py-2 pr-8 pl-4 text-sm font-medium text-fg focus:border-accent";
++
++function sortTrips(trips: ShopTrip[], sort: Sort): ShopTrip[] {
++  if (sort === "recommended") return trips;
++  const byPrice = (a: ShopTrip, b: ShopTrip) =>
++    // A trip without a confirmed price always goes last, whichever way the list is sorted.
++    (a.priceFromEUR ?? Infinity) - (b.priceFromEUR ?? Infinity);
++  const priced = trips.filter((t) => t.priceFromEUR !== null);
++  const unpriced = trips.filter((t) => t.priceFromEUR === null);
++  switch (sort) {
++    case "priceAsc":
++      return [...priced.sort(byPrice), ...unpriced];
++    case "priceDesc":
++      return [...priced.sort((a, b) => byPrice(b, a)), ...unpriced];
++    case "durationAsc":
++      return [...trips].sort((a, b) => a.durationDays - b.durationDays);
++    default:
++      return [...trips].sort((a, b) => b.durationDays - a.durationDays);
++  }
++}
++
++// The trips page as a shop: filter chips and selects on top (they stay in view while scrolling), a grid of
++// compact cards below. The catalog is small, so everything is filtered in the browser, instantly. The
++// choice is written to the address (without a navigation), so a filtered view can be shared or reloaded.
++export function TripsShop({ lang, labels, trips, styles, places, initial }: Props) {
++  const l = labels.list;
++  const f = l.filters;
++  const [filter, setFilter] = useState<ShopFilter>(initial);
++  // The cards animate in only after the visitor changes something, never on the first paint.
++  const [touched, setTouched] = useState(false);
++  const first = useRef(true);
++
++  const update = (patch: Partial<ShopFilter>) => {
++    setTouched(true);
++    setFilter((current) => ({ ...current, ...patch }));
++  };
++  const active = filter.style !== "" || filter.duration !== "" || filter.destination !== "";
++
++  useEffect(() => {
++    if (first.current) {
++      first.current = false;
++      return;
++    }
++    const query = new URLSearchParams();
++    if (filter.style) query.set("style", filter.style);
++    if (filter.duration) query.set("duration", filter.duration);
++    if (filter.destination) query.set("destination", filter.destination);
++    if (filter.sort !== "recommended") query.set("sort", filter.sort);
++    const text = query.toString();
++    window.history.replaceState(
++      window.history.state,
++      "",
++      `${window.location.pathname}${text ? `?${text}` : ""}`,
++    );
++  }, [filter]);
++
++  // Only offer a choice that leads somewhere: a style or destination no trip has is not listed.
++  const usedStyles = useMemo(
++    () => styles.filter((style) => trips.some((t) => t.styleIds.includes(style.id))),
++    [styles, trips],
++  );
++  const usedPlaces = useMemo(
++    () => places.filter((place) => trips.some((t) => t.destinationIds.includes(place.id))),
++    [places, trips],
++  );
++  const durations = useMemo(
++    () => DURATION_FILTERS.filter((d) => trips.some((t) => durationBucket(t.durationDays) === d)),
++    [trips],
++  );
++
++  const shown = useMemo(
++    () =>
++      sortTrips(
++        trips.filter(
++          (t) =>
++            (!filter.style || t.styleIds.includes(filter.style)) &&
++            (!filter.destination || t.destinationIds.includes(filter.destination)) &&
++            (!filter.duration || durationBucket(t.durationDays) === filter.duration),
++        ),
++        filter.sort,
++      ),
++    [trips, filter],
++  );
++
++  const count = (shown.length === 1 ? l.count.one : l.count.other).replace(
++    "{count}",
++    String(shown.length),
++  );
++  const clear = () => {
++    setTouched(true);
++    setFilter((current) => ({ ...current, style: "", duration: "", destination: "" }));
++  };
++  const chip = (selected: boolean) =>
++    cn(
++      "shrink-0 cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
++      selected
++        ? "border-accent bg-accent text-on-accent"
++        : "border-fg/20 bg-card text-fg hover:border-accent hover:text-accent",
++    );
++
++  return (
++    <>
++      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-30 border-y border-fg/10 bg-surface/95 backdrop-blur">
++        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
++          <div
++            role="group"
++            aria-label={f.style}
++            className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
++          >
++            <button
++              type="button"
++              aria-pressed={filter.style === ""}
++              onClick={() => update({ style: "" })}
++              className={chip(filter.style === "")}
++            >
++              {f.all}
++            </button>
++            {usedStyles.map((style) => (
++              <button
++                key={style.id}
++                type="button"
++                aria-pressed={filter.style === style.id}
++                onClick={() => update({ style: filter.style === style.id ? "" : style.id })}
++                className={chip(filter.style === style.id)}
++              >
++                {style.name}
++              </button>
++            ))}
++          </div>
++
++          <div className="grid shrink-0 grid-cols-2 gap-2 lg:w-[22rem]">
++            <label>
++              <span className="sr-only">{f.destination}</span>
++              <select
++                value={filter.destination}
++                onChange={(event) => update({ destination: event.target.value })}
++                className={selectClass}
++              >
++                <option value="">{f.destination}</option>
++                {usedPlaces.map((place) => (
++                  <option key={place.id} value={place.id}>
++                    {place.name}
++                  </option>
++                ))}
++              </select>
++            </label>
++            <label>
++              <span className="sr-only">{f.duration}</span>
++              <select
++                value={filter.duration}
++                onChange={(event) =>
++                  update({ duration: event.target.value as DurationFilter | "" })
++                }
++                className={selectClass}
++              >
++                <option value="">{f.duration}</option>
++                {durations.map((value) => (
++                  <option key={value} value={value}>
++                    {f.durations[value]}
++                  </option>
++                ))}
++              </select>
++            </label>
++          </div>
++        </div>
++      </div>
++
++      <section aria-label={l.title} className="py-8 sm:py-10">
++        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
++          <div className="mb-5 flex items-center justify-between gap-4">
++            <p
++              aria-live="polite"
++              className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg/80"
++            >
++              <span className="font-medium">{count}</span>
++              {active && (
++                <button
++                  type="button"
++                  onClick={clear}
++                  className="cursor-pointer font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
++                >
++                  {f.clear}
++                </button>
++              )}
++            </p>
++            <label className="flex shrink-0 items-center gap-2 text-sm text-fg/80">
++              <span className="hidden sm:inline">{f.sort}</span>
++              <select
++                value={filter.sort}
++                onChange={(event) => update({ sort: event.target.value as Sort })}
++                aria-label={f.sort}
++                className="rounded-full border border-fg/20 bg-card py-2 pr-8 pl-4 text-sm font-medium text-fg focus:border-accent"
++              >
++                {SORTS.map((value) => (
++                  <option key={value} value={value}>
++                    {f.sorts[value]}
++                  </option>
++                ))}
++              </select>
++            </label>
++          </div>
++
++          {shown.length === 0 ? (
++            <div className="rounded-2xl border border-fg/15 bg-card p-8 text-center sm:p-12">
++              <h2 className="font-display text-3xl font-semibold">{l.emptyFiltered.title}</h2>
++              <p className="mx-auto mt-3 max-w-xl text-fg/80">{l.emptyFiltered.text}</p>
++              <div className="mt-6 flex flex-wrap justify-center gap-3">
++                <button
++                  type="button"
++                  onClick={clear}
++                  className="cursor-pointer rounded-full border border-fg/40 px-6 py-3 font-semibold hover:border-accent hover:text-accent"
++                >
++                  {f.clear}
++                </button>
++                <Link
++                  href={plannerPath(lang)}
++                  className="rounded-full bg-accent px-6 py-3 font-semibold text-on-accent hover:bg-accent-strong"
++                >
++                  {labels.shop.custom.button}
++                </Link>
++              </div>
++            </div>
++          ) : (
++            <ul className="grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
++              {shown.map((trip, index) => (
++                <li
++                  key={trip.id}
++                  className={touched ? "motion-safe:animate-shop-in" : undefined}
++                  style={touched ? { animationDelay: `${Math.min(index, 8) * 45}ms` } : undefined}
++                >
++                  <TripCard
++                    trip={trip}
++                    lang={lang}
++                    labels={labels}
++                    href={routePath(lang, "trips", `/${trip.slug}`)}
++                    places={places}
++                    priority={index < 3 && !touched}
++                  />
++                </li>
++              ))}
++              <li>
++                <div className="flex h-full min-h-72 flex-col justify-between gap-6 rounded-2xl border border-dashed border-fg/35 p-6">
++                  <div>
++                    <h2 className="font-display text-3xl leading-tight font-semibold text-balance">
++                      {labels.shop.custom.title}
++                    </h2>
++                    <p className="mt-3 text-fg/80">{labels.shop.custom.text}</p>
++                  </div>
++                  <Link
++                    href={plannerPath(lang)}
++                    className="inline-flex w-fit rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-strong"
++                  >
++                    {labels.shop.custom.button}
++                  </Link>
++                </div>
++              </li>
++            </ul>
++          )}
++        </div>
++      </section>
++    </>
++  );
++}
+diff --git a/src/components/ui/Modal.tsx b/src/components/ui/Modal.tsx
+index 1cf4fdb..4c0b3c7 100644
+--- a/src/components/ui/Modal.tsx
++++ b/src/components/ui/Modal.tsx
+@@ -31,9 +31,9 @@ export function Modal({ open, onClose, title, closeLabel, children }: ModalProps
+       onClick={(event) => {
+         if (event.target === event.currentTarget) onClose(); // click on the backdrop
+       }}
+-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-fg/15 bg-surface p-0 text-fg backdrop:bg-deep/70 backdrop:backdrop-blur-sm"
++      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-fg/15 bg-surface p-0 text-fg backdrop:bg-deep/70 backdrop:backdrop-blur-sm"
+     >
+-      <div className="flex items-start justify-between gap-4 border-b border-fg/10 px-5 py-4">
++      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-fg/10 bg-surface px-5 py-4">
+         <h2 id={titleId} className="font-display text-2xl font-semibold">
+           {title}
+         </h2>
+diff --git a/src/content/seed/trips.ts b/src/content/seed/trips.ts
+index 3678c80..9e17367 100644
+--- a/src/content/seed/trips.ts
++++ b/src/content/seed/trips.ts
+@@ -1,7 +1,31 @@
+ import { L, type TripInput } from "../schema";
+ 
+-// Outlines only, written as placeholders for review. No prices until they are confirmed, and
+-// inclusions stay empty until the real programs exist.
++// TEMPORARY: placeholder trips so the shop can be reviewed with a full catalog. Every price ("from"),
++// inclusion and itinerary below is a stand-in: none is confirmed. Once the dashboard is the source of
++// trips (CONTENT_SOURCE=database) this file is only the seed and can be emptied.
++
++type Stop = [title: string, description: string, destinationId?: string];
++// Builds a day-by-day plan from a list of stops; the day number is the position in the list.
++const plan = (stops: Stop[]) =>
++  stops.map(([title, description, destinationId], index) => ({
++    day: index + 1,
++    title: L(title),
++    description: L(description),
++    ...(destinationId ? { destinationId } : {}),
++  }));
++
++const STANDARD_INCLUSIONS = [
++  L("Hotels or Nile boat with breakfast"),
++  L("A private Egyptologist guide"),
++  L("Private transfers and entrance fees"),
++  L("Domestic flights where the route needs them"),
++];
++const STANDARD_EXCLUSIONS = [
++  L("International flights"),
++  L("Visa fees and travel insurance"),
++  L("Tips and personal expenses"),
++];
++
+ export const trips: TripInput[] = [
+   {
+     id: "classic-egypt-8-days",
+@@ -13,6 +37,7 @@ export const trips: TripInput[] = [
+     styleIds: ["classic"],
+     destinationIds: ["giza", "luxor", "aswan"],
+     durationDays: 8,
++    priceFromEUR: 1090,
+     highlights: [
+       L("The Pyramids of Giza and the Sphinx", "Die Pyramiden von Gizeh und die Sphinx"),
+       L("Karnak and Luxor Temple", "Karnak und Luxor-Tempel"),
+@@ -84,6 +109,7 @@ export const trips: TripInput[] = [
+     styleIds: ["nile-cruise", "classic"],
+     destinationIds: ["luxor", "aswan"],
+     durationDays: 5,
++    priceFromEUR: 760,
+     highlights: [
+       L("Karnak and the West Bank of Luxor", "Karnak und das Westufer von Luxor"),
+       L("The temples of Edfu and Kom Ombo", "Die Tempel von Edfu und Kom Ombo"),
+@@ -136,6 +162,7 @@ export const trips: TripInput[] = [
+     styleIds: ["classic", "family"],
+     destinationIds: ["giza", "alexandria"],
+     durationDays: 4,
++    priceFromEUR: 480,
+     highlights: [
+       L("The Pyramids of Giza and the Sphinx", "Die Pyramiden von Gizeh und die Sphinx"),
+       L("The Alexandria waterfront", "Die Uferpromenade von Alexandria"),
+@@ -168,7 +195,232 @@ export const trips: TripInput[] = [
+         description: L("Transfer to the airport for your flight home."),
+       },
+     ],
+-    image: "giza-pyramids",
++    image: "library-exterior",
++    status: "review",
++  },
++  {
++    id: "giza-city-break-3-days",
++    title: L("Pyramids & Cairo City Break", "Pyramiden & Kairo Kurztrip"),
++    summary: L(
++      "Three days for the pyramids, the Sphinx and the Egyptian Museum. The easiest way to taste Egypt.",
++      "Drei Tage für Pyramiden, Sphinx und das Ägyptische Museum. Der einfachste Einstieg in Ägypten.",
++    ),
++    styleIds: ["classic", "family"],
++    destinationIds: ["giza"],
++    durationDays: 3,
++    priceFromEUR: 349,
++    highlights: [
++      L("The Pyramids of Giza up close", "Die Pyramiden von Gizeh ganz nah"),
++      L("The Sphinx at sunset", "Die Sphinx bei Sonnenuntergang"),
++      L("The treasures of the Egyptian Museum", "Die Schätze des Ägyptischen Museums"),
++    ],
++    itinerary: plan([
++      ["Arrive in Cairo", "Meet your guide and transfer to your hotel.", "giza"],
++      [
++        "Pyramids and Sphinx",
++        "A full day on the Giza plateau, then the old bazaar in the evening.",
++        "giza",
++      ],
++      ["Museum and departure", "The Egyptian Museum, then transfer to the airport."],
++    ]),
++    inclusions: STANDARD_INCLUSIONS,
++    exclusions: STANDARD_EXCLUSIONS,
++    image: "sphinx",
++    status: "review",
++  },
++  {
++    id: "abu-simbel-aswan-4-days",
++    title: L("Aswan & Abu Simbel", "Assuan & Abu Simbel"),
++    summary: L(
++      "Four slow days in the south: the Nile at Aswan, Philae and the great temples of Abu Simbel.",
++      "Vier ruhige Tage im Süden: der Nil bei Assuan, Philae und die großen Tempel von Abu Simbel.",
++    ),
++    styleIds: ["classic"],
++    destinationIds: ["aswan", "abu-simbel"],
++    durationDays: 4,
++    priceFromEUR: 520,
++    highlights: [
++      L("Sunrise at the temples of Abu Simbel", "Sonnenaufgang an den Tempeln von Abu Simbel"),
++      L("The temple of Philae by boat", "Der Tempel von Philae per Boot"),
++      L("A felucca ride among the granite islets", "Eine Feluken-Fahrt zwischen den Granitinseln"),
++    ],
++    itinerary: plan([
++      ["Arrive in Aswan", "Transfer to your hotel and an easy evening on the corniche.", "aswan"],
++      ["Philae and the High Dam", "The temple of Philae by boat, then the High Dam.", "aswan"],
++      ["Abu Simbel", "An early start for the temples of Ramesses II and Nefertari.", "abu-simbel"],
++      ["Felucca and departure", "A last ride on the Nile, then transfer to the airport.", "aswan"],
++    ]),
++    inclusions: STANDARD_INCLUSIONS,
++    exclusions: STANDARD_EXCLUSIONS,
++    image: "abu-simbel",
++    status: "review",
++  },
++  {
++    id: "luxor-balloon-romance-5-days",
++    title: L("Luxor Romance & Balloon Flight", "Luxor Romantik & Ballonfahrt"),
++    summary: L(
++      "Five unhurried days in Luxor for two: a sunrise balloon, candlelit dinners and temples without the crowds.",
++      "Fünf entspannte Tage in Luxor zu zweit: Ballonfahrt bei Sonnenaufgang, Dinner bei Kerzenlicht und Tempel ohne Menschenmassen.",
++    ),
++    styleIds: ["honeymoon"],
++    destinationIds: ["luxor"],
++    durationDays: 5,
++    priceFromEUR: 890,
++    highlights: [
++      L(
++        "A hot-air balloon over the Valley of the Kings",
++        "Eine Heißluftballonfahrt über dem Tal der Könige",
++      ),
++      L(
++        "A private sunset sail on the Nile",
++        "Eine private Segelfahrt bei Sonnenuntergang auf dem Nil",
++      ),
++      L("Karnak after the tour groups have left", "Karnak, wenn die Reisegruppen gegangen sind"),
++    ],
++    itinerary: plan([
++      ["Arrive in Luxor", "Check in and unwind by the river.", "luxor"],
++      [
++        "Karnak at golden hour",
++        "Karnak in the late afternoon and dinner by Luxor Temple.",
++        "luxor",
++      ],
++      ["Balloon and the West Bank", "Sunrise balloon, then the Valley of the Kings.", "luxor"],
++      ["A day at leisure", "A private felucca at sunset; the rest of the day is yours.", "luxor"],
++      ["Departure", "Transfer to the airport."],
++    ]),
++    inclusions: STANDARD_INCLUSIONS,
++    exclusions: STANDARD_EXCLUSIONS,
++    image: "luxor-balloons",
++    status: "review",
++  },
++  {
++    id: "luxor-aswan-6-days",
++    title: L("Luxor & Aswan Discovery", "Luxor & Assuan Entdeckungsreise"),
++    summary: L(
++      "Six days in Upper Egypt: Karnak, the Valley of the Kings and the Nile at Aswan, without the Cairo leg.",
++      "Sechs Tage in Oberägypten: Karnak, das Tal der Könige und der Nil bei Assuan, ohne Kairo.",
++    ),
++    styleIds: ["classic"],
++    destinationIds: ["luxor", "aswan"],
++    durationDays: 6,
++    priceFromEUR: 690,
++    highlights: [
++      L("Karnak and the Great Hypostyle Hall", "Karnak und die große Säulenhalle"),
++      L("The Valley of the Kings", "Das Tal der Könige"),
++      L("Edfu temple by horse carriage", "Der Tempel von Edfu per Pferdekutsche"),
++      L("Aswan and its Nubian villages", "Assuan und seine nubischen Dörfer"),
++    ],
++    itinerary: plan([
++      ["Arrive in Luxor", "Meet your guide and settle into the hotel.", "luxor"],
++      ["Karnak and Luxor Temple", "The east bank, with Luxor Temple lit up at dusk.", "luxor"],
++      ["The West Bank", "The Valley of the Kings and Hatshepsut’s temple.", "luxor"],
++      ["Edfu to Aswan", "Visit Edfu and Kom Ombo on the road south.", "aswan"],
++      ["Aswan", "Philae, the Nubian villages and a felucca ride.", "aswan"],
++      ["Departure", "Transfer to the airport."],
++    ]),
++    inclusions: STANDARD_INCLUSIONS,
++    exclusions: STANDARD_EXCLUSIONS,
++    image: "karnak-columns",
++    status: "review",
++  },
++  {
++    id: "cairo-nile-cruise-8-days",
++    title: L("Cairo & Nile Cruise", "Kairo & Nilkreuzfahrt"),
++    summary: L(
++      "Eight days: Cairo’s pyramids, then four nights on a Nile boat from Luxor to Aswan.",
++      "Acht Tage: die Pyramiden von Kairo, danach vier Nächte auf einem Nilschiff von Luxor nach Assuan.",
++    ),
++    styleIds: ["nile-cruise", "classic"],
++    destinationIds: ["giza", "luxor", "aswan"],
++    durationDays: 8,
++    priceFromEUR: 1390,
++    highlights: [
++      L("The Pyramids of Giza", "Die Pyramiden von Gizeh"),
++      L("Four nights aboard a Nile boat", "Vier Nächte an Bord eines Nilschiffs"),
++      L("Edfu and Kom Ombo temples", "Die Tempel von Edfu und Kom Ombo"),
++      L("Sunset from the sun deck", "Sonnenuntergang vom Sonnendeck"),
++    ],
++    itinerary: plan([
++      ["Arrive in Cairo", "Transfer to your hotel.", "giza"],
++      ["Pyramids and Sphinx", "A full day at Giza.", "giza"],
++      ["Fly to Luxor and board", "Fly south, board your boat and visit Karnak.", "luxor"],
++      ["West Bank and sailing", "The Valley of the Kings, then sail south.", "luxor"],
++      ["Edfu and Kom Ombo", "Two temples on the way to Aswan."],
++      ["Aswan", "A felucca ride among the granite islets.", "aswan"],
++      ["Aswan at leisure", "An optional trip to Abu Simbel.", "aswan"],
++      ["Departure", "Disembark and transfer to the airport."],
++    ]),
++    inclusions: STANDARD_INCLUSIONS,
++    exclusions: STANDARD_EXCLUSIONS,
++    image: "karnak-obelisk",
++    status: "review",
++  },
++  {
++    id: "family-egypt-9-days",
++    title: L("Egypt for Families", "Ägypten für Familien"),
++    summary: L(
++      "Nine days at a pace that works for children: camels at Giza, a Nile felucca and short, lively days.",
++      "Neun Tage in einem Tempo, das für Kinder passt: Kamele in Gizeh, eine Nil-Feluke und kurze, abwechslungsreiche Tage.",
++    ),
++    styleIds: ["family"],
++    destinationIds: ["giza", "luxor", "aswan"],
++    durationDays: 9,
++    priceFromEUR: 1290,
++    highlights: [
++      L("A camel ride by the pyramids", "Ein Kamelritt an den Pyramiden"),
++      L("Hands-on workshops, not only temples", "Workshops zum Mitmachen, nicht nur Tempel"),
++      L("A felucca ride on the Nile", "Eine Feluken-Fahrt auf dem Nil"),
++    ],
++    itinerary: plan([
++      ["Arrive in Cairo", "An easy first evening.", "giza"],
++      ["Pyramids and camels", "The plateau in the morning, a pool afternoon.", "giza"],
++      ["Museum and market", "A child-friendly museum tour and the bazaar.", "giza"],
++      ["Fly to Luxor", "Settle in and swim.", "luxor"],
++      ["Karnak", "A treasure hunt through the great temple.", "luxor"],
++      ["Valley of the Kings", "The tombs, then a free afternoon.", "luxor"],
++      ["On to Aswan", "Travel south, with a stop at Edfu.", "aswan"],
++      ["Felucca and Nubian village", "The Nile by sail and tea with a Nubian family.", "aswan"],
++      ["Departure", "Transfer to the airport."],
++    ]),
++    inclusions: STANDARD_INCLUSIONS,
++    exclusions: STANDARD_EXCLUSIONS,
++    image: "pyramid-closeup",
++    status: "review",
++  },
++  {
++    id: "grand-egypt-12-days",
++    title: L("The Grand Egypt Journey", "Die große Ägypten-Reise"),
++    summary: L(
++      "Twelve days from the Mediterranean to Abu Simbel: Alexandria, Cairo, Luxor, Aswan and everything between.",
++      "Zwölf Tage vom Mittelmeer bis Abu Simbel: Alexandria, Kairo, Luxor, Assuan und alles dazwischen.",
++    ),
++    styleIds: ["classic"],
++    destinationIds: ["alexandria", "giza", "luxor", "aswan", "abu-simbel"],
++    durationDays: 12,
++    priceFromEUR: 1890,
++    highlights: [
++      L("Alexandria and the Bibliotheca Alexandrina", "Alexandria und die Bibliotheca Alexandrina"),
++      L("The pyramids and the Sphinx", "Die Pyramiden und die Sphinx"),
++      L("Karnak and the Valley of the Kings", "Karnak und das Tal der Könige"),
++      L("Abu Simbel at dawn", "Abu Simbel im Morgengrauen"),
++    ],
++    itinerary: plan([
++      ["Arrive in Cairo", "Transfer to your hotel.", "giza"],
++      ["Pyramids and Sphinx", "A full day at Giza.", "giza"],
++      ["Old Cairo", "The Egyptian Museum and the Khan el-Khalili bazaar.", "giza"],
++      ["To Alexandria", "Travel to the coast.", "alexandria"],
++      ["Alexandria", "The waterfront and the Bibliotheca Alexandrina.", "alexandria"],
++      ["Fly to Luxor", "Back through Cairo and south.", "luxor"],
++      ["Karnak and Luxor Temple", "The east bank.", "luxor"],
++      ["The West Bank", "The Valley of the Kings and Hatshepsut’s temple.", "luxor"],
++      ["On to Aswan", "Edfu and Kom Ombo on the way.", "aswan"],
++      ["Aswan", "Philae and a felucca ride.", "aswan"],
++      ["Abu Simbel", "A dawn visit to the great temples.", "abu-simbel"],
++      ["Departure", "Transfer to the airport."],
++    ]),
++    inclusions: STANDARD_INCLUSIONS,
++    exclusions: STANDARD_EXCLUSIONS,
++    image: "luxor-temple-dusk",
+     status: "review",
+   },
+ ];
+diff --git a/src/content/trip-filter.ts b/src/content/trip-filter.ts
+index b0bf231..8db456a 100644
+--- a/src/content/trip-filter.ts
++++ b/src/content/trip-filter.ts
+@@ -12,3 +12,12 @@ export type TripFilter = {
+   budget?: string;
+   destination?: string;
+ };
++
++export const SORTS = [
++  "recommended",
++  "priceAsc",
++  "priceDesc",
++  "durationAsc",
++  "durationDesc",
++] as const;
++export type Sort = (typeof SORTS)[number];
+diff --git a/src/i18n/de.json b/src/i18n/de.json
+index 48d10a5..a9efd47 100644
+--- a/src/i18n/de.json
++++ b/src/i18n/de.json
+@@ -62,7 +62,8 @@
+       "verified": "Geprüfte Route",
+       "perPerson": "pro Person",
+       "startingPrice": "Ab-Preis, nicht verbindlich",
+-      "request": "Angebot anfragen"
++      "request": "Angebot anfragen",
++      "reply": "Angebot in 48 Stunden"
+     },
+     "request": {
+       "title": "Angebot für diese Reise erhalten",
+@@ -110,7 +111,16 @@
+           "1500-2500": "1.500 bis 2.500 €",
+           "2500-4000": "2.500 bis 4.000 €",
+           "4000+": "Ab 4.000 €"
+-        }
++        },
++        "sort": "Sortieren nach",
++        "sorts": {
++          "recommended": "Empfohlen",
++          "priceAsc": "Preis: aufsteigend",
++          "priceDesc": "Preis: absteigend",
++          "durationAsc": "Kürzeste zuerst",
++          "durationDesc": "Längste zuerst"
++        },
++        "topLabel": "Nach Stil entdecken"
+       },
+       "count": {
+         "one": "{count} Reise",
+@@ -124,7 +134,8 @@
+         "title": "Keine Reise passt zu diesen Filtern",
+         "text": "Versuchen Sie weniger Filter, oder sagen Sie uns, was Sie sich vorstellen, und wir gestalten es."
+       },
+-      "viewTrip": "Reise ansehen"
++      "viewTrip": "Reise ansehen",
++      "showing": "Angezeigt"
+     },
+     "detail": {
+       "breadcrumbs": "Brotkrumen-Navigation",
+@@ -149,6 +160,10 @@
+       },
+       "previewBanner": "Vorschau: Dies ist ein gespeicherter Entwurf. Besucher und Suchmaschinen können ihn nicht sehen.",
+       "exitPreview": "Vorschau beenden"
++    },
++    "quick": {
++      "title": "Angebot erhalten",
++      "subtitle": "Kostenlos und unverbindlich. Antwort innerhalb von 48 Stunden."
+     }
+   },
+   "hero": {
+@@ -307,7 +322,8 @@
+     "trips": {
+       "eyebrow": "Ausgewählte Reisen",
+       "title": "Reiseverläufe als Ausgangspunkt",
+-      "description": "Ausgangspunkte für Ihr eigenes Ägypten. Wir passen jeden an Ihre Reisedaten, Ihr Tempo und Ihr Budget an."
++      "description": "Ausgangspunkte für Ihr eigenes Ägypten. Wir passen jeden an Ihre Reisedaten, Ihr Tempo und Ihr Budget an.",
++      "browse": "Nach Stil entdecken"
+     },
+     "reviews": {
+       "eyebrow": "Reisebewertungen",
+diff --git a/src/i18n/en.json b/src/i18n/en.json
+index 205e2e7..7a53d86 100644
+--- a/src/i18n/en.json
++++ b/src/i18n/en.json
+@@ -62,7 +62,8 @@
+       "verified": "Verified itinerary",
+       "perPerson": "per person",
+       "startingPrice": "Starting price, not final",
+-      "request": "Request an offer"
++      "request": "Request an offer",
++      "reply": "Offer within 48 hours"
+     },
+     "request": {
+       "title": "Get your offer for this trip",
+@@ -110,7 +111,16 @@
+           "1500-2500": "€1,500 to 2,500",
+           "2500-4000": "€2,500 to 4,000",
+           "4000+": "€4,000 and up"
+-        }
++        },
++        "sort": "Sort by",
++        "sorts": {
++          "recommended": "Recommended",
++          "priceAsc": "Price: low to high",
++          "priceDesc": "Price: high to low",
++          "durationAsc": "Shortest first",
++          "durationDesc": "Longest first"
++        },
++        "topLabel": "Browse by style"
+       },
+       "count": {
+         "one": "{count} trip",
+@@ -124,7 +134,8 @@
+         "title": "No trip matches these filters",
+         "text": "Try fewer filters, or tell us what you have in mind and we will design it."
+       },
+-      "viewTrip": "View trip"
++      "viewTrip": "View trip",
++      "showing": "Showing"
+     },
+     "detail": {
+       "breadcrumbs": "Breadcrumb",
+@@ -149,6 +160,10 @@
+       },
+       "previewBanner": "Preview: this is a saved draft. Visitors and search engines cannot see it.",
+       "exitPreview": "Exit preview"
++    },
++    "quick": {
++      "title": "Get your offer",
++      "subtitle": "Free, no commitment. We reply within 48 hours."
+     }
+   },
+   "hero": {
+@@ -307,7 +322,8 @@
+     "trips": {
+       "eyebrow": "Featured trips",
+       "title": "Itineraries to start from",
+-      "description": "Starting points for your own Egypt. We adapt each one to your dates, pace and budget."
++      "description": "Starting points for your own Egypt. We adapt each one to your dates, pace and budget.",
++      "browse": "Browse by style"
+     },
+     "reviews": {
+       "eyebrow": "Traveler reviews",

@@ -157,7 +157,10 @@ export function parseFilter(
 // --------------------------------------------------------------------------------- seed -> PublicTrip
 
 /** The site's seed trips in the same shape the database produces (used while CONTENT_SOURCE=seed). */
-export function publicTripsFromSeed(trips: Trip[]): PublicTrip[] {
+export function publicTripsFromSeed(
+  trips: Trip[],
+  galleries: Record<string, PhotoId[]> = {},
+): PublicTrip[] {
   return trips.map((trip, index) => {
     const record = toTripRecord(trip, (index + 1) * 10);
     const translations: PublicTrip["translations"] = {};
@@ -192,7 +195,7 @@ export function publicTripsFromSeed(trips: Trip[]): PublicTrip[] {
       styleIds: trip.styleIds,
       destinationIds: trip.destinationIds,
       image: trip.image ? { photoId: trip.image, alt: { en: "", de: "" } } : null,
-      gallery: [],
+      gallery: (galleries[trip.id] ?? []).map((photoId) => ({ photoId, alt: { en: "", de: "" } })),
       updatedAt: null,
       translations,
     };

@@ -62,7 +62,8 @@
       "verified": "Verified itinerary",
       "perPerson": "per person",
       "startingPrice": "Starting price, not final",
-      "request": "Request an offer"
+      "request": "Request an offer",
+      "reply": "Offer within 48 hours"
     },
     "request": {
       "title": "Get your offer for this trip",
@@ -110,7 +111,16 @@
           "1500-2500": "€1,500 to 2,500",
           "2500-4000": "€2,500 to 4,000",
           "4000+": "€4,000 and up"
-        }
+        },
+        "sort": "Sort by",
+        "sorts": {
+          "recommended": "Recommended",
+          "priceAsc": "Price: low to high",
+          "priceDesc": "Price: high to low",
+          "durationAsc": "Shortest first",
+          "durationDesc": "Longest first"
+        },
+        "topLabel": "Browse by style"
       },
       "count": {
         "one": "{count} trip",
@@ -124,7 +134,8 @@
         "title": "No trip matches these filters",
         "text": "Try fewer filters, or tell us what you have in mind and we will design it."
       },
-      "viewTrip": "View trip"
+      "viewTrip": "View trip",
+      "showing": "Showing"
     },
     "detail": {
       "breadcrumbs": "Breadcrumb",
@@ -149,6 +160,11 @@
       },
       "previewBanner": "Preview: this is a saved draft. Visitors and search engines cannot see it.",
       "exitPreview": "Exit preview"
+    },
+    "quick": {
+      "title": "Get your offer",
+      "subtitle": "Free, no commitment. We reply within 48 hours.",
+      "stepNames": ["Your trip", "Your details"]
     }
   },
   "hero": {
@@ -307,7 +323,8 @@
     "trips": {
       "eyebrow": "Featured trips",
       "title": "Itineraries to start from",
-      "description": "Starting points for your own Egypt. We adapt each one to your dates, pace and budget."
+      "description": "Starting points for your own Egypt. We adapt each one to your dates, pace and budget.",
+      "browse": "Browse by style"
     },
     "reviews": {
       "eyebrow": "Traveler reviews",

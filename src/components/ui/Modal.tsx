@@ -31,9 +31,9 @@ export function Modal({ open, onClose, title, closeLabel, children }: ModalProps
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose(); // click on the backdrop
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-fg/15 bg-surface p-0 text-fg backdrop:bg-deep/70 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl border border-fg/15 bg-surface p-0 text-fg backdrop:bg-deep/70 backdrop:backdrop-blur-sm"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-fg/10 px-5 py-4">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-fg/10 bg-surface px-5 py-4">
         <h2 id={titleId} className="font-display text-2xl font-semibold">
           {title}
         </h2>

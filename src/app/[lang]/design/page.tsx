@@ -5,6 +5,7 @@ import { getPublicTrips } from "@/content/public";
 import { localize } from "@/content/schema";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { routePath } from "@/lib/routes";
 import { TripCard, TripCardSkeleton } from "@/components/trips/TripCard";
 import { Accordion } from "@/components/ui/Accordion";
 import { Button } from "@/components/ui/Button";
@@ -97,7 +98,13 @@ export default async function DesignPage({ params }: PageProps<"/[lang]/design">
       >
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {trips.map((trip) => (
-            <TripCard key={trip.id} trip={trip} lang={lang} labels={dict.trips} />
+            <TripCard
+              key={trip.id}
+              trip={trip}
+              lang={lang}
+              labels={dict.trips}
+              href={routePath(lang, "trips", `/${trip.slug}`)}
+            />
           ))}
         </div>
         <p className="mt-10 mb-4 text-sm text-fg/70">Skeleton</p>

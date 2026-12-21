@@ -2,136 +2,103 @@ import Link from "next/link";
 import type { TripView } from "@/content/trips-public";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { Check } from "@/components/ui/icons";
+import { Clock } from "@/components/ui/icons";
 import { Photo } from "@/components/ui/Photo";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/lib/utils";
+import { RequestTripButton } from "./QuickRequest";
+
+/** What a card needs from a trip. A full TripView satisfies it, and so does the slimmer shape the shop sends to the browser. */
+export type CardTrip = Pick<
+  TripView,
+  "id" | "slug" | "title" | "summary" | "durationDays" | "priceFromEUR" | "destinationIds" | "image"
+>;
 
 type TripCardProps = {
-  trip: TripView;
+  trip: CardTrip;
   lang: Locale;
   labels: Dictionary["trips"];
-  /** Link to the trip page. Omit to render a card without links. */
-  href?: string;
-  /** Destination names by id. With them the card names where the trip goes; without them it leaves that out. */
+  /** Link to the trip page. */
+  href: string;
+  /** Destination names by id: the card names where the trip goes. */
   places?: { id: string; name: string }[];
-  /** Always list the first highlights. By default only a wide card (two columns of the shop) shows them. */
-  showHighlights?: boolean;
+  /** First card of a list: its photo loads right away. */
+  priority?: boolean;
 };
 
-// A trip card: the picture first, then what it is called, where it goes and what it costs. The whole card
-// opens the trip (the title link is stretched over it); "Request an offer" sits above that link and goes
-// to the request form of the trip page. The card adapts to the width it is given (container query): a
-// narrow slot is a column, a wide one puts the picture beside the text.
-export function TripCard({
-  trip,
-  lang,
-  labels,
-  href,
-  places,
-  showHighlights = false,
-}: TripCardProps) {
+const sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+
+// A store card: photo, what it is, where it goes, "from" price and one clear action. The title link is
+// stretched over the whole card, so the card opens the trip; the request button sits above that link and
+// opens the quick request (a dialog when the page has one, the trip's form otherwise).
+export function TripCard({ trip, lang, labels, href, places, priority = false }: TripCardProps) {
   const c = labels.card;
   const days = `${trip.durationDays} ${trip.durationDays === 1 ? labels.day : labels.days}`;
   const price = trip.priceFromEUR ? `€${trip.priceFromEUR.toLocaleString(lang)}` : null;
   const visited = places
     ? trip.destinationIds.flatMap((id) => places.find((place) => place.id === id)?.name ?? [])
     : [];
-  const second = trip.gallery.find((photo) => photo.photoId !== trip.image?.photoId);
-  const sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
-
-  const title = href ? (
-    <Link href={href} className="after:absolute after:inset-0 after:z-0 after:content-['']">
-      {trip.title}
-    </Link>
-  ) : (
-    trip.title
-  );
 
   return (
-    // The article is the container; the grid inside it reacts to its width (a container cannot restyle itself).
-    <article className="@container h-full">
-      <div className="group/card relative flex h-full flex-col gap-5 @xl:grid @xl:grid-cols-[1.1fr_1fr] @xl:gap-8">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-indigo to-teal/30 @xl:aspect-auto @xl:min-h-[28rem]">
-          {trip.image && (
-            <Photo
-              id={trip.image.photoId}
-              alt={trip.image.alt}
-              sizes={sizes}
-              className="absolute inset-0 h-full transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
-            />
-          )}
-          {second && (
-            // Only on devices that can hover, so phones never download it.
-            <Photo
-              id={second.photoId}
-              alt=""
-              sizes={sizes}
-              className="absolute inset-0 hidden h-full opacity-0 transition-[opacity,transform] duration-700 ease-out group-hover/card:scale-[1.05] group-hover/card:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
-            />
-          )}
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start p-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-fg backdrop-blur">
-              <Check className="size-3.5 text-accent" />
-              {c.verified}
-            </span>
-          </div>
-        </div>
+    <article className="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-fg/10 bg-card shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xl hover:shadow-fg/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-indigo to-teal/30">
+        {trip.image && (
+          <Photo
+            id={trip.image.photoId}
+            alt={trip.image.alt}
+            sizes={sizes}
+            priority={priority}
+            className="absolute inset-0 h-full"
+            imgClassName="transition-transform duration-700 ease-out group-hover/card:scale-[1.05] motion-reduce:transition-none"
+          />
+        )}
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-surface/95 px-3 py-1 text-xs font-semibold text-fg shadow-sm backdrop-blur">
+          <Clock className="size-3.5 text-accent" />
+          {days}
+        </span>
+      </div>
 
-        <div className="flex flex-1 flex-col gap-3 @xl:py-2">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg/75">
-            <span className="rounded-full bg-fg/10 px-2.5 py-0.5 text-xs font-medium text-fg">
-              {days}
-            </span>
-            {visited.length > 0 && <span>{visited.join(", ")}</span>}
+      <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+        {visited.length > 0 && (
+          <p className="truncate text-xs font-medium tracking-wide text-accent uppercase">
+            {visited.join(" · ")}
           </p>
-          <h3 className="font-display text-[1.7rem] leading-[1.1] font-semibold text-balance @xl:text-[2.6rem]">
-            {title}
-          </h3>
-          <p className="line-clamp-2 text-fg/75 @xl:line-clamp-4 @xl:text-lg">{trip.summary}</p>
-          {trip.highlights.length > 0 && (
-            <ul
-              className={cn(
-                "space-y-2 text-sm text-fg/80",
-                showHighlights ? "block" : "hidden @xl:block",
-              )}
-            >
-              {trip.highlights.slice(0, 3).map((highlight) => (
-                <li key={highlight} className="flex gap-2">
-                  <Check className="mt-0.5 size-4 shrink-0 text-accent" />
-                  {highlight}
-                </li>
-              ))}
-            </ul>
-          )}
+        )}
+        <h3 className="font-display text-2xl leading-[1.1] font-semibold text-balance">
+          <Link href={href} className="after:absolute after:inset-0 after:z-0 after:content-['']">
+            {trip.title}
+          </Link>
+        </h3>
+        <p className="line-clamp-2 text-sm text-fg/75">{trip.summary}</p>
 
-          <div className="mt-auto flex items-end justify-between gap-4 border-t border-fg/15 pt-4">
-            <div>
-              {price ? (
-                <>
-                  <p className="text-sm text-fg/70">{labels.from}</p>
-                  <p className="font-display text-3xl leading-none font-semibold tabular-nums">
-                    {price}{" "}
-                    <span className="font-sans text-sm font-normal text-fg/70">{c.perPerson}</span>
-                  </p>
-                  <p className="mt-1.5 text-xs text-fg/65">{c.startingPrice}</p>
-                </>
-              ) : (
-                <p className="font-display text-2xl leading-none font-semibold">
-                  {labels.priceOnRequest}
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-fg/10 pt-4">
+          <div>
+            {price ? (
+              <>
+                <p className="text-xs text-fg/70">{labels.from}</p>
+                <p className="font-display text-3xl leading-none font-semibold tabular-nums">
+                  {price}
                 </p>
-              )}
-            </div>
-            {href && (
-              <Link
-                href={`${href}#request`}
-                className="relative z-10 rounded-full border border-fg/40 px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
-              >
-                {c.request}
-              </Link>
+                <p className="mt-1 text-xs text-fg/65">{c.perPerson}</p>
+              </>
+            ) : (
+              <p className="font-display text-xl leading-none font-semibold">
+                {labels.priceOnRequest}
+              </p>
             )}
           </div>
+          <RequestTripButton
+            slug={trip.slug}
+            title={trip.title}
+            fallbackHref={`${href}#request`}
+            className="relative z-10 cursor-pointer rounded-full bg-accent px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-on-accent transition-colors hover:bg-accent-strong"
+          >
+            {c.request}
+          </RequestTripButton>
         </div>
+        <p className="flex items-center gap-1.5 text-xs text-fg/65">
+          <Clock className="size-3.5" />
+          {c.reply}
+        </p>
       </div>
     </article>
   );
@@ -140,16 +107,19 @@ export function TripCard({
 // Same shape as TripCard, shown while CMS data loads.
 export function TripCardSkeleton() {
   return (
-    <div className="flex h-full flex-col gap-5" aria-hidden>
-      <Skeleton className="aspect-[4/5] rounded-[1.25rem]" />
-      <div className="flex flex-1 flex-col gap-3">
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-8 w-4/5" />
+    <div
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-fg/10 bg-card"
+      aria-hidden
+    >
+      <Skeleton className="aspect-[4/3] rounded-none" />
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <Skeleton className="h-3 w-32" />
+        <Skeleton className="h-7 w-4/5" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-3/5" />
-        <div className="mt-4 flex items-end justify-between border-t border-fg/15 pt-4">
-          <Skeleton className="h-9 w-28" />
-          <Skeleton className="h-9 w-32 rounded-full" />
+        <div className="mt-4 flex items-end justify-between border-t border-fg/10 pt-4">
+          <Skeleton className="h-10 w-24" />
+          <Skeleton className="h-10 w-32 rounded-full" />
         </div>
       </div>
     </div>

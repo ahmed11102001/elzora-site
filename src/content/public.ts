@@ -5,6 +5,7 @@ import { allowedStatuses, contentSource, getDestinations } from "./index";
 import { loadPublicTrips, loadTripForPreview, loadTripRedirect } from "./db/public-trips";
 import { destinationSlug } from "./destination-slugs";
 import { Trip } from "./schema";
+import { tripGalleries } from "./seed/trip-galleries";
 import { trips as tripSeed } from "./seed/trips";
 import {
   filterViews,
@@ -24,7 +25,8 @@ import { redirectPath, slugFromRedirectPath } from "@/lib/trip-paths";
  */
 
 async function allTrips(): Promise<PublicTrip[]> {
-  if (contentSource === "seed") return publicTripsFromSeed(z.array(Trip).parse(tripSeed));
+  if (contentSource === "seed")
+    return publicTripsFromSeed(z.array(Trip).parse(tripSeed), tripGalleries);
   return loadPublicTrips(allowedStatuses());
 }
 
@@ -149,6 +151,8 @@ export async function getPreviewTrip(tripId: string, lang: Locale): Promise<Trip
   const trip =
     contentSource === "database"
       ? await loadTripForPreview(tripId)
-      : (publicTripsFromSeed(z.array(Trip).parse(tripSeed)).find((t) => t.id === tripId) ?? null);
+      : (publicTripsFromSeed(z.array(Trip).parse(tripSeed), tripGalleries).find(
+          (t) => t.id === tripId,
+        ) ?? null);
   return trip ? toView(trip, lang, ALL_STATUSES) : null;
 }

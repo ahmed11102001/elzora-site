@@ -62,7 +62,8 @@
       "verified": "Geprüfte Route",
       "perPerson": "pro Person",
       "startingPrice": "Ab-Preis, nicht verbindlich",
-      "request": "Angebot anfragen"
+      "request": "Angebot anfragen",
+      "reply": "Angebot in 48 Stunden"
     },
     "request": {
       "title": "Angebot für diese Reise erhalten",
@@ -110,7 +111,16 @@
           "1500-2500": "1.500 bis 2.500 €",
           "2500-4000": "2.500 bis 4.000 €",
           "4000+": "Ab 4.000 €"
-        }
+        },
+        "sort": "Sortieren nach",
+        "sorts": {
+          "recommended": "Empfohlen",
+          "priceAsc": "Preis: aufsteigend",
+          "priceDesc": "Preis: absteigend",
+          "durationAsc": "Kürzeste zuerst",
+          "durationDesc": "Längste zuerst"
+        },
+        "topLabel": "Nach Stil entdecken"
       },
       "count": {
         "one": "{count} Reise",
@@ -124,7 +134,8 @@
         "title": "Keine Reise passt zu diesen Filtern",
         "text": "Versuchen Sie weniger Filter, oder sagen Sie uns, was Sie sich vorstellen, und wir gestalten es."
       },
-      "viewTrip": "Reise ansehen"
+      "viewTrip": "Reise ansehen",
+      "showing": "Angezeigt"
     },
     "detail": {
       "breadcrumbs": "Brotkrumen-Navigation",
@@ -149,6 +160,11 @@
       },
       "previewBanner": "Vorschau: Dies ist ein gespeicherter Entwurf. Besucher und Suchmaschinen können ihn nicht sehen.",
       "exitPreview": "Vorschau beenden"
+    },
+    "quick": {
+      "title": "Angebot erhalten",
+      "subtitle": "Kostenlos und unverbindlich. Antwort innerhalb von 48 Stunden.",
+      "stepNames": ["Ihre Reise", "Ihre Angaben"]
     }
   },
   "hero": {
@@ -307,7 +323,8 @@
     "trips": {
       "eyebrow": "Ausgewählte Reisen",
       "title": "Reiseverläufe als Ausgangspunkt",
-      "description": "Ausgangspunkte für Ihr eigenes Ägypten. Wir passen jeden an Ihre Reisedaten, Ihr Tempo und Ihr Budget an."
+      "description": "Ausgangspunkte für Ihr eigenes Ägypten. Wir passen jeden an Ihre Reisedaten, Ihr Tempo und Ihr Budget an.",
+      "browse": "Nach Stil entdecken"
     },
     "reviews": {
       "eyebrow": "Reisebewertungen",
