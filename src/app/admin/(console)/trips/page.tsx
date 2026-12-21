@@ -4,9 +4,16 @@ import { requireSession } from "@/admin/auth/session";
 import { userLabels } from "@/admin/auth/user-labels";
 import { EmptyState, PageHeader, buttonClass } from "@/admin/ui/primitives";
 import { ERRORS, NOTICES } from "@/admin/trips/messages";
-import { displayTitle, tripState, type TripRecord, type TripState } from "@/admin/trips/model";
+import {
+  displayTitle,
+  toDraft,
+  tripState,
+  type TripRecord,
+  type TripState,
+} from "@/admin/trips/model";
 import { getTripStore } from "@/admin/trips/store";
 import { DESTINATION_OPTIONS, knownChips, photoThumb } from "@/admin/trips/taxonomy";
+import { missingToPublish } from "@/admin/trips/quick-check";
 import { homeSlots } from "@/admin/trips/ordering";
 import { TripsBoard, type BoardRow } from "@/admin/trips/TripsBoard";
 import { HomeSlots, type SlotOption } from "@/admin/trips/HomeSlots";
@@ -100,6 +107,8 @@ export default async function Page({
     id: trip.id,
     title: displayTitle(trip),
     durationDays: trip.durationDays,
+    priceFromEUR: trip.priceFromEUR,
+    missing: trip.archivedAt ? [] : missingToPublish(toDraft(trip), "en").map((m) => m.text),
     thumb: trip.mainImage?.photoId ? photoThumb(trip.mainImage.photoId) : "",
     archived: Boolean(trip.archivedAt),
     featured: trip.featured,
