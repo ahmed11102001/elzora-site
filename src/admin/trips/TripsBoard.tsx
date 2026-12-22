@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, Card, buttonClass } from "../ui/primitives";
+import { useLang, useT } from "../i18n/client";
+import type { T } from "../i18n/translate";
 import { HOME_SLOTS } from "./ordering";
 import { reorderTrips } from "./list-actions";
 
@@ -31,17 +33,17 @@ export type BoardRow = {
 const TONE = { draft: "neutral", review: "warn", published: "ok" } as const;
 const WORD = { draft: "draft", review: "review", published: "live" } as const;
 
-function LangBadge({ code, state }: { code: "EN" | "DE"; state: LangState }) {
+function LangBadge({ code, state, t }: { code: "EN" | "DE"; state: LangState; t: T }) {
   if (!state) return <Badge tone="soon">{code} –</Badge>;
   return (
     <Badge tone={TONE[state.status]}>
-      {code} {WORD[state.status]}
+      {code} {t(WORD[state.status])}
     </Badge>
   );
 }
 
-const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
+const day = (iso: string, lang: string) =>
+  new Date(iso).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -65,6 +67,8 @@ export function TripsBoard({
   reorderEnabled: boolean;
   reorderHint: string;
 }) {
+  const t = useT();
+  const lang = useLang();
   const [items, setItems] = useState(rows);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ error?: string; ok?: string }>({});
@@ -97,15 +101,17 @@ export function TripsBoard({
     <div>
       <p className="mb-3 text-sm text-ink/65">
         {reorderEnabled
-          ? "Drag a trip by its handle to change the order, or use the arrow buttons. The public trip list follows this order."
+          ? t(
+              "Drag a trip by its handle to change the order, or use the arrow buttons. The public trip list follows this order.",
+            )
           : reorderHint}
       </p>
       <p role="status" aria-live="polite" className="mb-3 min-h-5 text-sm font-semibold">
-        {busy && <span className="text-ink/70">Saving the order…</span>}
+        {busy && <span className="text-ink/70">{t("Saving the order…")}</span>}
         {status.ok && (
-          <span className="text-green-800">Order saved. The public site is updated.</span>
+          <span className="text-green-800">{t("Order saved. The public site is updated.")}</span>
         )}
-        {status.error && <span className="text-red-700">{status.error}</span>}
+        {status.error && <span className="text-red-700">{t(status.error)}</span>}
       </p>
 
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -158,25 +164,25 @@ export function TripsBoard({
                       aria-hidden
                       className="flex aspect-[16/10] w-full items-center justify-center bg-ink/10 text-sm text-ink/50"
                     >
-                      No photo
+                      {t("No photo")}
                     </span>
                   )}
-                  <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
+                  <div className="absolute start-2 top-2 flex flex-wrap gap-1.5">
                     {trip.archived ? (
-                      <Badge>Archived</Badge>
+                      <Badge>{t("Archived")}</Badge>
                     ) : (
                       <>
-                        <LangBadge code="EN" state={trip.en} />
-                        <LangBadge code="DE" state={trip.de} />
+                        <LangBadge code="EN" state={trip.en} t={t} />
+                        <LangBadge code="DE" state={trip.de} t={t} />
                       </>
                     )}
-                    {slot && <Badge tone="soon">Home slot {slot}</Badge>}
+                    {slot && <Badge tone="soon">{t("Home slot {n}", { n: slot })}</Badge>}
                   </div>
                   {reorderEnabled && (
                     <span
                       aria-hidden
-                      title="Drag to reorder"
-                      className="absolute top-2 right-2 cursor-grab rounded-md bg-white/90 px-2 py-0.5 text-lg leading-none text-ink/60 select-none"
+                      title={t("Drag to reorder")}
+                      className="absolute end-2 top-2 cursor-grab rounded-md bg-white/90 px-2 py-0.5 text-lg leading-none text-ink/60 select-none"
                     >
                       ⠿
                     </span>
@@ -191,15 +197,20 @@ export function TripsBoard({
                     {trip.title}
                   </Link>
                   <p className="text-sm text-ink/70">
-                    {trip.durationDays} days ·{" "}
+                    {t("{n} days", { n: trip.durationDays })} ·{" "}
                     {trip.priceFromEUR ? (
-                      <span className="font-semibold text-ink">from €{trip.priceFromEUR}</span>
+                      <span className="font-semibold text-ink">
+                        {t("from €{price}", { price: trip.priceFromEUR })}
+                      </span>
                     ) : (
-                      <span className="font-semibold text-amber-800">no price yet</span>
+                      <span className="font-semibold text-amber-800">{t("no price yet")}</span>
                     )}
                   </p>
                   {!trip.archived && trip.missing.length > 0 && (
-                    <ul className="flex flex-wrap gap-1.5" aria-label="Still missing to publish">
+                    <ul
+                      className="flex flex-wrap gap-1.5"
+                      aria-label={t("Still missing to publish")}
+                    >
                       {trip.missing.slice(0, 3).map((text) => (
                         <li
                           key={text}
@@ -210,25 +221,28 @@ export function TripsBoard({
                       ))}
                       {trip.missing.length > 3 && (
                         <li className="px-1 text-xs font-semibold text-amber-900">
-                          +{trip.missing.length - 3} more
+                          {t("+{n} more", { n: trip.missing.length - 3 })}
                         </li>
                       )}
                     </ul>
                   )}
                   <p className="mt-auto pt-1 text-xs text-ink/55" title={trip.updatedAt}>
-                    Last change {day(trip.updatedAt)} by {trip.updatedBy}
+                    {t("Last change {date} by {who}", {
+                      date: day(trip.updatedAt, lang),
+                      who: trip.updatedBy,
+                    })}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 p-3">
                   <Link href={`/trips/${encodeURIComponent(trip.id)}`} className={buttonClass()}>
-                    Edit
+                    {t("Edit")}
                   </Link>
                   <Link
                     href={`/trips/${encodeURIComponent(trip.id)}/preview`}
                     className={buttonClass("ghost")}
                   >
-                    Preview
+                    {t("Preview")}
                   </Link>
                   {trip.liveUrl && (
                     <a
@@ -237,28 +251,28 @@ export function TripsBoard({
                       rel="noreferrer"
                       className={buttonClass("ghost")}
                     >
-                      View on site
+                      {t("View on site")}
                     </a>
                   )}
                   {reorderEnabled && (
-                    <span className="ml-auto flex gap-1">
+                    <span className="ms-auto flex gap-1">
                       <button
                         type="button"
                         className={buttonClass("ghost")}
                         disabled={busy || index === 0}
-                        aria-label={`Move ${trip.title} earlier`}
+                        aria-label={t("Move {title} earlier", { title: trip.title })}
                         onClick={() => void apply(move(items, index, index - 1))}
                       >
-                        ←
+                        {lang === "ar" ? "→" : "←"}
                       </button>
                       <button
                         type="button"
                         className={buttonClass("ghost")}
                         disabled={busy || index === items.length - 1}
-                        aria-label={`Move ${trip.title} later`}
+                        aria-label={t("Move {title} later", { title: trip.title })}
                         onClick={() => void apply(move(items, index, index + 1))}
                       >
-                        →
+                        {lang === "ar" ? "←" : "→"}
                       </button>
                     </span>
                   )}

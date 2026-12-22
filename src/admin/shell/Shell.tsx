@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "../auth/actions";
 import { cn } from "@/lib/utils";
+import { useT } from "../i18n/client";
+import { LangSwitch } from "../i18n/LangSwitch";
 import type { NavItem } from "./nav";
 
 type ShellProps = {
@@ -18,11 +20,12 @@ type ShellProps = {
 const normalize = (pathname: string) => pathname.replace(/^\/admin(?=\/|$)/, "") || "/";
 
 export function Shell({ items, email, roleLabel, children }: ShellProps) {
+  const t = useT();
   const pathname = normalize(usePathname());
   const [open, setOpen] = useState(false);
 
   const nav = (
-    <nav aria-label="Dashboard" className="flex flex-col gap-1">
+    <nav aria-label={t("Dashboard")} className="flex flex-col gap-1">
       {items.map((item) => {
         const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         const base =
@@ -34,7 +37,7 @@ export function Shell({ items, email, roleLabel, children }: ShellProps) {
               aria-disabled="true"
               className={cn(base, "cursor-not-allowed text-sand/45")}
             >
-              {item.label}
+              {t(item.label)}
               <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] text-gold">
                 {item.soon}
               </span>
@@ -49,7 +52,7 @@ export function Shell({ items, email, roleLabel, children }: ShellProps) {
             onClick={() => setOpen(false)}
             className={cn(base, active ? "bg-white/10 text-gold" : "text-sand/85 hover:bg-white/5")}
           >
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}
@@ -62,12 +65,13 @@ export function Shell({ items, email, roleLabel, children }: ShellProps) {
         {email}
       </p>
       <p className="text-xs text-sand/55">{roleLabel}</p>
+      <LangSwitch className="mt-3" />
       <form action={signOut} className="mt-3">
         <button
           type="submit"
           className="min-h-11 w-full rounded-lg border border-white/20 px-3 text-sm font-semibold text-sand hover:border-gold hover:text-gold"
         >
-          Sign out
+          {t("Sign out")}
         </button>
       </form>
     </div>
@@ -94,7 +98,7 @@ export function Shell({ items, email, roleLabel, children }: ShellProps) {
           onClick={() => setOpen((value) => !value)}
           className="min-h-11 rounded-lg border border-white/20 px-4 text-sm font-semibold text-sand"
         >
-          {open ? "Close" : "Menu"}
+          {open ? t("Close") : t("Menu")}
         </button>
       </header>
       {open && (

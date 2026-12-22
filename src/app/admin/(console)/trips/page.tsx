@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/admin/auth/session";
+import { getT } from "@/admin/i18n/server";
 import { userLabels } from "@/admin/auth/user-labels";
 import { EmptyState, PageHeader, buttonClass } from "@/admin/ui/primitives";
 import { ERRORS, NOTICES } from "@/admin/trips/messages";
@@ -41,6 +42,7 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { user } = await requireSession("trips.manage");
+  const t = await getT();
   const params = await searchParams;
   const q = (first(params.q) ?? "").trim().toLowerCase().slice(0, 80);
   const requested = first(params.status);
@@ -50,8 +52,10 @@ export default async function Page({
   const styleParam = first(params.style) ?? "";
   const destParam = first(params.dest) ?? "";
   const dest = DESTINATION_OPTIONS.some((o) => o.id === destParam) ? destParam : "";
-  const notice = NOTICES[first(params.msg) ?? ""];
-  const error = ERRORS[first(params.err) ?? ""];
+  const noticeText = NOTICES[first(params.msg) ?? ""];
+  const notice = noticeText ? t(noticeText) : undefined;
+  const errorText = ERRORS[first(params.err) ?? ""];
+  const error = errorText ? t(errorText) : undefined;
 
   const store = getTripStore();
   const all = await store.list();
@@ -92,15 +96,15 @@ export default async function Page({
 
   const liveUrl = (trip: TripRecord) => {
     for (const locale of ["en", "de"] as const) {
-      const t = trip.translations[locale];
-      if (t && t.status === "published" && !trip.archivedAt)
-        return `${siteUrl}${routePath(locale, "trips", `/${t.slug}`)}`;
+      const tr = trip.translations[locale];
+      if (tr && tr.status === "published" && !trip.archivedAt)
+        return `${siteUrl}${routePath(locale, "trips", `/${tr.slug}`)}`;
     }
     return null;
   };
   const lang = (trip: TripRecord, locale: "en" | "de") => {
-    const t = trip.translations[locale];
-    return t ? { status: t.status, slug: t.slug } : null;
+    const tr = trip.translations[locale];
+    return tr ? { status: tr.status, slug: tr.slug } : null;
   };
 
   const rows: BoardRow[] = visible.map((trip) => ({
@@ -108,7 +112,7 @@ export default async function Page({
     title: displayTitle(trip),
     durationDays: trip.durationDays,
     priceFromEUR: trip.priceFromEUR,
-    missing: trip.archivedAt ? [] : missingToPublish(toDraft(trip), "en").map((m) => m.text),
+    missing: trip.archivedAt ? [] : missingToPublish(toDraft(trip), "en").map((m) => t(m.text)),
     thumb: trip.mainImage?.photoId ? photoThumb(trip.mainImage.photoId) : "",
     archived: Boolean(trip.archivedAt),
     featured: trip.featured,
@@ -144,18 +148,22 @@ export default async function Page({
   return (
     <>
       <PageHeader
-        title="Trips"
-        description="Create and manage trips. Each language has its own content, slug and status."
+        title={t("Trips")}
+        description={t(
+          "Create and manage trips. Each language has its own content, slug and status.",
+        )}
         actions={
           <Link href="/trips/new" className={buttonClass()}>
-            New trip
+            {t("New trip")}
           </Link>
         }
       />
 
       {!store.persistent && (
         <p role="note" className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Preview storage: trips are kept in the server’s memory until the database step (7.4C).
+          {t(
+            "Preview storage: trips are kept in the server’s memory until the database step (7.4C).",
+          )}
         </p>
       )}
       {notice && (
@@ -175,7 +183,7 @@ export default async function Page({
       {!filtered && active.length > 0 && <HomeSlots options={slotOptions} initial={initialSlots} />}
 
       <div className="mb-5 grid gap-4">
-        <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
+        <nav aria-label={t("Filter by status")} className="flex flex-wrap gap-2">
           {FILTERS.map((item) => {
             const isActive = filter === item.key;
             const total =
@@ -189,7 +197,7 @@ export default async function Page({
                   isActive ? "border-ink bg-ink text-sand" : "border-ink/25 bg-white text-ink"
                 }`}
               >
-                {item.label}
+                {t(item.label)}
                 <span className="text-xs opacity-70">{total}</span>
               </Link>
             );
@@ -199,23 +207,23 @@ export default async function Page({
           {filter !== "all" && <input type="hidden" name="status" value={filter} />}
           <div className="grid gap-1">
             <label htmlFor="q" className="text-xs font-semibold text-ink/70">
-              Search
+              {t("Search")}
             </label>
             <input
               id="q"
               name="q"
               type="search"
               defaultValue={q}
-              placeholder="Title or slug"
+              placeholder={t("Title or slug")}
               className={`${selectClass} w-56`}
             />
           </div>
           <div className="grid gap-1">
             <label htmlFor="style" className="text-xs font-semibold text-ink/70">
-              Style
+              {t("Style")}
             </label>
             <select id="style" name="style" defaultValue={style} className={selectClass}>
-              <option value="">All chips</option>
+              <option value="">{t("All chips")}</option>
               {chips.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label}
@@ -225,10 +233,10 @@ export default async function Page({
           </div>
           <div className="grid gap-1">
             <label htmlFor="dest" className="text-xs font-semibold text-ink/70">
-              Destination
+              {t("Destination")}
             </label>
             <select id="dest" name="dest" defaultValue={dest} className={selectClass}>
-              <option value="">All destinations</option>
+              <option value="">{t("All destinations")}</option>
               {DESTINATION_OPTIONS.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label}
@@ -237,31 +245,33 @@ export default async function Page({
             </select>
           </div>
           <button type="submit" className={buttonClass("ghost")}>
-            Apply
+            {t("Apply")}
           </button>
           {(q || style || dest) && (
             <Link
               href={filter === "all" ? "/trips" : `/trips?status=${filter}`}
               className={buttonClass("ghost")}
             >
-              Clear
+              {t("Clear")}
             </Link>
           )}
         </form>
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState title={all.length === 0 ? "No trips yet" : "No trips match"}>
+        <EmptyState title={all.length === 0 ? t("No trips yet") : t("No trips match")}>
           {all.length === 0
-            ? "Create the first trip to get started."
-            : "Try another status, filter or search."}
+            ? t("Create the first trip to get started.")
+            : t("Try another status, filter or search.")}
         </EmptyState>
       ) : (
         <TripsBoard
-          key={visible.map((t) => `${t.id}:${t.sortOrder}`).join("|")}
+          key={visible.map((v) => `${v.id}:${v.sortOrder}`).join("|")}
           rows={rows}
           reorderEnabled={!filtered && visible.length > 1}
-          reorderHint="Ordering is available on the full Active list. Clear the search and filters to drag trips."
+          reorderHint={t(
+            "Ordering is available on the full Active list. Clear the search and filters to drag trips.",
+          )}
         />
       )}
     </>

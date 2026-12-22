@@ -101,8 +101,9 @@ describe("dashboard route handlers", () => {
 
 describe("server actions", () => {
   const actionFiles = allFiles.filter((f) => /^\s*"use server";/m.test(read(f).slice(0, 200)));
-  // Sign-in, sign-out and the second-factor steps run BEFORE a dashboard session exists.
-  const BEFORE_SESSION = new Set(["src/admin/auth/actions.ts"]);
+  // Sign-in, sign-out and the second-factor steps run BEFORE a dashboard session exists. The language switch
+  // also works on the sign-in page and only stores "en" or "ar" in a cookie: it reads and changes no data.
+  const BEFORE_SESSION = new Set(["src/admin/auth/actions.ts", "src/admin/i18n/actions.ts"]);
 
   it("finds the action files", () => {
     assert.ok(actionFiles.length >= 3, `only ${actionFiles.length} action files`);

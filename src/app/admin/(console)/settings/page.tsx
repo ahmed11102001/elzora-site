@@ -1,36 +1,38 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/admin/auth/session";
 import { signOut } from "@/admin/auth/actions";
+import { getT } from "@/admin/i18n/server";
 import { Badge, Card, PageHeader, buttonClass } from "@/admin/ui/primitives";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const { user, role } = await requireSession();
+  const t = await getT();
   return (
     <>
       <PageHeader
-        title="Settings"
-        description="Your account. Team management arrives with the Admin role."
+        title={t("Settings")}
+        description={t("Your account. Team management arrives with the Admin role.")}
       />
       <Card className="grid gap-4 sm:max-w-xl">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-ink/60 uppercase">E-mail</p>
+          <p className="text-xs font-semibold tracking-wide text-ink/60 uppercase">{t("E-mail")}</p>
           <p>{user.email}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold tracking-wide text-ink/60 uppercase">Role</p>
-          <p className="capitalize">{role}</p>
+          <p className="text-xs font-semibold tracking-wide text-ink/60 uppercase">{t("Role")}</p>
+          <p>{t(role === "owner" ? "Owner" : "Admin")}</p>
         </div>
         <div>
           <p className="text-xs font-semibold tracking-wide text-ink/60 uppercase">
-            Two-step verification
+            {t("Two-step verification")}
           </p>
-          <Badge tone="ok">On</Badge>
+          <Badge tone="ok">{t("On")}</Badge>
         </div>
         <form action={signOut}>
           <button type="submit" className={buttonClass("ghost")}>
-            Sign out
+            {t("Sign out")}
           </button>
         </form>
       </Card>
