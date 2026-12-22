@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { getApprovedReviews } from "./db/public-reviews";
 import { Destination, Faq, Review, Status, Trip, TripStyle } from "./schema";
 import { destinations as destinationSeed } from "./seed/destinations";
 import { faqs as faqSeed } from "./seed/faqs";
@@ -125,5 +126,7 @@ export async function getFaqs(category?: Faq["category"]) {
 }
 
 export async function getReviews() {
-  return visible(reviews);
+  // Real, approved reviews replace the sample ones completely: the two are never mixed.
+  const approved = await getApprovedReviews();
+  return approved.length > 0 ? approved : visible(reviews);
 }

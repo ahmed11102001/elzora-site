@@ -68,6 +68,21 @@ BEGIN
     EXECUTE format('CREATE POLICY %I ON redirects FOR SELECT TO %I USING (true)', r || '_redirects', r);
   END LOOP;
 
+  -- Site reviews: the public reads approved ones only, without the e-mail; the lead role can only add them.
+  IF to_regclass('public.site_reviews') IS NOT NULL THEN
+    FOREACH r IN ARRAY ARRAY['elzora_public', 'elzora_preview'] LOOP
+      CONTINUE WHEN NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r);
+      EXECUTE format('GRANT SELECT (id, author, country, rating, body, status, created_at) ON site_reviews TO %I', r);
+      EXECUTE format('CREATE POLICY %I ON site_reviews FOR SELECT TO %I USING (status = ''approved'')',
+        r || '_site_reviews', r);
+    END LOOP;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'elzora_leads') THEN
+      GRANT INSERT ON site_reviews TO elzora_leads;
+      CREATE POLICY elzora_leads_site_reviews ON site_reviews FOR INSERT TO elzora_leads
+        WITH CHECK (status = 'pending');
+    END IF;
+  END IF;
+
   -- 3. Trip planner: leads and the rate limit, and only the columns of a translation it needs to find a trip.
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'elzora_leads') THEN
     GRANT SELECT, INSERT, UPDATE ON leads TO elzora_leads;

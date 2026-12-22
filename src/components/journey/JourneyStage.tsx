@@ -281,7 +281,7 @@ export function JourneyStage({ stageRef, ...props }: StageProps) {
 
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-surface-2 via-surface to-[#2a3d8a]"
+        className="absolute inset-0 bg-gradient-to-b from-surface-2 via-surface to-[#2f5a45]"
       />
 
       <svg

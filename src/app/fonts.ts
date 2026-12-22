@@ -30,3 +30,18 @@ export const cormorant = localFont({
   variable: "--font-cormorant",
   display: "swap",
 });
+
+// Public site fonts. Inter and Cormorant above stay for the admin dashboard.
+export const manrope = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  variable: "--font-manrope",
+  weight: "200 800",
+  display: "swap",
+});
+
+export const newsreader = localFont({
+  src: "../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2",
+  variable: "--font-newsreader",
+  weight: "200 800",
+  display: "swap",
+});

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cormorant, inter } from "./fonts";
+import { manrope, newsreader } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 // <html>, cannot know the visitor's locale and therefore shows both languages.
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
+    <html lang="en" className={`${manrope.variable} ${newsreader.variable}`}>
       <body className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
         <p className="text-xs font-semibold tracking-[0.3em] text-accent uppercase">404</p>
         <h1 className="font-display text-5xl font-semibold sm:text-6xl">Page not found</h1>

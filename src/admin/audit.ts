@@ -13,6 +13,7 @@ export type AuditEvent = {
     | "auth.mfa.failure"
     | "auth.logout"
     | "auth.forbidden"
+    | "review.status"
     | "trip.create"
     | "trip.update"
     | "trip.status"

@@ -1,4 +1,3 @@
-import { isDevPreview } from "@/content";
 import { localize, type Review, type Trip } from "@/content/schema";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -6,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { Star } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { publicReviews, ratingSummary } from "./home-data";
+import { ReviewForm } from "./ReviewForm";
 
 type ReviewsSectionProps = { lang: Locale; dict: Dictionary; reviews: Review[]; trips: Trip[] };
 
@@ -19,37 +19,9 @@ function Stars({ rating, label }: { rating: number; label: string }) {
   );
 }
 
-// Development only (never rendered in production): marks where the reviews will go. It is
-// deliberately not styled like a testimonial, so it cannot be mistaken for a real review.
-function ReviewsDevPlaceholder() {
-  return (
-    <section
-      id="reviews"
-      aria-label="Reviews (development placeholder)"
-      className="bg-surface-2 py-16"
-    >
-      <Container>
-        <div className="rounded-2xl border border-dashed border-accent/50 p-8 text-center">
-          <p className="text-xs font-semibold tracking-[0.3em] text-accent uppercase">
-            Development preview only
-          </p>
-          <p className="mt-3 text-fg/80">
-            Reviews section: no published, verified reviews exist yet. This block is hidden in
-            production, where the section renders nothing until real reviews are added.
-          </p>
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-// Real travelers only. With no published, verified review the section renders nothing (no empty
-// cards, no placeholder that could suggest customers who do not exist). The review schema has no
-// photo field, so traveler photos are not shown.
+// Real travelers only. With no published review the section still shows the button to write one.
 export function ReviewsSection({ lang, dict, reviews, trips }: ReviewsSectionProps) {
   const list = publicReviews(reviews);
-  if (list.length === 0) return isDevPreview ? <ReviewsDevPlaceholder /> : null;
-
   const t = dict.home.reviews;
   const summary = ratingSummary(list);
   const regionNames = new Intl.DisplayNames([lang], { type: "region" });
@@ -213,7 +185,7 @@ export function ReviewsSection({ lang, dict, reviews, trips }: ReviewsSectionPro
       <figure
         className={cn(
           base,
-          "w-[23rem] rotate-1 rounded-xl border-s-[6px] border-gold bg-sand p-7 text-indigo shadow-[0_18px_40px_-26px_rgba(27,42,99,0.5)] hover:rotate-0",
+          "w-[23rem] rotate-1 rounded-xl border-s-[6px] border-accent bg-sand p-7 text-indigo shadow-[0_18px_40px_-26px_rgba(27,42,99,0.5)] hover:rotate-0",
         )}
       >
         <div className="flex items-center justify-between">
@@ -262,31 +234,42 @@ export function ReviewsSection({ lang, dict, reviews, trips }: ReviewsSectionPro
                 .replace("{count}", summary.count.toLocaleString(lang))}
             </p>
           )}
+          <div className="mt-6">
+            <ReviewForm
+              lang={lang}
+              t={t.form}
+              starsLabel={t.starsLabel}
+              closeLabel={dict.common.close}
+              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
+            />
+          </div>
         </header>
       </Container>
 
-      <div className="mt-10 overflow-hidden sm:mt-14">
-        <div className="review-row overflow-hidden">
-          <div
-            className="review-track review-track-left"
-            style={{ animationDuration: `${half.length * 9}s` }}
-          >
-            {[0, 1].map((copy) => (
-              <div
-                key={copy}
-                aria-hidden={copy === 1 || undefined}
-                className={cn("flex gap-5", copy === 1 && "review-dup")}
-              >
-                {half.map((review, i) => (
-                  <div key={`${review.id}-${i}`} className="flex items-center">
-                    {renderCard(review, i)}
-                  </div>
-                ))}
-              </div>
-            ))}
+      {list.length > 0 && (
+        <div className="mt-10 overflow-hidden sm:mt-14">
+          <div className="review-row overflow-hidden">
+            <div
+              className="review-track review-track-left"
+              style={{ animationDuration: `${half.length * 9}s` }}
+            >
+              {[0, 1].map((copy) => (
+                <div
+                  key={copy}
+                  aria-hidden={copy === 1 || undefined}
+                  className={cn("flex gap-5", copy === 1 && "review-dup")}
+                >
+                  {half.map((review, i) => (
+                    <div key={`${review.id}-${i}`} className="flex items-center">
+                      {renderCard(review, i)}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

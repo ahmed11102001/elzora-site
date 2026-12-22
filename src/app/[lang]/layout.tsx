@@ -20,7 +20,7 @@ import { CookieBanner } from "@/components/consent/CookieBanner";
 import { Tracking } from "@/components/consent/Tracking";
 import { AttributionCapture } from "@/components/planner/AttributionCapture";
 import { PlannerMobileEntry } from "@/components/planner/PlannerMobileEntry";
-import { cormorant, inter } from "../fonts";
+import { manrope, newsreader } from "../fonts";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -31,7 +31,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // edge-to-edge on notched phones; header/footer add safe-area padding
-  themeColor: "#FBF6EC",
+  themeColor: "#FDFBF7",
 };
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
@@ -65,7 +65,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   });
 
   return (
-    <html lang={locale} className={`${inter.variable} ${cormorant.variable}`}>
+    <html lang={locale} className={`${manrope.variable} ${newsreader.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <SkipLink label={dict.header.skip} />
         <TrustTicker items={dict.ticker.items} label={dict.ticker.label} />

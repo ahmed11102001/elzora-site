@@ -11,7 +11,7 @@ export function HowItWorks({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const t = dict.how;
 
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="bg-surface py-16 sm:py-24">
+    <section id="how-it-works" aria-labelledby="how-title" className="bg-surface-2 py-16 sm:py-24">
       <Container>
         <header className="mx-auto max-w-3xl text-center">
           <p className="mb-3 text-xs font-semibold tracking-[0.3em] text-accent uppercase">

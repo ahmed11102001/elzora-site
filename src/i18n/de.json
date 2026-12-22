@@ -337,7 +337,22 @@
       "title": "In ihren eigenen Worten",
       "summary": "Bewertung {rating} von 5 aus {count} verifizierten Reisebewertungen",
       "verified": "Verifizierte Bewertung",
-      "starsLabel": "{rating} von 5 Sternen"
+      "starsLabel": "{rating} von 5 Sternen",
+      "form": {
+        "open": "Bewertung schreiben",
+        "title": "Ihre Bewertung",
+        "rating": "Ihre Sterne",
+        "name": "Angezeigter Name",
+        "email": "E-Mail (wird nicht veröffentlicht)",
+        "country": "Land",
+        "body": "Ihre Erfahrung (20 bis 600 Zeichen)",
+        "consent": "Ich bin mit diesem Service gereist und bin einverstanden, dass Name, Land, Bewertung und Text nach Prüfung veröffentlicht werden. Meine E-Mail dient nur zur Prüfung.",
+        "send": "Bewertung senden",
+        "thanks": "Vielen Dank. Ihre Bewertung erscheint nach unserer Prüfung.",
+        "error": "Die Bewertung konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
+        "chooseRating": "Bitte wählen Sie eine Sternebewertung.",
+        "check": "Sicherheitsprüfung"
+      }
     },
     "faq": {
       "eyebrow": "Gut zu wissen",

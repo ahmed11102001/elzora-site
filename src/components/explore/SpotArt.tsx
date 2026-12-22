@@ -11,8 +11,8 @@ const tones: Record<Tone, { from: string; to: string; ink: string }> = {
   sand: { from: "#e8d3a6", to: "#b98a4a", ink: "#5a3b17" },
   sea: { from: "#2aa6ab", to: "#14395e", ink: "#d9f4f2" },
   desert: { from: "#e0a45c", to: "#8f4a24", ink: "#fbe7c3" },
-  nile: { from: "#3c8f86", to: "#1b2a63", ink: "#e1f5ee" },
-  night: { from: "#2c3a86", to: "#0e1538", ink: "#d9a93f" },
+  nile: { from: "#3c8f86", to: "#1e3a2b", ink: "#e1f5ee" },
+  night: { from: "#2f5a45", to: "#12271c", ink: "#d9a93f" },
   rose: { from: "#d98a64", to: "#6b2c3a", ink: "#fde6d6" },
 };
 

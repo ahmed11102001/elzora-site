@@ -337,7 +337,22 @@
       "title": "In their own words",
       "summary": "Rated {rating} out of 5 from {count} verified traveler reviews",
       "verified": "Verified review",
-      "starsLabel": "{rating} out of 5 stars"
+      "starsLabel": "{rating} out of 5 stars",
+      "form": {
+        "open": "Write a review",
+        "title": "Your review",
+        "rating": "Your rating",
+        "name": "Name shown on the site",
+        "email": "Email (not published)",
+        "country": "Country",
+        "body": "Your experience (20 to 600 characters)",
+        "consent": "I traveled with this service and agree that my name, country, rating and text may be published after a check. My email is only used to check this.",
+        "send": "Send review",
+        "thanks": "Thank you. Your review will appear after we have checked it.",
+        "error": "We could not send your review. Please try again later.",
+        "chooseRating": "Please choose a star rating.",
+        "check": "Security check"
+      }
     },
     "faq": {
       "eyebrow": "Good to know",

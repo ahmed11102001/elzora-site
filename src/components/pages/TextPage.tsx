@@ -23,9 +23,9 @@ export function TextPage({ lang, dict, page, draft, children }: TextPageProps) {
     : null;
 
   return (
-    <article className="py-12 sm:py-20">
-      <Container className="max-w-3xl">
-        <header className="mb-10">
+    <article className="pb-12 sm:pb-20">
+      <header className="dark-zone mb-10 bg-surface py-12 sm:py-20">
+        <Container className="max-w-3xl">
           <h1 className="font-display text-4xl leading-tight font-semibold text-balance sm:text-5xl">
             {page.title}
           </h1>
@@ -44,8 +44,10 @@ export function TextPage({ lang, dict, page, draft, children }: TextPageProps) {
               <p className="mt-1 text-fg/85">{dict.pages.draftNotice.text}</p>
             </aside>
           )}
-        </header>
+        </Container>
+      </header>
 
+      <Container className="max-w-3xl">
         <div className="space-y-10">
           {page.sections.map((section, index) => (
             <section key={section.heading} aria-labelledby={`section-${index}`}>

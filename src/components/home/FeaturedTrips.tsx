@@ -31,7 +31,11 @@ export function FeaturedTrips({ lang, dict, trips, places, styles = [] }: Featur
   const t = dict.home.trips;
 
   return (
-    <section id="trips" aria-labelledby="trips-title" className="py-16 sm:py-24">
+    <section
+      id="trips"
+      aria-labelledby="trips-title"
+      className="dark-zone bg-surface py-16 sm:py-24"
+    >
       <Container>
         <header className="mb-10 max-w-2xl sm:mb-14">
           <p className="mb-3 text-xs font-semibold tracking-[0.3em] text-accent uppercase">

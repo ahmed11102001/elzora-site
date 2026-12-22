@@ -21,7 +21,7 @@ const seaLabel = (lon: number, lat: number, text: string, rotate = 0) => {
       y={y}
       transform={`rotate(${rotate} ${x} ${y})`}
       textAnchor="middle"
-      fill="#f3e9d7"
+      fill="#f5f2eb"
       fillOpacity={0.16}
       fontSize={14}
       letterSpacing={5}
@@ -39,14 +39,14 @@ export function ExploreBasemap() {
     <>
       <defs>
         <linearGradient id="egypt-land" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0" stopColor="#2a3a86" />
-          <stop offset="1" stopColor="#1c2a66" />
+          <stop offset="0" stopColor="#2f5a45" />
+          <stop offset="1" stopColor="#1e3a2b" />
         </linearGradient>
       </defs>
 
-      <path d={NEIGHBOURS_PATH} fill="#10173b" stroke="#232f68" className="xs-thin" />
+      <path d={NEIGHBOURS_PATH} fill="#12271c" stroke="#2a4a37" className="xs-thin" />
 
-      <g stroke="#f3e9d7" strokeOpacity={0.05} className="xs-thin">
+      <g stroke="#f5f2eb" strokeOpacity={0.05} className="xs-thin">
         {meridians.map((lon) => {
           const [x] = project(lon, 0);
           return <line key={lon} x1={x} x2={x} y1={-400} y2={MAP_H + 400} />;

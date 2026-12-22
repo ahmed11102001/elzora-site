@@ -90,7 +90,7 @@ export function ExploreStage({
     <div className="relative" data-hide-planner-entry>
       <div className="dark-zone sticky top-16 z-0 grid h-[calc(100svh-4rem)] grid-rows-[40%_60%] overflow-hidden bg-deep lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-1">
         {/* ---- Map ---- */}
-        <div className="[container-type:size] relative overflow-hidden bg-[#080e26]" aria-hidden>
+        <div className="[container-type:size] relative overflow-hidden bg-[#0c1b13]" aria-hidden>
           <div
             className="explore-camera absolute top-1/2 left-1/2 origin-top-left"
             style={

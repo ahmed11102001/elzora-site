@@ -25,12 +25,12 @@ export const metadata: Metadata = {
 };
 
 const swatches = [
-  { name: "surface", hex: "#FBF6EC", className: "bg-surface" },
-  { name: "surface-2", hex: "#F3EAD9", className: "bg-surface-2" },
-  { name: "indigo (fg)", hex: "#1B2A63", className: "bg-indigo" },
-  { name: "accent", hex: "#A9481F", className: "bg-accent" },
+  { name: "surface", hex: "#FDFBF7", className: "bg-surface" },
+  { name: "surface-2", hex: "#F5F2EB", className: "bg-surface-2" },
+  { name: "green (fg)", hex: "#1E3A2B", className: "bg-indigo" },
+  { name: "accent", hex: "#9E5638", className: "bg-accent" },
   { name: "teal", hex: "#2AA6AB", className: "bg-teal" },
-  { name: "deep", hex: "#0E1538", className: "bg-deep" },
+  { name: "deep", hex: "#12271C", className: "bg-deep" },
 ];
 
 // Internal page to review the components. Hidden in production unless ENABLE_DESIGN_PAGE=true.
