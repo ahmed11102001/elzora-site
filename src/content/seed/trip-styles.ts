@@ -1,7 +1,7 @@
 import { L, type TripStyleInput } from "../schema";
 
 // Placeholder copy for review. German translations come in Phase 10.
-export const tripStyles: TripStyleInput[] = [
+const baseTripStyles: TripStyleInput[] = [
   {
     id: "classic",
     title: L("Classic Egypt", "Klassisches Ägypten"),
@@ -60,3 +60,36 @@ export const tripStyles: TripStyleInput[] = [
     status: "review",
   },
 ];
+
+const spanish: Record<string, { title: string; summary: string }> = {
+  classic: {
+    title: "Egipto clásico",
+    summary: "Los grandes lugares en un solo viaje: las pirámides, los templos de Luxor y el Nilo.",
+  },
+  "nile-cruise": {
+    title: "Crucero por el Nilo",
+    summary: "Navega entre Luxor y Asuán y descubre los templos del valle del Nilo por el camino.",
+  },
+  "red-sea": {
+    title: "Mar Rojo",
+    summary: "Arrecifes de coral, buceo y días de playa en la costa oriental de Egipto.",
+  },
+  "desert-siwa": {
+    title: "Desierto y Siwa",
+    summary: "Dunas, oasis y noches estrelladas en el desierto occidental.",
+  },
+  family: {
+    title: "Viajes en familia",
+    summary: "Los lugares más destacados de Egipto a un ritmo pensado para los niños.",
+  },
+  honeymoon: {
+    title: "Luna de miel",
+    summary: "Momentos tranquilos, experiencias privadas y amaneceres sobre lugares antiguos.",
+  },
+};
+
+export const tripStyles: TripStyleInput[] = baseTripStyles.map((style) => ({
+  ...style,
+  title: { ...style.title, es: spanish[style.id].title },
+  summary: { ...style.summary, es: spanish[style.id].summary },
+}));

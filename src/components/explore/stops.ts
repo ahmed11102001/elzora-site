@@ -1,5 +1,5 @@
 import type { PhotoId } from "@/components/ui/Photo";
-import type { Locale } from "@/i18n/config";
+import type { ContentLocale } from "@/i18n/config";
 
 /**
  * The stops of the Explore Egypt page, in the order of the scroll journey. Each stop is a hub (a city or a
@@ -11,7 +11,7 @@ export type Tone = "sand" | "sea" | "desert" | "nile" | "night" | "rose";
 export type Motif = "temple" | "dune" | "wave" | "mountain" | "dome" | "oasis" | "obelisk" | "palm";
 export type Kind = "ancient" | "city" | "desert" | "sea" | "culture" | "nature";
 
-type Text = Record<Locale, string>;
+type Text = Record<ContentLocale, string>;
 
 export type Sight = { label: Text; photo?: PhotoId; tone: Tone; motif: Motif };
 

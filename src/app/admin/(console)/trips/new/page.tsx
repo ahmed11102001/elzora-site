@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/admin/auth/session";
+import { getT } from "@/admin/i18n/server";
 import { PageHeader, buttonClass } from "@/admin/ui/primitives";
 import { editorEnvironment } from "@/admin/trips/editor-env";
 import { emptyDraft } from "@/admin/trips/model";
@@ -11,15 +12,18 @@ export const metadata: Metadata = { title: "New trip" };
 
 export default async function Page() {
   await requireSession("trips.manage");
+  const t = await getT();
   const env = await editorEnvironment();
   return (
     <>
       <PageHeader
-        title="New trip"
-        description="Add photos, write the basics and save. Nothing is public until you publish it."
+        title={t("New trip")}
+        description={t(
+          "Add photos, write the basics and save. Nothing is public until you publish it.",
+        )}
         actions={
           <Link href="/trips" className={buttonClass("ghost")}>
-            Back to trips
+            {t("Back to trips")}
           </Link>
         }
       />

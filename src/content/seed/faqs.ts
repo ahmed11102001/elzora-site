@@ -1,7 +1,7 @@
 import { L, type FaqInput } from "../schema";
 
 // Deliberately cautious placeholder answers. They need a legal and factual review before publishing.
-export const faqs: FaqInput[] = [
+const baseFaqs: FaqInput[] = [
   {
     id: "is-it-free",
     category: "service",
@@ -116,3 +116,67 @@ export const faqs: FaqInput[] = [
     status: "review",
   },
 ];
+
+const es: Record<string, { question: string; answer: string }> = {
+  "is-it-free": {
+    question: "¿El servicio es realmente gratuito?",
+    answer:
+      "Sí. No pagas nada por recibir una propuesta ni por nuestra ayuda. Colaboramos con proveedores de viajes de confianza y ellos nos pagan una comisión cuando se reserva un viaje. La propuesta siempre muestra el precio total antes de que te comprometas.",
+  },
+  "why-no-company-names": {
+    question: "¿Por qué no veo los nombres de las empresas?",
+    answer:
+      "Actuamos como tu representante. Comparamos proveedores verificados y te presentamos una propuesta lista, para que no tengas que revisar empresas por tu cuenta. Antes de confirmar, la propuesta indica claramente quién organiza el viaje y con quién reservas.",
+  },
+  "starting-from": {
+    question: "¿Qué significa «desde» en el precio?",
+    answer:
+      "Es el precio inicial del viaje, no el precio final. El precio definitivo depende de las fechas, el tamaño del grupo y tus preferencias. Lo verás en la propuesta antes de comprometerte.",
+  },
+  "verified-trips": {
+    question: "¿Qué significa que un viaje esté verificado?",
+    answer:
+      "Un viaje aparece aquí solo después de comprobar el proveedor y el programa. La propuesta detalla exactamente qué incluye para que sepas qué recibirás.",
+  },
+  "dont-like-offer": {
+    question: "¿Qué pasa si no me gusta la propuesta?",
+    answer:
+      "Simplemente no tienes que reservar. La propuesta es gratuita y no implica ningún compromiso. Cuéntanos qué cambiarías y la ajustaremos.",
+  },
+  "is-egypt-safe": {
+    question: "¿Egipto es seguro para los turistas?",
+    answer:
+      "Egipto recibe a millones de visitantes cada año y sus principales zonas turísticas están bien preparadas. La situación puede cambiar: consulta las recomendaciones de viaje vigentes de tu gobierno antes de reservar y de nuevo antes de viajar. Pregúntanos por tu ruta y compartiremos la información que tenemos.",
+  },
+  visa: {
+    question: "¿Necesito visado?",
+    answer:
+      "La mayoría de los viajeros europeos necesitan visado para entrar en Egipto. Según tu nacionalidad, puedes obtenerlo al llegar o solicitarlo por internet como visado electrónico. Las normas y las tasas cambian; confírmalas con fuentes oficiales egipcias o con tu embajada antes de viajar.",
+  },
+  "best-time": {
+    question: "¿Cuál es la mejor época para viajar?",
+    answer:
+      "De octubre a abril suele ser la época más agradable para visitar las pirámides y el valle del Nilo. En verano hace mucho calor en Luxor y Asuán. El mar Rojo es cálido todo el año. Dinos cuándo puedes viajar y te sugeriremos una ruta adecuada para esa temporada.",
+  },
+  payments: {
+    question: "¿Cómo y cuándo se paga?",
+    answer:
+      "Antes de que te comprometas, cada propuesta indica qué incluye, el precio y cuándo vence el pago. Los métodos de pago se confirman junto con la propuesta.",
+  },
+  cancellation: {
+    question: "¿Qué pasa si tengo que cancelar?",
+    answer:
+      "Las condiciones de cancelación dependen del programa y aparecen en cada propuesta. Léelas antes de confirmar y consúltanos si algo no está claro.",
+  },
+  tipping: {
+    question: "¿Tengo que dar propina?",
+    answer:
+      "En Egipto es habitual dar propina a guías, conductores y personal de servicio. Tu guía puede recomendarte cantidades razonables para el viaje.",
+  },
+};
+
+export const faqs: FaqInput[] = baseFaqs.map((faq) => ({
+  ...faq,
+  question: { ...faq.question, es: es[faq.id]?.question },
+  answer: { ...faq.answer, es: es[faq.id]?.answer },
+}));

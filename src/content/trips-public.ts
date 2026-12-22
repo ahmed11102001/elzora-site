@@ -1,6 +1,6 @@
 // What the public pages need from a trip, per language (7.3). Pure: no framework, no database. The seed
 // files and the database both produce `PublicTrip`; the pages only ever see `TripView`.
-import { locales, type Locale } from "@/i18n/config";
+import { locales, type Locale, contentLocale } from "@/i18n/config";
 import { toTripRecord } from "./db/mapping";
 import { DURATION_FILTERS, durationBucket, type TripFilter } from "./trip-filter";
 import type { z } from "zod";
@@ -77,7 +77,12 @@ export function visibleTranslation(
   locale: Locale,
   allowed: readonly Status[],
 ): PublicTranslation | null {
-  const t = trip.translations[locale];
+  // Spanish pages show the English trip text until trips can be written in Spanish.
+  const t =
+    trip.translations[locale] ??
+    (locale === "es" && trip.translations.en
+      ? { ...trip.translations.en, noindex: true }
+      : undefined);
   return t && t.slug !== "" && allowed.includes(t.status) ? t : null;
 }
 
@@ -93,7 +98,10 @@ export function toView(
     const other = visibleTranslation(trip, l, allowed);
     if (other) slugs[l] = other.slug;
   }
-  const withAlt = (img: PublicImage) => ({ photoId: img.photoId, alt: img.alt[locale] });
+  const withAlt = (img: PublicImage) => ({
+    photoId: img.photoId,
+    alt: img.alt[contentLocale(locale)],
+  });
   return {
     ...t,
     id: trip.id,

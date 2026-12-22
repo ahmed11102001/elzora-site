@@ -33,7 +33,7 @@ export function tripMetadata(trip: TripView): Metadata {
       type: "article",
       title,
       description,
-      locale: trip.lang === "de" ? "de_DE" : "en_GB",
+      locale: trip.lang === "de" ? "de_DE" : trip.lang === "es" ? "es_ES" : "en_GB",
       url: tripPublicPath(trip.lang, trip.slug),
       ...(ogImageUrl ? { images: [{ url: ogImageUrl, alt: trip.image?.alt || title }] } : {}),
     },

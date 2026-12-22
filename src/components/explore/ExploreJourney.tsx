@@ -1,3 +1,4 @@
+import { contentLocale } from "@/i18n/config";
 import { Button } from "@/components/ui/Button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -34,7 +35,7 @@ export function ExploreJourney({
 
   const points: MapPoint[] = stops.map((stop) => {
     const [x, y] = project(stop.coord[0], stop.coord[1]);
-    return { id: stop.id, x, y, zoom: stop.zoom, label: stop.title[lang] };
+    return { id: stop.id, x, y, zoom: stop.zoom, label: stop.title[contentLocale(lang)] };
   });
   const segments = points.slice(1).map((p, i) => arc(points[i], p, i % 2 === 0));
 
@@ -134,10 +135,14 @@ export function ExploreJourney({
         <ul>
           {stops.map((stop) => (
             <li key={stop.id}>
-              <h2>{stop.title[lang]}</h2>
-              <p>{stop.region[lang]}</p>
-              <p>{stop.blurb[lang]}</p>
-              <p>{[stop.featured, ...stop.spots].map((sight) => sight.label[lang]).join(", ")}</p>
+              <h2>{stop.title[contentLocale(lang)]}</h2>
+              <p>{stop.region[contentLocale(lang)]}</p>
+              <p>{stop.blurb[contentLocale(lang)]}</p>
+              <p>
+                {[stop.featured, ...stop.spots]
+                  .map((sight) => sight.label[contentLocale(lang)])
+                  .join(", ")}
+              </p>
             </li>
           ))}
         </ul>

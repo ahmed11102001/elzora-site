@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n/config";
+import type { ContentLocale } from "@/i18n/config";
 
 export type PageSection = {
   heading: string;
@@ -19,4 +19,4 @@ export type PageDocument = {
   sections: PageSection[];
 };
 
-export type LocalizedPage = Record<Locale, PageDocument>;
+export type LocalizedPage = Record<ContentLocale, PageDocument>;

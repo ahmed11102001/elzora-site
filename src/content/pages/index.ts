@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n/config";
+import { contentLocale, type Locale } from "@/i18n/config";
 import { about } from "./about";
 import { cookies } from "./cookies";
 import { privacy } from "./privacy";
@@ -18,4 +18,5 @@ export const pagesStatus: "draft" | "review" | "published" = "review";
 const pages = { about, privacy, terms, cookies } satisfies Record<string, LocalizedPage>;
 export type PageKey = keyof typeof pages;
 
-export const getPage = (key: PageKey, lang: Locale): PageDocument => pages[key][lang];
+export const getPage = (key: PageKey, lang: Locale): PageDocument =>
+  pages[key][contentLocale(lang)];

@@ -8,17 +8,21 @@ import type { Dictionary } from "@/i18n/dictionaries";
  * else: build links with routePath() / the helpers below.
  */
 export const routeMap = {
-  planner: { en: "/plan-your-trip", de: "/reise-planen" },
-  plannerConfirmation: { en: "/plan-your-trip/confirmation", de: "/reise-planen/bestaetigung" },
-  about: { en: "/about", de: "/ueber-uns" },
-  contact: { en: "/contact", de: "/kontakt" },
-  privacy: { en: "/privacy", de: "/datenschutz" },
-  terms: { en: "/terms", de: "/agb" },
-  cookies: { en: "/cookies", de: "/cookies" },
-  imprint: { en: "/imprint", de: "/impressum" },
-  trips: { en: "/trips", de: "/reisen" },
-  explore: { en: "/explore", de: "/entdecken" },
-  journal: { en: "/journal", de: "/reisemagazin" },
+  planner: { en: "/plan-your-trip", de: "/reise-planen", es: "/planificar-viaje" },
+  plannerConfirmation: {
+    en: "/plan-your-trip/confirmation",
+    de: "/reise-planen/bestaetigung",
+    es: "/planificar-viaje/confirmacion",
+  },
+  about: { en: "/about", de: "/ueber-uns", es: "/nosotros" },
+  contact: { en: "/contact", de: "/kontakt", es: "/contacto" },
+  privacy: { en: "/privacy", de: "/datenschutz", es: "/privacidad" },
+  terms: { en: "/terms", de: "/agb", es: "/condiciones" },
+  cookies: { en: "/cookies", de: "/cookies", es: "/cookies" },
+  imprint: { en: "/imprint", de: "/impressum", es: "/aviso-legal" },
+  trips: { en: "/trips", de: "/reisen", es: "/viajes" },
+  explore: { en: "/explore", de: "/entdecken", es: "/explorar" },
+  journal: { en: "/journal", de: "/reisemagazin", es: "/revista" },
 } as const satisfies Record<string, Record<Locale, string>>;
 
 export type RouteKey = keyof typeof routeMap;

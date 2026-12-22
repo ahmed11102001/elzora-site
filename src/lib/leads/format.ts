@@ -3,7 +3,8 @@ import { BUDGET_BOUNDS, COUNTRY_CODES, type Budget } from "./options";
 
 // Locale-aware formatting for the planner (labels, summary, emails).
 
-const intlLocale = (locale: Locale) => (locale === "de" ? "de-DE" : "en-GB");
+const intlLocale = (locale: Locale) =>
+  locale === "de" ? "de-DE" : locale === "es" ? "es-ES" : "en-GB";
 
 export type BudgetTemplates = { under: string; range: string; over: string; unsure: string };
 

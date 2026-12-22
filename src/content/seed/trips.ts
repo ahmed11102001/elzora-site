@@ -26,7 +26,7 @@ const STANDARD_EXCLUSIONS = [
   L("Tips and personal expenses"),
 ];
 
-export const trips: TripInput[] = [
+const baseTrips: TripInput[] = [
   {
     id: "classic-egypt-8-days",
     title: L("Classic Egypt: Cairo, Luxor & Aswan", "Klassisches Ägypten: Kairo, Luxor & Assuan"),
@@ -424,3 +424,55 @@ export const trips: TripInput[] = [
     status: "review",
   },
 ];
+
+const spanish: Record<string, { title: string; summary: string }> = {
+  "classic-egypt-8-days": {
+    title: "Egipto clásico: El Cairo, Luxor y Asuán",
+    summary:
+      "Ocho días desde las pirámides de Guiza hasta los templos de Luxor y el Nilo en Asuán.",
+  },
+  "nile-cruise-5-days": {
+    title: "Crucero por el Nilo: de Luxor a Asuán",
+    summary:
+      "Cinco días navegando por el Nilo entre Luxor y Asuán, con los grandes templos a orillas del río.",
+  },
+  "alexandria-and-pyramids-4-days": {
+    title: "Pirámides y Alejandría",
+    summary: "Una escapada breve: las pirámides de Guiza y la ciudad egipcia del Mediterráneo.",
+  },
+  "giza-city-break-3-days": {
+    title: "Escapada urbana: Guiza y El Cairo",
+    summary: "Tres días para descubrir las pirámides y los lugares imprescindibles de El Cairo.",
+  },
+  "abu-simbel-aswan-4-days": {
+    title: "Asuán y Abu Simbel",
+    summary: "Descubre los templos de Abu Simbel y disfruta del ritmo tranquilo del Nilo en Asuán.",
+  },
+  "luxor-balloon-romance-5-days": {
+    title: "Romance en Luxor y vuelo en globo",
+    summary: "Templos antiguos, momentos privados y un vuelo en globo al amanecer sobre Luxor.",
+  },
+  "luxor-aswan-6-days": {
+    title: "Descubre Luxor y Asuán",
+    summary: "Seis días entre los templos de Luxor, los paisajes del Nilo y las islas de Asuán.",
+  },
+  "cairo-nile-cruise-8-days": {
+    title: "El Cairo y crucero por el Nilo",
+    summary: "Combina las pirámides de Guiza con una travesía por el Nilo hasta Asuán.",
+  },
+  "family-egypt-9-days": {
+    title: "Egipto en familia",
+    summary: "Los grandes lugares de Egipto con un ritmo cómodo para viajar con niños.",
+  },
+  "grand-egypt-12-days": {
+    title: "El gran viaje por Egipto",
+    summary:
+      "Un recorrido completo por las pirámides, los templos del Nilo y los paisajes del sur de Egipto.",
+  },
+};
+
+export const trips: TripInput[] = baseTrips.map((trip) => ({
+  ...trip,
+  title: { ...trip.title, es: spanish[trip.id].title },
+  summary: { ...trip.summary, es: spanish[trip.id].summary },
+}));

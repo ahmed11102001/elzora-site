@@ -135,7 +135,11 @@ export function ReviewForm({ lang, t, starsLabel, closeLabel, siteKey }: Props) 
             </label>
             <label className="block">
               {t.country}
-              <select name="country" defaultValue={lang === "de" ? "DE" : "GB"} className={field}>
+              <select
+                name="country"
+                defaultValue={lang === "de" ? "DE" : lang === "es" ? "ES" : "GB"}
+                className={field}
+              >
                 {COUNTRIES.map((code) => (
                   <option key={code} value={code}>
                     {regions.of(code)}

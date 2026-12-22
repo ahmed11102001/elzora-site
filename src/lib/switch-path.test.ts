@@ -4,6 +4,7 @@ import { switchPath, type TripSlugMap } from "./switch-path";
 
 const slugs: TripSlugMap = {
   en: { "nile-cruise": { en: "nile-cruise", de: "nilkreuzfahrt" }, "en-only": { en: "en-only" } },
+  es: {},
   de: { nilkreuzfahrt: { en: "nile-cruise", de: "nilkreuzfahrt" } },
 };
 

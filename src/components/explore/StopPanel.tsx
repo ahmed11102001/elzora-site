@@ -1,3 +1,4 @@
+import { contentLocale } from "@/i18n/config";
 import { Photo } from "@/components/ui/Photo";
 import { Button } from "@/components/ui/Button";
 import type { Locale } from "@/i18n/config";
@@ -28,7 +29,7 @@ function Visual({
       {sight.photo ? (
         <Photo
           id={sight.photo}
-          alt={sight.label[lang]}
+          alt={sight.label[contentLocale(lang)]}
           sizes={sizes}
           className="absolute inset-0"
           imgClassName="explore-zoom"
@@ -37,7 +38,7 @@ function Visual({
         <SpotArt tone={sight.tone} motif={sight.motif} className="absolute inset-0 size-full" />
       )}
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-deep/85 to-transparent px-3 pt-8 pb-2 text-xs leading-tight font-semibold text-fg sm:text-sm">
-        {sight.label[lang]}
+        {sight.label[contentLocale(lang)]}
       </span>
     </div>
   );
@@ -102,7 +103,7 @@ export function StopPanel({
               <span className="text-fg/50"> / {String(total).padStart(2, "0")}</span>
             </span>
             <span className="text-xs font-semibold tracking-[0.25em] text-fg/75 uppercase">
-              {stop.region[lang]}
+              {stop.region[contentLocale(lang)]}
             </span>
             <span className="ms-auto flex flex-wrap gap-1.5">
               {stop.kinds.map((kind) => (
@@ -118,10 +119,10 @@ export function StopPanel({
 
           <div className="xp-in" style={{ "--d": "60ms" } as React.CSSProperties}>
             <h2 className="font-display text-3xl leading-[1.05] font-semibold text-balance text-fg [text-shadow:0_2px_24px_rgba(8,14,38,0.55)] sm:text-5xl lg:text-6xl">
-              {stop.title[lang]}
+              {stop.title[contentLocale(lang)]}
             </h2>
             <p className="mt-1.5 line-clamp-2 max-w-xl text-sm text-fg/90 sm:text-base lg:mt-3 lg:line-clamp-3 lg:text-lg">
-              {stop.blurb[lang]}
+              {stop.blurb[contentLocale(lang)]}
             </p>
           </div>
         </div>
@@ -132,7 +133,7 @@ export function StopPanel({
             style={{ "--d": "130ms" } as React.CSSProperties}
           >
             <span className="sr-only">{labels.featured}: </span>
-            {stop.featured.label[lang]}
+            {stop.featured.label[contentLocale(lang)]}
           </p>
 
           <ul

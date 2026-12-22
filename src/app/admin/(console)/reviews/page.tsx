@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { adminSql } from "@/admin/db/sql";
 import { requireSession } from "@/admin/auth/session";
+import { getT } from "@/admin/i18n/server";
 import { setReviewStatus } from "@/admin/reviews/actions";
 import { EmptyState, PageHeader } from "@/admin/ui/primitives";
 
@@ -8,15 +9,21 @@ export const metadata: Metadata = { title: "Reviews" };
 
 export default async function Page() {
   await requireSession("trips.manage");
+  const t = await getT();
   const rows = await adminSql()`
     SELECT id, author, email, country, rating, body, status, created_at FROM site_reviews
     ORDER BY (status = 'pending') DESC, created_at DESC LIMIT 100`;
 
   return (
     <>
-      <PageHeader title="Reviews" description="Approve only reviews from real travelers." />
+      <PageHeader
+        title={t("Reviews")}
+        description={t("Approve only reviews from real travelers.")}
+      />
       {rows.length === 0 ? (
-        <EmptyState title="No reviews yet">Reviews sent from the website appear here.</EmptyState>
+        <EmptyState title={t("No reviews yet")}>
+          {t("Reviews sent from the website appear here.")}
+        </EmptyState>
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => (
@@ -31,10 +38,10 @@ export default async function Page() {
               <form action={setReviewStatus} className="mt-3 flex gap-2">
                 <input type="hidden" name="id" value={r.id} />
                 <button name="status" value="approved" className="rounded border px-3 py-1">
-                  Approve
+                  {t("Approve")}
                 </button>
                 <button name="status" value="rejected" className="rounded border px-3 py-1">
-                  Reject
+                  {t("Reject")}
                 </button>
               </form>
             </li>

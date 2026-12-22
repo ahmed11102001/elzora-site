@@ -1,0 +1,695 @@
+{
+  "meta": {
+    "title": "ELZORA — Egipto, diseñado por gente local",
+    "description": "Viajes a Egipto a medida, pensados para ti. Cuéntanos qué te gusta y nosotros diseñamos el resto."
+  },
+  "nav": {
+    "trips": "Viajes",
+    "explore": "Explorar Egipto",
+    "about": "Nosotros",
+    "contact": "Contacto"
+  },
+  "cta": {
+    "plan": "Diseñar mi viaje",
+    "whatsapp": "WhatsApp",
+    "planMobile": "Planificar mi viaje"
+  },
+  "header": {
+    "skip": "Ir al contenido",
+    "language": "Idioma",
+    "menu": "Menú"
+  },
+  "footer": {
+    "tagline": "Tu representante personal de viajes en Egipto.",
+    "rights": "Todos los derechos reservados.",
+    "legal": {
+      "label": "Empresa y legal",
+      "privacy": "Política de privacidad",
+      "terms": "Condiciones de uso",
+      "cookies": "Política de cookies"
+    },
+    "browse": "Explorar",
+    "cookieSettings": "Configurar cookies",
+    "helpTitle": "¿Preguntas?",
+    "helpText": "Escríbenos y te responderá una persona.",
+    "helpLink": "Contáctanos"
+  },
+  "consent": {
+    "title": "Tus opciones de privacidad",
+    "text": "Queremos usar cookies opcionales para saber cómo se usa el sitio y medir si nuestros anuncios generan solicitudes de viaje. Permanecen desactivadas hasta que aceptes y puedes cambiar de opinión cuando quieras.",
+    "acceptAll": "Aceptar todas",
+    "rejectAll": "Rechazar todas",
+    "customize": "Personalizar",
+    "save": "Guardar mi elección",
+    "policy": "Política de cookies",
+    "necessaryTitle": "Necesarias",
+    "necessaryText": "Mantienen el sitio seguro y en funcionamiento, por ejemplo la comprobación antibots del formulario.",
+    "alwaysOn": "Siempre activas",
+    "analyticsTitle": "Analíticas",
+    "analyticsText": "Google Analytics nos muestra qué páginas y pasos se usan para mejorar el sitio.",
+    "marketingTitle": "Marketing",
+    "marketingText": "Google Ads y Meta miden si nuestros anuncios generan solicitudes. Pueden conservar el identificador del clic que te trajo aquí."
+  },
+  "common": {
+    "close": "Cerrar"
+  },
+  "trips": {
+    "days": "días",
+    "day": "día",
+    "from": "desde",
+    "priceOnRequest": "Precio a consultar",
+    "card": {
+      "verified": "Itinerario verificado",
+      "perPerson": "por persona",
+      "startingPrice": "Precio de partida, no definitivo",
+      "request": "Pedir una oferta",
+      "gallery": {
+        "label": "Fotos de {trip}",
+        "prev": "Foto anterior",
+        "next": "Foto siguiente",
+        "position": "Foto {n} de {total}"
+      },
+      "reply": "Oferta en 48 horas"
+    },
+    "request": {
+      "title": "Recibe tu oferta para este viaje",
+      "text": "Dinos cuándo quieres viajar y quién viene. Preparamos las opciones y el precio y te respondemos en 48 horas.",
+      "pointReply": "Una oferta a medida en 48 horas",
+      "pointFree": "Sin pagos ni compromiso",
+      "forTrip": "Tu solicitud es para:",
+      "when": "¿Cuándo te gustaría viajar?",
+      "notSure": "Aún no lo sé",
+      "submit": "Recibir mi oferta"
+    },
+    "shop": {
+      "seeAll": "Ver todos los viajes",
+      "custom": {
+        "title": "¿No es exactamente lo que buscabas?",
+        "text": "Cuéntanos qué te interesa. Preparamos las mejores opciones y precios y te respondemos en 48 horas.",
+        "button": "Dinos lo que quieres"
+      }
+    },
+    "list": {
+      "meta": {
+        "title": "Viajes e itinerarios por Egipto",
+        "description": "Explora nuestros itinerarios por estilo, duración y presupuesto. Cada uno es un punto de partida que adaptamos a tus fechas, ritmo e intereses."
+      },
+      "eyebrow": "Itinerarios",
+      "title": "Viajes a Egipto",
+      "description": "Puntos de partida para tu propio Egipto. Adaptamos cada uno a tus fechas, ritmo y presupuesto.",
+      "filters": {
+        "label": "Filtrar viajes",
+        "style": "Estilo",
+        "duration": "Duración",
+        "budget": "Presupuesto por persona",
+        "destination": "Destino",
+        "all": "Todos",
+        "apply": "Mostrar viajes",
+        "clear": "Borrar filtros",
+        "durations": {
+          "short": "Hasta 5 días",
+          "medium": "De 6 a 9 días",
+          "long": "10 días o más"
+        },
+        "budgets": {
+          "lt1000": "Menos de 1.000 €",
+          "1000-1500": "De 1.000 a 1.500 €",
+          "1500-2500": "De 1.500 a 2.500 €",
+          "2500-4000": "De 2.500 a 4.000 €",
+          "4000+": "4.000 € o más"
+        },
+        "sort": "Ordenar por",
+        "sorts": {
+          "recommended": "Recomendados",
+          "priceAsc": "Precio: de menor a mayor",
+          "priceDesc": "Precio: de mayor a menor",
+          "durationAsc": "Más cortos primero",
+          "durationDesc": "Más largos primero"
+        },
+        "topLabel": "Explorar por estilo"
+      },
+      "count": {
+        "one": "{count} viaje",
+        "other": "{count} viajes"
+      },
+      "empty": {
+        "title": "Estamos preparando nuestros itinerarios",
+        "text": "Diseñamos cada viaje para ti. Cuéntanos qué te gusta y lo crearemos."
+      },
+      "emptyFiltered": {
+        "title": "Ningún viaje coincide con estos filtros",
+        "text": "Prueba con menos filtros o cuéntanos tu idea y la diseñaremos."
+      },
+      "viewTrip": "Ver viaje",
+      "showing": "Mostrando"
+    },
+    "detail": {
+      "breadcrumbs": "Ruta de navegación",
+      "home": "Inicio",
+      "duration": "Duración",
+      "price": "Precio",
+      "styles": "Estilo",
+      "destinations": "Destinos",
+      "overview": "Resumen",
+      "highlights": "Lo más destacado",
+      "itinerary": "Día a día",
+      "day": "Día",
+      "included": "Incluido",
+      "notIncluded": "No incluido",
+      "gallery": "Fotos",
+      "priceNoteDefault": "No prometemos precio ni disponibilidad hasta confirmarlos en una oferta por escrito.",
+      "related": "También te puede gustar",
+      "cta": {
+        "title": "Hazlo tuyo",
+        "text": "Dinos cuándo quieres viajar y quién viene. Adaptamos este viaje a ti. Sin pagos ni compromiso.",
+        "button": "Planificar este viaje"
+      },
+      "previewBanner": "Vista previa: es un borrador guardado. Los visitantes y buscadores no pueden verlo.",
+      "exitPreview": "Salir de la vista previa"
+    },
+    "quick": {
+      "title": "Recibe tu oferta",
+      "subtitle": "Gratis y sin compromiso. Respondemos en 48 horas.",
+      "stepNames": ["Tu viaje", "Tus datos"]
+    }
+  },
+  "hero": {
+    "eyebrow": "Tu representante personal de viajes",
+    "title": "Donde empezó la historia.",
+    "subtitle": "Cuéntanos qué te gusta. Nos ocupamos del resto y te traemos una oferta lista, creada a partir de viajes verificados.",
+    "journeyCta": "Seguir el recorrido",
+    "primaryCta": "Recibir mi oferta",
+    "tripsCta": "Ver viajes de ejemplo",
+    "interestsLabel": "¿Qué te interesa?",
+    "interests": {
+      "history": "Historia",
+      "nile": "Crucero por el Nilo",
+      "redsea": "Mar Rojo y playas",
+      "family": "Familia",
+      "romantic": "Romántico"
+    },
+    "trust": {
+      "reply": "Tu oferta en 48 horas",
+      "free": "Gratis",
+      "noCommitment": "Sin compromiso",
+      "support": "Atención 24/7"
+    }
+  },
+  "ticker": {
+    "label": "Por qué elegirnos",
+    "items": [
+      "Solo viajes verificados",
+      "Tu oferta en 48 horas",
+      "El mejor precio, comparado para ti",
+      "Gratis y sin compromiso"
+    ]
+  },
+  "how": {
+    "eyebrow": "Cómo funciona",
+    "title": "Cuéntanos qué te gusta. Te traemos el mejor viaje al mejor precio.",
+    "steps": [
+      {
+        "title": "Cuéntanos qué te gusta",
+        "text": "Dos minutos en nuestro planificador: tus intereses, fechas aproximadas y, si quieres, un presupuesto."
+      },
+      {
+        "title": "Hacemos el trabajo",
+        "text": "Elegimos entre viajes verificados, los comparamos y ajustamos los detalles para que pagues lo menos posible."
+      },
+      {
+        "title": "Una oferta lista en 48 horas",
+        "text": "Una sola oferta, pensada para ti, en tu correo. Gratis y sin compromiso."
+      }
+    ],
+    "noteTitle": "Sin buscar, sin comparar, sin perseguir proveedores. Ese es nuestro trabajo.",
+    "noteText": "El precio «desde» de un viaje es un punto de partida, no un precio final. Tu oferta se basa en lo que nos cuentes.",
+    "cta": "Recibir mi oferta"
+  },
+  "journey": {
+    "title": "Seguir el recorrido",
+    "subtitle": "De la costa mediterránea a los templos del Nilo.",
+    "mapLabel": "Mapa de Egipto con cinco paradas a lo largo del Nilo",
+    "stations": {
+      "alexandria": "Alejandría",
+      "giza": "Guiza",
+      "luxor": "Lúxor",
+      "aswan": "Asuán",
+      "abuSimbel": "Abu Simbel"
+    },
+    "stops": {
+      "alexandria": {
+        "title": "Bibliotheca Alexandrina",
+        "text": "Un disco inclinado de granito frente al Mediterráneo, grabado con caracteres de muchos alfabetos: un homenaje moderno a la antigua biblioteca.",
+        "photoAlt": "Sala de lectura de la Bibliotheca Alexandrina"
+      },
+      "giza": {
+        "title": "La Gran Pirámide",
+        "text": "Construida para el faraón Keops hacia 2560 a. C., la única maravilla del mundo antiguo que sigue en pie.",
+        "statYears": "años en pie",
+        "statBlocks": "bloques de piedra, aprox.",
+        "secondTitle": "La Esfinge",
+        "secondText": "Unos 73 m de largo, tallada en la roca caliza de la meseta de Guiza.",
+        "secondAlt": "La Gran Esfinge de Guiza"
+      },
+      "luxor": {
+        "title": "Amanecer sobre el templo de Hatshepsut",
+        "text": "Sobrevuela el templo en terrazas de la reina Hatshepsut mientras los acantilados se tiñen de oro.",
+        "items": [
+          {
+            "title": "Templo de Karnak",
+            "text": "Columnas pintadas, talladas hace más de 3.000 años.",
+            "alt": "Columnas pintadas del templo de Karnak"
+          },
+          {
+            "title": "Templo de Lúxor",
+            "text": "Iluminado al atardecer en el corazón de la ciudad.",
+            "alt": "El templo de Lúxor al atardecer"
+          },
+          {
+            "title": "Los obeliscos de Karnak",
+            "text": "Granito cubierto de jeroglíficos entre columnas gigantes.",
+            "alt": "Un obelisco entre las columnas de Karnak"
+          }
+        ]
+      },
+      "aswan": {
+        "title": "Donde el Nilo se vuelve oro.",
+        "text": "Velas de feluca, islotes de granito y palmerales bordean el río en Asuán."
+      },
+      "abuSimbel": {
+        "title": "Ramsés II",
+        "text": "Estatuas colosales custodian un templo trasladado bloque a bloque en los años sesenta."
+      }
+    },
+    "ui": {
+      "skip": "Saltar el recorrido",
+      "rail": "Progreso del recorrido",
+      "scroll": "Desplázate para empezar"
+    },
+    "finale": {
+      "title": "Tu Egipto te espera",
+      "text": "Cuéntanos qué te gusta. Nosotros diseñamos el resto.",
+      "cta": "Diseñar mi viaje",
+      "browse": "Ver los viajes"
+    },
+    "peek": {
+      "one": "{count} viaje pasa por {place}",
+      "other": "{count} viajes pasan por {place}",
+      "from": "desde {price} €",
+      "see": "Verlos"
+    }
+  },
+  "home": {
+    "trust": {
+      "label": "Por qué puedes confiar en nosotros",
+      "rating": {
+        "title": "Valoración: {rating} de 5",
+        "text": "De {count} opiniones verificadas de viajeros"
+      },
+      "support": {
+        "title": "Habla directamente con nosotros",
+        "text": "Envíanos un mensaje por WhatsApp."
+      },
+      "cancellation": {
+        "title": "Condiciones de cancelación claras",
+        "text": "Figuran por escrito en cada oferta, para que las leas antes de decidir."
+      }
+    },
+    "styles": {
+      "eyebrow": "Elige tu viaje",
+      "title": "¿Cuál es tu Egipto?",
+      "description": "Elige el tipo de viaje que va contigo. Los detalles los definimos juntos.",
+      "tripCount": {
+        "one": "{count} itinerario",
+        "other": "{count} itinerarios"
+      },
+      "seeTrips": "Ver los itinerarios",
+      "plan": "Planificar este viaje"
+    },
+    "trips": {
+      "eyebrow": "Viajes destacados",
+      "title": "Itinerarios para empezar",
+      "description": "Puntos de partida para tu propio Egipto. Adaptamos cada uno a tus fechas, ritmo y presupuesto.",
+      "browse": "Explorar por estilo"
+    },
+    "reviews": {
+      "eyebrow": "Opiniones de viajeros",
+      "title": "En sus propias palabras",
+      "summary": "{rating} de 5 según {count} opiniones verificadas de viajeros",
+      "verified": "Opinión verificada",
+      "starsLabel": "{rating} de 5 estrellas",
+      "form": {
+        "open": "Escribir una opinión",
+        "title": "Tu opinión",
+        "rating": "Tu puntuación",
+        "name": "Nombre que se mostrará",
+        "email": "Correo (no se publica)",
+        "country": "País",
+        "body": "Tu experiencia (de 20 a 600 caracteres)",
+        "consent": "He viajado con este servicio y acepto que mi nombre, país, puntuación y texto se publiquen tras una revisión. Mi correo solo se usa para comprobarlo.",
+        "send": "Enviar opinión",
+        "thanks": "Gracias. Tu opinión aparecerá cuando la hayamos revisado.",
+        "error": "No pudimos enviar tu opinión. Inténtalo de nuevo más tarde.",
+        "chooseRating": "Elige una puntuación de estrellas.",
+        "check": "Comprobación de seguridad"
+      }
+    },
+    "faq": {
+      "eyebrow": "Conviene saber",
+      "title": "Preguntas y respuestas",
+      "description": "Respuestas claras a las preguntas más frecuentes.",
+      "contactTitle": "¿Te queda alguna duda?",
+      "contactText": "Pregúntanos. Te responderá una persona."
+    },
+    "finalCta": {
+      "eyebrow": "Tu Egipto",
+      "title": "Tu Egipto te espera.",
+      "text": "Cuéntanos qué te gusta. Nos ocupamos del resto y te traemos una oferta lista, creada a partir de viajes verificados."
+    }
+  },
+  "planner": {
+    "meta": {
+      "title": "Planifica tu viaje a Egipto",
+      "description": "Dinos cuándo quieres viajar, quién viene y qué te gusta. Preparamos una propuesta personal. Sin pagos ni compromiso."
+    },
+    "confirmationMeta": {
+      "title": "Solicitud recibida"
+    },
+    "intro": {
+      "eyebrow": "Tu Egipto, diseñado por gente local",
+      "title": "Planifiquemos tu Egipto",
+      "text": "Responde unas preguntas cortas, una a una. Son unos dos minutos y aquí no se reserva ni se paga nada.",
+      "points": [
+        "Sin pagos ni compromiso",
+        "Una propuesta personal preparada para ti",
+        "Tus datos solo se usan para responder a tu solicitud"
+      ]
+    },
+    "progress": {
+      "label": "Progreso del planificador",
+      "step": "Paso {current} de {total}"
+    },
+    "stepNames": [
+      "Cuándo",
+      "Viajeros",
+      "Experiencia",
+      "Duración",
+      "Presupuesto",
+      "Contacto",
+      "Revisión"
+    ],
+    "common": {
+      "back": "Atrás",
+      "continue": "Continuar",
+      "change": "Cambiar",
+      "optional": "Opcional",
+      "requiredNote": "Todas las preguntas son obligatorias salvo las marcadas como opcionales.",
+      "notSure": "Aún no lo sé",
+      "notProvided": "No indicado",
+      "selected": "Seleccionado"
+    },
+    "when": {
+      "title": "¿Cuándo te gustaría visitar Egipto?",
+      "hint": "No necesitas fechas exactas. Cuéntanos lo que sabes hoy.",
+      "options": {
+        "specific": {
+          "title": "Tengo fechas concretas",
+          "text": "Sé cuándo puedo llegar y salir."
+        },
+        "flexible": {
+          "title": "Mis fechas son flexibles",
+          "text": "Puedo viajar en torno a una época."
+        },
+        "undecided": {
+          "title": "Aún no lo he decidido",
+          "text": "Todavía estoy explorando la idea."
+        }
+      },
+      "arrival": "Fecha de llegada",
+      "departure": "Fecha de salida",
+      "flexibleWhen": "¿Cuándo prefieres viajar?",
+      "flexibleHint": "Elige una estación o un mes. Egipto se puede visitar todo el año.",
+      "any": "En cualquier época",
+      "seasonsGroup": "Estaciones",
+      "monthsGroup": "Meses",
+      "seasons": {
+        "spring": "Primavera (marzo–mayo)",
+        "summer": "Verano (junio–agosto)",
+        "autumn": "Otoño (septiembre–noviembre)",
+        "winter": "Invierno (diciembre–febrero)"
+      },
+      "choosePlaceholder": "Seleccionar…"
+    },
+    "who": {
+      "title": "¿Quién viaja?",
+      "hint": "Usa los botones para cambiar las cantidades.",
+      "adults": "Adultos",
+      "adultsHint": "18 años o más",
+      "children": "Niños",
+      "childrenHint": "Menores de 18",
+      "adultsLess": "Menos adultos",
+      "adultsMore": "Más adultos",
+      "childrenLess": "Menos niños",
+      "childrenMore": "Más niños",
+      "agesTitle": "¿Qué edad tienen los niños?",
+      "agesHint": "Su edad en el momento del viaje nos ayuda a proponer opciones adecuadas.",
+      "childAge": "Edad del niño {n}",
+      "agePlaceholder": "Selecciona la edad",
+      "ageUnder1": "Menos de 1 año",
+      "age1": "1 año",
+      "ageOther": "{age} años",
+      "adultsOne": "1 adulto",
+      "adultsMany": "{count} adultos",
+      "childrenOne": "1 niño",
+      "childrenMany": "{count} niños",
+      "ages": "edades {ages}"
+    },
+    "experience": {
+      "title": "¿Qué tipo de experiencia buscas?",
+      "hint": "Elige todas las que quieras.",
+      "options": {
+        "history": {
+          "title": "Antiguo Egipto e historia",
+          "text": "Pirámides, templos y tumbas, con contexto."
+        },
+        "nile": {
+          "title": "Crucero por el Nilo",
+          "text": "Días tranquilos en el río entre Lúxor y Asuán."
+        },
+        "redsea": {
+          "title": "Mar Rojo y playas",
+          "text": "Sol, baño y esnórquel en la costa."
+        },
+        "desert": {
+          "title": "Desierto y aventura",
+          "text": "Oasis, dunas y noches bajo las estrellas."
+        },
+        "culture": {
+          "title": "Cultura y experiencias locales",
+          "text": "Mercados, comida y vida cotidiana con la gente."
+        },
+        "family": {
+          "title": "Vacaciones en familia",
+          "text": "Ritmo relajado y actividades para todas las edades."
+        },
+        "romantic": {
+          "title": "Escapada romántica",
+          "text": "Momentos tranquilos y lugares especiales para dos."
+        },
+        "everything": {
+          "title": "Un poco de todo",
+          "text": "Una mezcla de lo anterior. Te propondremos el equilibrio."
+        }
+      }
+    },
+    "duration": {
+      "title": "¿Cuánto tiempo quieres quedarte?",
+      "hint": "Basta una idea aproximada.",
+      "options": {
+        "3-5": "3–5 días",
+        "6-8": "6–8 días",
+        "9-12": "9–12 días",
+        "13-16": "13–16 días",
+        "16+": "Más de 16 días",
+        "unsure": "Aún no lo sé"
+      }
+    },
+    "budget": {
+      "title": "¿Cuál es tu presupuesto aproximado?",
+      "hint": "Calcula por persona, para todo el viaje, en euros.",
+      "note": "Solo nos ayuda a proponer opciones adecuadas. No es un presupuesto cerrado y aún no podemos prometer un itinerario ni un precio.",
+      "perPerson": "Por persona",
+      "templates": {
+        "under": "Menos de {max}",
+        "range": "{min}–{max}",
+        "over": "{min}+",
+        "unsure": "Aún no lo sé"
+      }
+    },
+    "contact": {
+      "title": "¿Cómo podemos contactarte?",
+      "hint": "Usamos estos datos solo para preparar y responder tu solicitud.",
+      "fullName": "Nombre completo",
+      "email": "Correo electrónico",
+      "emailHint": "Allí enviaremos tu confirmación.",
+      "country": "País de residencia",
+      "countryPlaceholder": "Selecciona tu país",
+      "phone": "WhatsApp o teléfono",
+      "phoneHint": "Opcional. Incluye el prefijo del país, por ejemplo +34.",
+      "notes": "¿Algo más que debamos saber?",
+      "notesPlaceholder": "Peticiones especiales, celebraciones, movilidad…",
+      "notesCount": "{count} / {max}",
+      "privacyNote": "Con este formulario no se reserva ni se cobra nada."
+    },
+    "review": {
+      "title": "Revisa tu solicitud",
+      "hint": "Comprueba tus respuestas. Puedes cambiar cualquiera sin perder el resto.",
+      "labels": {
+        "when": "Fechas del viaje",
+        "who": "Viajeros",
+        "experience": "Experiencia",
+        "duration": "Duración de la estancia",
+        "budget": "Presupuesto por persona",
+        "contact": "Contacto"
+      },
+      "dates": {
+        "range": "Del {arrival} al {departure}",
+        "flexibleAny": "Flexible, en cualquier época",
+        "flexibleSeason": "Flexible, {season}",
+        "flexibleMonth": "Flexible, hacia {month}",
+        "undecided": "Sin decidir"
+      },
+      "consent": {
+        "before": "Acepto que ELZORA use la información anterior para preparar y responder mi solicitud. He leído la  ",
+        "link": "Política de privacidad",
+        "after": "."
+      },
+      "captchaLabel": "Comprobación de seguridad",
+      "captchaLoading": "Cargando comprobación de seguridad…",
+      "submit": "Enviar mi solicitud",
+      "submitting": "Enviando…",
+      "reassurance": "Con esta solicitud no se reserva ni se paga nada. Te responderemos por correo.",
+      "honeypot": "Deja este campo vacío"
+    },
+    "errors": {
+      "choose": "Elige una opción para continuar.",
+      "chooseMany": "Elige al menos una opción.",
+      "required": "Este campo es obligatorio.",
+      "too_long": "Es demasiado largo.",
+      "invalid": "Algo no parece correcto aquí.",
+      "invalid_email": "Introduce un correo válido.",
+      "invalid_phone": "Introduce un teléfono válido con el prefijo del país.",
+      "invalid_option": "Elige una de las opciones.",
+      "invalid_date": "Introduce una fecha válida.",
+      "date_in_past": "Elige una fecha futura.",
+      "date_too_far": "Es demasiado lejos. Elige una fecha dentro de los próximos dos años.",
+      "departure_before_arrival": "La fecha de salida debe ser posterior a la de llegada.",
+      "stay_too_long": "Elige una estancia de 90 días como máximo.",
+      "age_invalid": "Selecciona la edad del niño.",
+      "too_many_travelers": "Cada solicitud admite hasta 16 viajeros.",
+      "consent_required": "Confirma tu consentimiento para enviar la solicitud."
+    },
+    "status": {
+      "offline": "Parece que no tienes conexión. Vuelve a conectarte para enviar la solicitud. Tus respuestas se conservan en esta página.",
+      "network": "No pudimos conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo. Tus respuestas siguen aquí.",
+      "service": "No pudimos guardar tu solicitud. No se ha perdido nada. Inténtalo de nuevo en un momento.",
+      "rateLimited": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+      "captchaFailed": "La comprobación de seguridad no se completó. Inténtalo de nuevo.",
+      "captchaPending": "Espera a que termine la comprobación de seguridad.",
+      "validation": "Algunas respuestas necesitan tu atención. Te hemos llevado a la primera.",
+      "retry": "Intentar de nuevo"
+    },
+    "confirmation": {
+      "title": "Gracias. Hemos recibido tu solicitud.",
+      "text": "Hemos recibido tu solicitud de viaje. Enviaremos una confirmación al correo que nos diste.",
+      "referenceLabel": "Tu referencia",
+      "referenceHint": "Guárdala para cualquier mensaje que nos envíes.",
+      "nextTitle": "Qué pasa ahora",
+      "next": [
+        "Leemos tu solicitud con atención.",
+        "Preparamos una propuesta personal según tus fechas, intereses y presupuesto.",
+        "Te escribimos por correo para comentarla. No se reserva ni se paga nada antes de que aceptes una oferta."
+      ],
+      "whatsappTitle": "¿Prefieres chatear?",
+      "whatsappCta": "Escríbenos por WhatsApp",
+      "whatsappMessage": "Hola ELZORA, la referencia de mi solicitud de viaje es {reference}.",
+      "home": "Volver al inicio",
+      "missingTitle": "No hay ninguna solicitud reciente",
+      "missingText": "No podemos mostrar una referencia en esta sesión. Si acabas de enviar una solicitud, busca la confirmación en tu correo.",
+      "planAgain": "Planificar un viaje"
+    },
+    "email": {
+      "subject": "Hemos recibido tu solicitud de viaje ({reference})",
+      "preheader": "Tu referencia es {reference}.",
+      "greeting": "Hola, {name}:",
+      "heading": "Gracias por tu solicitud de viaje",
+      "intro": "Hemos recibido tu solicitud de viaje a Egipto. Guarda esta referencia para cualquier mensaje.",
+      "referenceLabel": "Tu referencia",
+      "nextTitle": "Qué pasa ahora",
+      "next": [
+        "Leemos tu solicitud con atención.",
+        "Preparamos una propuesta personal según tus fechas, intereses y presupuesto.",
+        "Te escribimos por correo para comentarla. No se reserva ni se paga nada antes de que aceptes una oferta."
+      ],
+      "note": "Este mensaje confirma que recibimos tu solicitud. No es una oferta ni una reserva y no se ha cobrado nada.",
+      "whatsapp": "¿Prefieres chatear? Escríbenos por WhatsApp",
+      "whatsappMessage": "Hola ELZORA, la referencia de mi solicitud de viaje es {reference}.",
+      "signoff": "Un cordial saludo,",
+      "footer": "Recibes este correo porque enviaste una solicitud en nuestra web. Si no fuiste tú, puedes ignorarlo."
+    }
+  },
+  "pages": {
+    "draftNotice": {
+      "title": "Texto provisional",
+      "text": "Esta página contiene un texto provisional aún sin revisar. No es asesoramiento legal y cambiará antes del lanzamiento."
+    },
+    "updated": "Última actualización",
+    "contact": {
+      "title": "Contacto",
+      "description": "Formas de contactar con ELZORA y preguntar antes de planificar tu viaje.",
+      "intro": "¿Planeas un viaje a Egipto y tienes preguntas? Elige la vía que prefieras.",
+      "plannerTitle": "Cuéntanos tu viaje",
+      "plannerText": "El planificador lleva unos minutos. Indica fechas, intereses y presupuesto y preparamos una oferta.",
+      "whatsappTitle": "Escríbenos por WhatsApp",
+      "whatsappText": "Para una pregunta rápida, envíanos un mensaje.",
+      "emailTitle": "Correo",
+      "emailText": "También puedes escribirnos por correo.",
+      "privacy": "En la Política de privacidad explicamos cómo tratamos tus datos."
+    },
+    "about": {
+      "ctaTitle": "¿Listo para planificar?",
+      "ctaText": "Cuéntanos qué te gustaría vivir en Egipto.",
+      "contact": "Contáctanos"
+    }
+  },
+  "explore": {
+    "meta": {
+      "title": "Explorar Egipto",
+      "description": "Recorre Egipto en un mapa: Alejandría, Siwa, El Cairo, Sinaí, Hurghada, el mar Rojo, Lúxor, Asuán y Abu Simbel, y qué ver en cada lugar."
+    },
+    "eyebrow": "Egipto, lugar a lugar",
+    "title": "Explorar Egipto",
+    "intro": "Un país, catorce lugares que marcan la mayoría de los viajes. Desplázate y el mapa te lleva.",
+    "scroll": "Desplázate para viajar",
+    "count": "{count} lugares",
+    "progress": "Progreso del recorrido",
+    "jump": "Ir a {name}",
+    "counter": "Lugar {n} de {total}",
+    "featured": "Imprescindible",
+    "cta": "Planificar un viaje aquí",
+    "kinds": {
+      "ancient": "Antiguo",
+      "city": "Ciudad",
+      "desert": "Desierto",
+      "sea": "Mar",
+      "culture": "Cultura",
+      "nature": "Naturaleza"
+    },
+    "outro": {
+      "eyebrow": "Tu Egipto",
+      "title": "¿Cuál es el tuyo?",
+      "text": "Dinos qué lugares te han gustado y cuándo puedes viajar. Creamos la ruta a partir de ellos.",
+      "cta": "Diseñar mi viaje"
+    }
+  }
+}

@@ -4,7 +4,7 @@
 // Shape follows the Phase 7 plan (sections 6 and 9): a trip has shared commercial data, shared media,
 // and one translation per language. Publishing state lives on the TRANSLATION, never on the trip.
 import { z } from "zod";
-import { locales, type Locale } from "@/i18n/config";
+import { contentLocales as locales, type ContentLocale as Locale } from "@/i18n/config";
 import { PhotoIdSchema, Status } from "@/content/schema";
 import { BUDGETS } from "@/lib/leads/options";
 import { LIMITS, SEO_GUIDE, SLUG_RE, emptyDay, emptyTranslation } from "./constants";

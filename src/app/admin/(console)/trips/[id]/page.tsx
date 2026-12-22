@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/admin/auth/session";
+import { getT } from "@/admin/i18n/server";
 import { Badge, PageHeader, buttonClass } from "@/admin/ui/primitives";
 import { readinessContext } from "@/admin/trips/context";
 import { ERRORS, NOTICES } from "@/admin/trips/messages";
@@ -33,6 +34,7 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireSession("trips.manage");
+  const t = await getT();
   const { id } = await params;
   const query = await searchParams;
 
@@ -54,14 +56,16 @@ export default async function Page({
     <>
       <PageHeader
         title={displayTitle(trip)}
-        description="Everything about the trip on one page. Save at any time; nothing is public until you publish."
+        description={t(
+          "Everything about the trip on one page. Save at any time; nothing is public until you publish.",
+        )}
         actions={
           <div className="flex items-center gap-3">
             <Badge tone={state === "published" ? "ok" : state === "review" ? "warn" : "neutral"}>
-              {STATE_LABEL[state]}
+              {t(STATE_LABEL[state])}
             </Badge>
             <Link href="/trips" className={buttonClass("ghost")}>
-              Back to trips
+              {t("Back to trips")}
             </Link>
           </div>
         }
@@ -82,7 +86,7 @@ export default async function Page({
       )}
       {trip.archivedAt && (
         <p role="note" className="mb-4 rounded-lg bg-ink/5 px-4 py-3 text-sm text-ink/80">
-          This trip is archived. Restore it below to edit it.
+          {t("This trip is archived. Restore it below to edit it.")}
         </p>
       )}
 

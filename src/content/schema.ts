@@ -10,10 +10,18 @@ import { isUploadedPhotoId, type UploadedPhotoId } from "@/lib/media/uploaded";
  */
 
 // Text that exists in several languages. English is required, other languages fall back to it.
-export const LocalizedText = z.object({ en: z.string().min(1), de: z.string().min(1).optional() });
+export const LocalizedText = z.object({
+  en: z.string().min(1),
+  de: z.string().min(1).optional(),
+  es: z.string().min(1).optional(),
+});
 export type LocalizedText = z.infer<typeof LocalizedText>;
 
-export const L = (en: string, de?: string): LocalizedText => (de ? { en, de } : { en });
+export const L = (en: string, de?: string, es?: string): LocalizedText => ({
+  en,
+  ...(de ? { de } : {}),
+  ...(es ? { es } : {}),
+});
 export const localize = (text: LocalizedText, lang: Locale): string => text[lang] ?? text.en;
 
 const Slug = z

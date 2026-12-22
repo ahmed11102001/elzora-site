@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { locales, type Locale } from "@/i18n/config";
+import { locales, type Locale, contentLocale } from "@/i18n/config";
 import { allowedStatuses, contentSource, getDestinations } from "./index";
 import { loadPublicTrips, loadTripForPreview, loadTripRedirect } from "./db/public-trips";
 import { destinationSlug } from "./destination-slugs";
@@ -62,7 +62,11 @@ export async function getTripRedirect(lang: Locale, oldSlug: string): Promise<st
 export async function getTripSlugMap(): Promise<
   Record<Locale, Record<string, Partial<Record<Locale, string>>>>
 > {
-  const map: Record<Locale, Record<string, Partial<Record<Locale, string>>>> = { en: {}, de: {} };
+  const map: Record<Locale, Record<string, Partial<Record<Locale, string>>>> = {
+    en: {},
+    de: {},
+    es: {},
+  };
   const allowed = allowedStatuses();
   for (const trip of await allTrips()) {
     for (const lang of locales) {
@@ -108,13 +112,16 @@ export type DestinationView = {
 export async function getDestinationViews(lang: Locale): Promise<DestinationView[]> {
   const all = await getDestinations();
   return all.flatMap((d) => {
-    const name = d.name[lang];
-    const tagline = d.tagline[lang];
-    const summary = d.summary[lang];
+    // Spanish falls back to English until destinations are translated.
+    const at = contentLocale(lang);
+    const name = d.name[at];
+    const tagline = d.tagline[at];
+    const summary = d.summary[at];
     if (!name || !tagline || !summary) return [];
     const slugs: Partial<Record<Locale, string>> = {};
     for (const l of locales)
-      if (d.name[l] && d.tagline[l] && d.summary[l]) slugs[l] = destinationSlug(d.id, l);
+      if (d.name[contentLocale(l)] && d.tagline[contentLocale(l)] && d.summary[contentLocale(l)])
+        slugs[l] = destinationSlug(d.id, l);
     return {
       id: d.id,
       slug: destinationSlug(d.id, lang),

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/admin/auth/session";
+import { getT } from "@/admin/i18n/server";
 import { adminDatabaseConfigured } from "@/admin/db/sql";
 import {
   DEFINITIONS,
@@ -63,13 +64,15 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   );
 }
 
-function Trend({ report }: { report: KpiReport }) {
+function Trend({ report, t }: { report: KpiReport; t: (text: string) => string }) {
   const max = Math.max(1, ...report.series.map((p) => p.leads));
   return (
     <Card>
-      <h2 className="font-display text-2xl font-semibold text-ink">Requests per {report.group}</h2>
+      <h2 className="font-display text-2xl font-semibold text-ink">
+        {t("Requests per {group}").replace("{group}", t(report.group))}
+      </h2>
       <p className="mt-1 text-xs text-ink/60">
-        Grey: requests created. Teal: those that reached Converted.
+        {t("Grey: requests created. Teal: those that reached Converted.")}
       </p>
       <div aria-hidden="true" className="mt-4 flex h-44 items-end gap-px sm:gap-1">
         {report.series.map((p) => (
@@ -90,15 +93,15 @@ function Trend({ report }: { report: KpiReport }) {
       </div>
       <details className="mt-4 text-sm">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ink">
-          Show as table
+          {t("Show as table")}
         </summary>
         <div className="max-h-72 overflow-auto">
           <table className="w-full text-left">
             <thead className="text-xs text-ink/60">
               <tr>
                 <th className="py-1.5 pr-3 font-semibold">{GROUP_LABEL[report.group]}</th>
-                <th className="py-1.5 pr-3 font-semibold">Requests</th>
-                <th className="py-1.5 font-semibold">Converted</th>
+                <th className="py-1.5 pr-3 font-semibold">{t("Requests")}</th>
+                <th className="py-1.5 font-semibold">{t("Converted")}</th>
               </tr>
             </thead>
             <tbody>
@@ -117,12 +120,12 @@ function Trend({ report }: { report: KpiReport }) {
   );
 }
 
-function Funnel({ report }: { report: KpiReport }) {
+function Funnel({ report, t }: { report: KpiReport; t: (text: string) => string }) {
   return (
     <Card>
-      <h2 className="font-display text-2xl font-semibold text-ink">Funnel</h2>
+      <h2 className="font-display text-2xl font-semibold text-ink">{t("Funnel")}</h2>
       <p className="mt-1 text-xs text-ink/60">
-        Share of the requests created in this period that reached each stage.
+        {t("Share of the requests created in this period that reached each stage.")}
       </p>
       <ol className="mt-4 grid gap-3">
         {report.funnel.map((step) => (
@@ -147,19 +150,27 @@ function Funnel({ report }: { report: KpiReport }) {
   );
 }
 
-function Breakdown({ title, rows }: { title: string; rows: KpiReport["breakdowns"][Dimension] }) {
+function Breakdown({
+  title,
+  rows,
+  t,
+}: {
+  title: string;
+  rows: KpiReport["breakdowns"][Dimension];
+  t: (text: string) => string;
+}) {
   return (
     <Card>
       <h2 className="font-display text-xl font-semibold text-ink">{title}</h2>
       {rows.length === 0 ? (
-        <p className="mt-3 text-sm text-ink/60">No requests in this period.</p>
+        <p className="mt-3 text-sm text-ink/60">{t("No requests in this period.")}</p>
       ) : (
         <table className="mt-3 w-full text-left text-sm">
           <thead className="text-xs text-ink/60">
             <tr>
-              <th className="py-1.5 pr-3 font-semibold">Value</th>
-              <th className="py-1.5 pr-3 font-semibold">Requests</th>
-              <th className="py-1.5 font-semibold">Converted</th>
+              <th className="py-1.5 pr-3 font-semibold">{t("Value")}</th>
+              <th className="py-1.5 pr-3 font-semibold">{t("Requests")}</th>
+              <th className="py-1.5 font-semibold">{t("Converted")}</th>
             </tr>
           </thead>
           <tbody>
@@ -194,13 +205,14 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getT();
   await requireSession("kpi.read");
   if (!adminDatabaseConfigured()) {
     return (
       <>
-        <PageHeader title="KPIs" description="Operational numbers from real records." />
-        <EmptyState title="Database not configured">
-          Set DATABASE_URL (or ADMIN_DATABASE_URL) to see KPIs here.
+        <PageHeader title={t("KPIs")} description={t("Operational numbers from real records.")} />
+        <EmptyState title={t("Database not configured")}>
+          {t("Set DATABASE_URL (or ADMIN_DATABASE_URL) to see KPIs here.")}
         </EmptyState>
       </>
     );
@@ -215,12 +227,14 @@ export default async function Page({
   return (
     <>
       <PageHeader
-        title="KPIs"
-        description="Operational numbers from real records. Dates are UTC; every number is defined at the bottom of this page."
+        title={t("KPIs")}
+        description={t(
+          "Operational numbers from real records. Dates are UTC; every number is defined at the bottom of this page.",
+        )}
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <nav aria-label="Period" className="flex flex-wrap gap-2">
+        <nav aria-label={t("Period")} className="flex flex-wrap gap-2">
           {RANGES.map((range) => (
             <Link
               key={range}
@@ -228,11 +242,11 @@ export default async function Page({
               aria-current={query.range === range ? "page" : undefined}
               className={chip(query.range === range)}
             >
-              {RANGE_LABEL[range]}
+              {t(RANGE_LABEL[range])}
             </Link>
           ))}
         </nav>
-        <nav aria-label="Group by" className="flex flex-wrap gap-2">
+        <nav aria-label={t("Group by")} className="flex flex-wrap gap-2">
           {GROUPS.map((group) => (
             <Link
               key={group}
@@ -240,61 +254,72 @@ export default async function Page({
               aria-current={query.group === group ? "page" : undefined}
               className={chip(query.group === group)}
             >
-              {GROUP_LABEL[group]}
+              {t(GROUP_LABEL[group])}
             </Link>
           ))}
         </nav>
       </div>
 
-      <section aria-label="Summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Requests" value={String(report.total)} note={RANGE_LABEL[query.range]} />
+      <section aria-label={t("Summary")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
-          label="Conversion rate"
-          value={formatPercent(report.conversionRate)}
-          note={`${report.converted} of ${report.total} reached Converted`}
+          label={t("Requests")}
+          value={String(report.total)}
+          note={t(RANGE_LABEL[query.range])}
         />
         <Stat
-          label="Median response time"
+          label={t("Conversion rate")}
+          value={formatPercent(report.conversionRate)}
+          note={t("{converted} of {total} reached Converted")
+            .replace("{converted}", String(report.converted))
+            .replace("{total}", String(report.total))}
+        />
+        <Stat
+          label={t("Median response time")}
           value={formatDuration(report.response.medianSeconds)}
           note={
             report.response.answered > 0
-              ? `${report.response.answered} answered, ${report.response.unanswered} not yet`
-              : "No answered requests in this period"
+              ? t("{answered} answered, {unanswered} not yet")
+                  .replace("{answered}", String(report.response.answered))
+                  .replace("{unanswered}", String(report.response.unanswered))
+              : t("No answered requests in this period")
           }
         />
         <Stat
-          label="Waiting now"
+          label={t("Waiting now")}
           value={String(report.waiting.count)}
           note={
             report.waiting.oldestAt
-              ? `Oldest since ${date.format(new Date(report.waiting.oldestAt))}`
-              : "Nobody is waiting"
+              ? t("Oldest since {date}").replace(
+                  "{date}",
+                  date.format(new Date(report.waiting.oldestAt)),
+                )
+              : t("Nobody is waiting")
           }
         />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <Trend report={report} />
-        <Funnel report={report} />
+        <Trend report={report} t={t} />
+        <Funnel report={report} t={t} />
       </div>
 
       <Card className="mt-6">
-        <h2 className="font-display text-2xl font-semibold text-ink">Response time</h2>
+        <h2 className="font-display text-2xl font-semibold text-ink">{t("Response time")}</h2>
         <dl className="mt-3 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-ink/60">Median</dt>
+            <dt className="text-ink/60">{t("Median")}</dt>
             <dd className="font-semibold text-ink">
               {formatDuration(report.response.medianSeconds)}
             </dd>
           </div>
           <div>
-            <dt className="text-ink/60">Average</dt>
+            <dt className="text-ink/60">{t("Average")}</dt>
             <dd className="font-semibold text-ink">
               {formatDuration(report.response.averageSeconds)}
             </dd>
           </div>
           <div>
-            <dt className="text-ink/60">Answered within 24 hours</dt>
+            <dt className="text-ink/60">{t("Answered within 24 hours")}</dt>
             <dd className="font-semibold text-ink">
               {formatPercent(report.response.within24hShare)}
             </dd>
@@ -304,19 +329,24 @@ export default async function Page({
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {BREAKDOWNS.map((b) => (
-          <Breakdown key={b.dimension} title={b.title} rows={report.breakdowns[b.dimension]} />
+          <Breakdown
+            key={b.dimension}
+            title={t(b.title)}
+            rows={report.breakdowns[b.dimension]}
+            t={t}
+          />
         ))}
       </div>
 
       <Card className="mt-6">
         <h2 className="font-display text-2xl font-semibold text-ink">
-          How these numbers are calculated
+          {t("How these numbers are calculated")}
         </h2>
         <dl className="mt-3 grid gap-4 text-sm">
           {DEFINITIONS.map((d) => (
             <div key={d.term}>
-              <dt className="font-semibold text-ink">{d.term}</dt>
-              <dd className="mt-0.5 max-w-3xl text-ink/70">{d.text}</dd>
+              <dt className="font-semibold text-ink">{t(d.term)}</dt>
+              <dd className="mt-0.5 max-w-3xl text-ink/70">{t(d.text)}</dd>
             </div>
           ))}
         </dl>

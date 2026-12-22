@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/admin/auth/session";
+import { getT } from "@/admin/i18n/server";
 import { can } from "@/admin/auth/permissions";
 import { adminDatabaseConfigured } from "@/admin/db/sql";
 import {
@@ -35,13 +36,14 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getT();
   const { role } = await requireSession("leads.manage");
   if (!adminDatabaseConfigured()) {
     return (
       <>
-        <PageHeader title="Leads" description="Requests from the trip planner." />
-        <EmptyState title="Database not configured">
-          Set DATABASE_URL (or ADMIN_DATABASE_URL) to see leads here.
+        <PageHeader title={t("Leads")} description={t("Requests from the trip planner.")} />
+        <EmptyState title={t("Database not configured")}>
+          {t("Set DATABASE_URL (or ADMIN_DATABASE_URL) to see leads here.")}
         </EmptyState>
       </>
     );
@@ -61,18 +63,18 @@ export default async function Page({
   return (
     <>
       <PageHeader
-        title="Leads"
-        description="Requests from the trip planner. Personal data: only open what you need."
+        title={t("Leads")}
+        description={t("Requests from the trip planner. Personal data: only open what you need.")}
         actions={
           can(role, "leads.export") ? (
             <a href={exportHref} className={buttonClass("ghost")}>
-              Export CSV
+              {t("Export CSV")}
             </a>
           ) : undefined
         }
       />
 
-      <nav aria-label="Filter by status" className="mb-5 flex flex-wrap gap-2">
+      <nav aria-label={t("Filter by status")} className="mb-5 flex flex-wrap gap-2">
         {[
           { key: "", label: "All", n: allTotal },
           ...LEAD_STATUSES.map((s) => ({
@@ -98,7 +100,7 @@ export default async function Page({
                 active ? "border-ink bg-ink text-sand" : "border-ink/25 bg-white text-ink"
               }`}
             >
-              {item.label}
+              {t(item.label)}
               <span className="text-xs opacity-70">{item.n}</span>
             </Link>
           );
@@ -112,7 +114,7 @@ export default async function Page({
               : "border-amber-400 bg-amber-50 text-amber-900"
           }`}
         >
-          Follow-up due
+          {t("Follow-up due")}
           <span className="text-xs opacity-70">{counts.due}</span>
         </Link>
       </nav>
@@ -126,24 +128,24 @@ export default async function Page({
         {filter.status && <input type="hidden" name="status" value={filter.status} />}
         {filter.due && <input type="hidden" name="due" value="1" />}
         <label className="grid gap-1 text-xs font-semibold text-ink/70">
-          Search
+          {t("Search")}
           <input
             name="q"
             defaultValue={filter.q}
-            placeholder="Name, email or reference"
+            placeholder={t("Name, email or reference")}
             className={`${input} w-64`}
           />
         </label>
         <label className="grid gap-1 text-xs font-semibold text-ink/70">
-          Language
+          {t("Language")}
           <select name="locale" defaultValue={filter.locale ?? ""} className={input}>
-            <option value="">All</option>
+            <option value="">{t("All")}</option>
             <option value="en">English</option>
             <option value="de">German</option>
           </select>
         </label>
         <label className="grid gap-1 text-xs font-semibold text-ink/70">
-          Country
+          {t("Country")}
           <input
             name="country"
             defaultValue={filter.country ?? ""}
@@ -153,11 +155,11 @@ export default async function Page({
           />
         </label>
         <label className="grid gap-1 text-xs font-semibold text-ink/70">
-          Trip slug
+          {t("Trip slug")}
           <input name="trip" defaultValue={filter.trip ?? ""} className={`${input} w-48`} />
         </label>
         <button type="submit" className={buttonClass()}>
-          Filter
+          {t("Filter")}
         </button>
         {(filter.q || filter.locale || filter.country || filter.trip) && (
           <Link
@@ -167,25 +169,27 @@ export default async function Page({
             )}
             className="text-sm underline"
           >
-            Clear
+            {t("Clear")}
           </Link>
         )}
       </form>
 
       {items.length === 0 ? (
-        <EmptyState title="No leads match">
-          {allTotal === 0 ? "New requests from the planner appear here." : "Try fewer filters."}
+        <EmptyState title={t("No leads match")}>
+          {allTotal === 0
+            ? t("New requests from the planner appear here.")
+            : t("Try fewer filters.")}
         </EmptyState>
       ) : (
         <Card className="overflow-x-auto p-0 sm:p-0">
           <table className="w-full min-w-[56rem] text-left text-sm">
             <thead className="border-b border-ink/10 text-xs tracking-wide text-ink/60 uppercase">
               <tr>
-                <th className="px-4 py-3">Received</th>
-                <th className="px-4 py-3">Traveler</th>
-                <th className="px-4 py-3">Trip</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Follow-up</th>
+                <th className="px-4 py-3">{t("Received")}</th>
+                <th className="px-4 py-3">{t("Traveler")}</th>
+                <th className="px-4 py-3">{t("Trip")}</th>
+                <th className="px-4 py-3">{t("Status")}</th>
+                <th className="px-4 py-3">{t("Follow-up")}</th>
               </tr>
             </thead>
             <tbody>
@@ -211,7 +215,7 @@ export default async function Page({
                     </td>
                     <td className="px-4 py-3">
                       {lead.tripTitle ?? lead.tripSlug ?? (
-                        <span className="text-ink/45">General request</span>
+                        <span className="text-ink/45">{t("General request")}</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -238,10 +242,10 @@ export default async function Page({
       )}
 
       {pages > 1 && (
-        <nav aria-label="Pages" className="mt-5 flex items-center justify-between text-sm">
+        <nav aria-label={t("Pages")} className="mt-5 flex items-center justify-between text-sm">
           {filter.page > 1 ? (
             <Link href={link({ page: String(filter.page - 1) })} className={buttonClass("ghost")}>
-              Previous
+              {t("Previous")}
             </Link>
           ) : (
             <span />
@@ -251,7 +255,7 @@ export default async function Page({
           </span>
           {filter.page < pages ? (
             <Link href={link({ page: String(filter.page + 1) })} className={buttonClass("ghost")}>
-              Next
+              {t("Next")}
             </Link>
           ) : (
             <span />

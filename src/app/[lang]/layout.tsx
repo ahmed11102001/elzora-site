@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     openGraph: {
       siteName,
       type: "website",
-      locale: locale === "de" ? "de_DE" : "en_GB",
+      locale: locale === "de" ? "de_DE" : locale === "es" ? "es_ES" : "en_GB",
       title: dict.meta.title,
       description: dict.meta.description,
     },
@@ -61,7 +61,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   // every page down: the switcher then falls back to the trips list.
   const tripSlugs: TripSlugMap = await getTripSlugMap().catch((error: unknown) => {
     console.error("trip slug map failed", error instanceof Error ? error.message : error);
-    return { en: {}, de: {} };
+    return { en: {}, de: {}, es: {} };
   });
 
   return (
