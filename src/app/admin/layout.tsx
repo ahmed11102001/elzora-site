@@ -14,6 +14,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+// <html lang dir> depends on the language cookie, so this layout cannot be prerendered into a static
+// shell. The dashboard is private and dynamic anyway: let it block. This is a second root layout, so the
+// public site keeps its static-shell validation.
+export const instant = false;
+
 export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getAdminLang();
   return (
