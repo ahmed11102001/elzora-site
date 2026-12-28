@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/client";
 import { createClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -34,12 +35,12 @@ const noEnter = (e: React.KeyboardEvent) => {
 };
 
 export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, upload }: Props) {
+  const tr = useT();
   const fileRef = useRef<HTMLInputElement>(null);
   const listRef = useRef(list);
   useEffect(() => {
     listRef.current = list;
   }, [list]);
-  const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [messages, setMessages] = useState<string[]>([]);
   const [showLibrary, setShowLibrary] = useState(false);
@@ -64,7 +65,7 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
     const notes: string[] = [];
     for (const file of files) {
       if (listRef.current.length >= MAX) {
-        notes.push(`A trip holds up to ${MAX} photos. The rest were skipped.`);
+        notes.push(tr("A trip holds up to {max} photos. The rest were skipped.", { max: MAX }));
         break;
       }
       setBusy(file.name);
@@ -82,7 +83,7 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
         const { error } = await client.storage
           .from(prepared.bucket)
           .uploadToSignedUrl(prepared.path, prepared.token, file, { contentType: file.type });
-        if (error) throw new Error("The upload to storage failed. Try again.");
+        if (error) throw new Error(tr("The upload to storage failed. Try again."));
         const alt = titles.en.trim() || "Trip photo";
         const finished = await finishUpload({
           id: prepared.id,
@@ -93,13 +94,12 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
           altDe: titles.de.trim() || alt,
           credit: "",
           source: "",
-          licenseConfirmed: true,
         });
         if (!finished.ok) throw new Error(finished.error);
         onLibraryAdd(finished.photo);
         commit([...listRef.current, refOf(finished.photo)]);
       } catch (e) {
-        notes.push(`${file.name}: ${e instanceof Error ? e.message : "the upload failed."}`);
+        notes.push(`${file.name}: ${e instanceof Error ? e.message : tr("the upload failed.")}`);
       }
     }
     setBusy(null);
@@ -131,23 +131,20 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
             if (!e.dataTransfer.files.length) return;
             e.preventDefault();
             setOver(false);
-            if (rights) void uploadFiles([...e.dataTransfer.files]);
-            else setMessages(["Tick “I have the right to use these photos” first."]);
+            void uploadFiles([...e.dataTransfer.files]);
           }}
           className={cn(
             "grid gap-3 rounded-2xl border-2 border-dashed p-5 text-center transition-colors",
             over ? "border-gold bg-gold/10" : "border-ink/20 bg-ink/[0.02]",
           )}
         >
-          <p className="font-semibold">Drop photos here, or choose several at once</p>
+          <p className="font-semibold">{tr("Drop photos here, or choose several at once")}</p>
           <p className="text-xs text-ink/60">
-            JPEG, PNG, WebP or AVIF, at least {UPLOAD_LIMITS.minWidth} px wide, up to{" "}
-            {UPLOAD_LIMITS.maxBytes / 1024 / 1024} MB each. Sizes are made automatically.
+            {tr(
+              "JPEG, PNG, WebP or AVIF, at least {min}px wide, up to {max} MB each. Sizes are made automatically.",
+              { min: UPLOAD_LIMITS.minWidth, max: UPLOAD_LIMITS.maxBytes / 1024 / 1024 },
+            )}
           </p>
-          <label className="mx-auto flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={rights} onChange={(e) => setRights(e.target.checked)} />
-            I have the right to use these photos
-          </label>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <input
               ref={fileRef}
@@ -156,17 +153,17 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
               multiple
               accept={UPLOAD_LIMITS.mimeTypes.join(",")}
               className="sr-only"
-              disabled={!rights || busy !== null}
+              disabled={busy !== null}
               onChange={(e) => void uploadFiles([...(e.target.files ?? [])])}
             />
             <label
               htmlFor="trip-photo-files"
               className={cn(
                 buttonClass("primary"),
-                (!rights || busy !== null) && "pointer-events-none opacity-50",
+                busy !== null && "pointer-events-none opacity-50",
               )}
             >
-              {busy ? `Uploading ${busy}…` : "Choose photos"}
+              {busy ? tr("Uploading {name}…", { name: busy }) : tr("Choose photos")}
             </label>
             <button
               type="button"
@@ -174,15 +171,16 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
               onClick={() => setShowLibrary((v) => !v)}
               aria-expanded={showLibrary}
             >
-              From earlier photos ({available.length})
+              {tr("From earlier photos ({n})", { n: available.length })}
             </button>
           </div>
         </div>
       ) : (
         <div className="grid gap-2 rounded-xl border border-ink/15 bg-ink/[0.03] p-4 text-sm text-ink/70">
           <p>
-            Uploading is not set up yet (it needs <code>SUPABASE_SERVICE_ROLE_KEY</code> and the
-            database connection). You can still choose from the photos below.
+            {tr(
+              "Uploading is not set up yet (it needs SUPABASE_SERVICE_ROLE_KEY and the database connection). You can still choose from the photos below.",
+            )}
           </p>
           <div>
             <button
@@ -191,7 +189,7 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
               onClick={() => setShowLibrary((v) => !v)}
               aria-expanded={showLibrary}
             >
-              Choose from the library ({available.length})
+              {tr("Choose from the library ({n})", { n: available.length })}
             </button>
           </div>
         </div>
@@ -208,14 +206,14 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
       {showLibrary && (
         <div className="grid gap-3 rounded-xl border border-ink/15 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-semibold">Click a photo to add it to this trip</p>
+            <p className="text-sm font-semibold">{tr("Click a photo to add it to this trip")}</p>
             <Link href="/media" target="_blank" className="text-xs font-semibold underline">
-              Manage the library (crop, replace, delete) ↗
+              {tr("Manage the library (crop, replace, delete) ↗")}
             </Link>
           </div>
           {available.length === 0 ? (
             <p className="text-sm text-ink/60">
-              Every photo in the library is already on this trip.
+              {tr("Every photo in the library is already on this trip.")}
             </p>
           ) : (
             <ul className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4 lg:grid-cols-6">
@@ -235,11 +233,6 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
                       loading="lazy"
                       className="size-full object-cover transition-transform group-hover:scale-105"
                     />
-                    {!photo.licensed && (
-                      <span className="absolute start-1 top-1 rounded bg-amber-100 px-1.5 text-[0.6rem] font-semibold text-amber-900">
-                        licence?
-                      </span>
-                    )}
                   </button>
                 </li>
               ))}
@@ -250,12 +243,12 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
 
       {list.length === 0 ? (
         <p className="text-sm text-ink/60">
-          No photos yet. The first one you add becomes the main image.
+          {tr("No photos yet. The first one you add becomes the main image.")}
         </p>
       ) : (
         <>
           <p className="text-xs text-ink/60">
-            Drag to reorder. The first photo is the main image shown on the trip card.
+            {tr("Drag to reorder. The first photo is the main image shown on the trip card.")}
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {list.map((photo, index) => (
@@ -292,7 +285,7 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
                   />
                   {index === 0 && (
                     <span className="absolute start-1.5 top-1.5 rounded bg-gold px-2 py-0.5 text-xs font-bold text-ink">
-                      Main
+                      {tr("Main")}
                     </span>
                   )}
                 </div>
@@ -301,7 +294,7 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
                     type="button"
                     className={cn(buttonClass("ghost"), "min-h-9 px-2 text-xs")}
                     disabled={index === 0}
-                    aria-label={`Move photo ${index + 1} earlier`}
+                    aria-label={tr("Move photo {n} earlier", { n: index + 1 })}
                     onClick={() => commit(moveItem(list, index, index - 1))}
                   >
                     ←
@@ -310,7 +303,7 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
                     type="button"
                     className={cn(buttonClass("ghost"), "min-h-9 px-2 text-xs")}
                     disabled={index === list.length - 1}
-                    aria-label={`Move photo ${index + 1} later`}
+                    aria-label={tr("Move photo {n} later", { n: index + 1 })}
                     onClick={() => commit(moveItem(list, index, index + 1))}
                   >
                     →
@@ -321,7 +314,7 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
                       className={cn(buttonClass("ghost"), "min-h-9 px-2 text-xs")}
                       onClick={() => commit(moveItem(list, index, 0))}
                     >
-                      Make main
+                      {tr("Make main")}
                     </button>
                   )}
                   <button
@@ -330,33 +323,33 @@ export function PhotoManager({ library, onLibraryAdd, list, onChange, titles, up
                     aria-expanded={openAlt === index}
                     onClick={() => setOpenAlt(openAlt === index ? null : index)}
                   >
-                    Details
+                    {tr("Details")}
                   </button>
                   <button
                     type="button"
                     className={cn(buttonClass("ghost"), "min-h-9 px-2 text-xs text-red-700")}
-                    aria-label={`Remove photo ${index + 1}`}
+                    aria-label={tr("Remove photo {n}", { n: index + 1 })}
                     onClick={() => {
                       setOpenAlt(null);
                       commit(list.filter((_, i) => i !== index));
                     }}
                   >
-                    Remove
+                    {tr("Remove")}
                   </button>
                 </div>
                 {openAlt === index && (
                   <div className="grid gap-2">
                     <InputField
                       id={`photo-${index}-alt-en`}
-                      label="Alt text (English)"
-                      hint="Describes the photo. Empty = the trip title."
+                      label={tr("Alt text (English)")}
+                      hint={tr("Describes the photo. Empty = the trip title.")}
                       value={photo.alt.en}
                       maxLength={LIMITS.alt}
                       onChange={(e) => patchAlt(index, "en", e.target.value)}
                     />
                     <InputField
                       id={`photo-${index}-alt-de`}
-                      label="Alt text (German)"
+                      label={tr("Alt text (German)")}
                       value={photo.alt.de}
                       maxLength={LIMITS.alt}
                       onChange={(e) => patchAlt(index, "de", e.target.value)}

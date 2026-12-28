@@ -1,5 +1,5 @@
 // Arabic wording of the dashboard. The key is the English text exactly as written in the code; {name} marks a
-// value filled in at run time. ar.test.ts fails when a t("â€¦") text has no entry here, so nothing is left
+// value filled in at run time. ar.test.ts fails when a t("…") text has no entry here, so nothing is left
 // half translated by accident.
 export const AR: Record<string, string> = {
   // Shell and navigation
@@ -8,7 +8,6 @@ export const AR: Record<string, string> = {
   Trips: "الرحلات",
   Leads: "طلبات العملاء",
   KPIs: "المؤشرات",
-  Settings: "الإعدادات",
   Menu: "القائمة",
   Close: "إغلاق",
   "Sign out": "تسجيل الخروج",
@@ -17,8 +16,6 @@ export const AR: Record<string, string> = {
   Unknown: "غير معروف",
 
   // Overview
-  "Signed in as {email} ({role}). This is the operations dashboard: trips, leads and KPIs. The website itself is not edited here.":
-    "تم تسجيل الدخول باسم {email} ({role}). هذه لوحة التشغيل: الرحلات وطلبات العملاء والمؤشرات. الموقع نفسه لا يُعدَّل من هنا.",
   "System status": "حالة النظام",
   "Sign-in (Supabase Auth)": "تسجيل الدخول (Supabase Auth)",
   Connected: "متصل",
@@ -34,17 +31,8 @@ export const AR: Record<string, string> = {
   OK: "سليم",
   Check: "راجع",
   "Trips by status": "الرحلات حسب الحالة",
-  "What is coming": "القادم",
-  "Create and edit trips in English and German, with itinerary and photos, then preview and publish.":
-    "أنشئ الرحلات وعدّلها بالإنجليزية والألمانية مع البرنامج والصور، ثم عاينها وانشرها.",
   "Open trips": "افتح الرحلات",
-  "Leads and KPIs": "طلبات العملاء والمؤشرات",
-  "Follow up requests from the trip planner and read the numbers (milestones 7.5 and 7.7).":
-    "تابع الطلبات القادمة من مخطط الرحلة واقرأ الأرقام (المرحلتان 7.5 و7.7).",
 
-  // Settings
-  "Your account. Team management arrives with the Admin role.":
-    "حسابك. إدارة الفريق تأتي مع دور المشرف.",
   "E-mail": "البريد الإلكتروني",
   Role: "الدور",
   On: "مُفعّل",
@@ -63,8 +51,6 @@ export const AR: Record<string, string> = {
   "Create and manage trips. Each language has its own content, slug and status.":
     "أنشئ الرحلات وأدرها. لكل لغة محتواها ورابطها وحالتها.",
   "New trip": "رحلة جديدة",
-  "Preview storage: trips are kept in the serverâ€™s memory until the database step (7.4C).":
-    "تخزين تجريبي: الرحلات محفوظة في ذاكرة الخادم إلى أن تصل خطوة قاعدة البيانات (7.4C).",
   "Filter by status": "تصفية حسب الحالة",
   Search: "بحث",
   "Title or slug": "العنوان أو الرابط",
@@ -101,7 +87,7 @@ export const AR: Record<string, string> = {
 
   // Home slots
   "Home page": "الصفحة الرئيسية",
-  "Choose the {n} trips shown in â€œFeatured tripsâ€ on the home page, in this order. A trip only appears once it is published in the visitorâ€™s language. An empty slot is filled with the next trip of the list.":
+  "Choose the {n} trips shown in “Featured trips” on the home page, in this order. A trip only appears once it is published in the visitor’s language. An empty slot is filled with the next trip of the list.":
     "اختر الرحلات الـ {n} التي تظهر في «رحلات مميزة» بالصفحة الرئيسية بهذا الترتيب. لا تظهر الرحلة إلا بعد نشرها بلغة الزائر. الخانة الفارغة تُملأ تلقائياً بالرحلة التالية في القائمة.",
   "Slot {n}": "الخانة {n}",
   "Automatic (next trip of the list)": "تلقائي (الرحلة التالية في القائمة)",
@@ -261,4 +247,240 @@ export const AR: Record<string, string> = {
   day: "يوم",
   week: "أسبوع",
   month: "شهر",
+
+  // Trip editor, photos, chips and publishing panel.
+  English: "الإنجليزية",
+  German: "الألمانية",
+  "Under €1,000": "أقل من 1,000 €",
+  "€4,000 and more": "4,000 € فأكثر",
+  None: "بدون",
+  "Choose a photo…": "اختر صورة…",
+  "Short description": "وصف قصير",
+  "Shown on the trip card and at the top of the trip page.":
+    "يظهر على كارت الرحلة وفي أعلى صفحتها.",
+  Subtitle: "العنوان الفرعي",
+  "Long description": "الوصف الكامل",
+  Highlights: "أبرز النقاط",
+  "One per line.": "كل نقطة في سطر.",
+  Included: "يشمل",
+  "One per line. Leave empty until the real program is confirmed.":
+    "كل بند في سطر. اتركه فارغًا حتى يتأكد البرنامج.",
+  "Not included": "لا يشمل",
+  "Price note": "ملاحظة على السعر",
+  "For example “per person, based on two travelers”. Only with a confirmed price.":
+    "مثال: «للفرد، على أساس مسافرين». مع سعر مؤكد فقط.",
+  "Copy day structure from English": "انسخ ترتيب الأيام من الإنجليزية",
+  "Match the duration": "طابق المدة",
+  "Drag to reorder the day": "اسحب لترتيب اليوم",
+  Title: "العنوان",
+  Description: "الوصف",
+  "Day highlights (optional)": "أبرز نقاط اليوم (اختياري)",
+  "Move up": "لأعلى",
+  "Move down": "لأسفل",
+  "Remove day": "احذف اليوم",
+  "Duplicate day": "كرر اليوم",
+  "Add day": "أضف يومًا",
+  "URL slug": "رابط الصفحة",
+  "This page is live, so the slug is locked.": "الصفحة منشورة، لذلك الرابط مقفول.",
+  "Changing the slug of a live page creates a redirect.":
+    "تغيير رابط صفحة منشورة ينشئ تحويلًا تلقائيًا.",
+  "Change the slug anyway (visitors are redirected)": "غيّر الرابط رغم ذلك (سيتم تحويل الزوار)",
+  "SEO title": "عنوان محركات البحث",
+  "Left empty, it is made from the title when you save.":
+    "لو تركته فارغًا يُنشأ من العنوان عند الحفظ.",
+  "SEO description": "وصف محركات البحث",
+  "Left empty, it is made from the summary when you save.":
+    "لو تركته فارغًا يُنشأ من الوصف القصير عند الحفظ.",
+  "Title length": "طول العنوان",
+  "Description length": "طول الوصف",
+  "(guidance only, it never blocks saving)": "(إرشاد فقط، لا يمنع الحفظ)",
+  "Social sharing image (Open Graph)": "صورة المشاركة على السوشيال",
+  "Canonical address override": "رابط أساسي بديل",
+  "Almost always empty. Only for a page whose content lives on another address.":
+    "غالبًا فارغ. فقط لو محتوى الصفحة موجود على رابط آخر.",
+  "Hide this page from search engines (noindex)": "أخفِ الصفحة عن محركات البحث",
+  "Search result preview": "شكل نتيجة البحث",
+  "Page title": "عنوان الصفحة",
+  "The description search engines may show.": "الوصف الذي قد تعرضه محركات البحث.",
+  "Remove German version": "احذف النسخة الألمانية",
+  "German status": "حالة الألمانية",
+  "Not saved yet": "لم تُحفظ بعد",
+  "Live. Changes go live when you save.": "منشورة. التعديلات تظهر عند الحفظ.",
+  "Still missing in German:": "الناقص في الألمانية:",
+  "The German version is ready to publish.": "النسخة الألمانية جاهزة للنشر.",
+  "Publish the German version? It goes live on the public site now.":
+    "نشر النسخة الألمانية؟ ستظهر على الموقع الآن.",
+  "Publish German": "انشر الألمانية",
+  "No days found. Start each day on its own line with “Day 1”, or separate days with a blank line.":
+    "لم نجد أيامًا. ابدأ كل يوم في سطر بـ «Day 1»، أو افصل الأيام بسطر فارغ.",
+  "Replace the days you already wrote?": "استبدال الأيام التي كتبتها؟",
+  "Places on the trip": "أماكن الرحلة",
+  Photos: "الصور",
+  "The first photo is the main image.": "أول صورة هي الرئيسية.",
+  "The basics": "الأساسيات",
+  Days: "عدد الأيام",
+  "Price from (EUR)": "السعر يبدأ من (يورو)",
+  "Shown as “from €…” on the trip card.": "يظهر على الكارت «ابتداءً من».",
+  "More details (optional): subtitle, long text, highlights, what is included":
+    "تفاصيل إضافية (اختياري): عنوان فرعي، وصف كامل، أبرز النقاط، ما يشمله السعر",
+  "Budget category": "فئة الميزانية",
+  "Not set": "غير محدد",
+  "Flexible duration": "مدة مرنة",
+  "The program may have a different number of days than the duration above.":
+    "يمكن أن يختلف عدد أيام البرنامج عن المدة أعلاه.",
+  Program: "البرنامج",
+  "Optional. Day by day, if you have it.": "اختياري. يومًا بيوم لو متاح.",
+  "Paste the whole program and split it into days": "الصق البرنامج كله وقسّمه إلى أيام",
+  "Program text": "نص البرنامج",
+  "Start each day with “Day 1: Title”. Without “Day” lines, separate the days with a blank line.":
+    "ابدأ كل يوم بـ «Day 1: العنوان». أو افصل بين الأيام بسطر فارغ.",
+  "Split into days": "قسّم إلى أيام",
+  "German version": "النسخة الألمانية",
+  "Optional.": "اختياري.",
+  "Closed until you need it.": "مقفولة إلى أن تحتاجها.",
+  "Empty German fields are filled with the English text, to translate.":
+    "الخانات الألمانية الفارغة تُملأ بالنص الإنجليزي لترجمته.",
+  "Copy English as a starting point": "انسخ الإنجليزية كبداية",
+  Advanced: "متقدم",
+  "Web address, search appearance and sharing image. Filled in for you.":
+    "الرابط وظهور البحث وصورة المشاركة. تُملأ تلقائيًا.",
+  "Not added": "غير مضافة",
+  "Trip card preview": "معاينة كارت الرحلة",
+  "How the card looks": "شكل الكارت",
+  "No photo yet": "لا توجد صورة بعد",
+  "Trip title": "عنوان الرحلة",
+  "The short description.": "الوصف القصير.",
+  Publish: "انشر",
+  "Submit for review": "أرسل للمراجعة",
+  "Trips are not being saved permanently: the database is not connected.":
+    "الرحلات لا تُحفظ بشكل دائم: قاعدة البيانات غير متصلة.",
+  "Unsaved changes from an earlier session were found in this browser.":
+    "وجدنا تعديلات غير محفوظة من جلسة سابقة في هذا المتصفح.",
+  "Restore them": "استرجعها",
+  Discard: "تجاهلها",
+  Live: "منشورة",
+  "Ready to publish": "جاهزة للنشر",
+  "Still missing:": "الناقص:",
+  "Unsaved changes": "تعديلات غير محفوظة",
+  "All changes saved": "كل التعديلات محفوظة",
+  "Preview shows the last saved version": "المعاينة تعرض آخر نسخة محفوظة",
+  "Save first": "احفظ أولًا",
+  "Save draft": "احفظ مسودة",
+  Save: "احفظ",
+  "Fill in the missing items first": "أكمل الناقص أولًا",
+  "Publish the English version? It goes live on the public site now.":
+    "نشر النسخة الإنجليزية؟ ستظهر على الموقع الآن.",
+  "The upload to storage failed. Try again.": "فشل رفع الصورة. حاول مرة أخرى.",
+  "the upload failed.": "فشل الرفع.",
+  "Tick “I have the right to use these photos” first.": "علّم أولًا على «لدي حق استخدام هذه الصور».",
+  "Drop photos here, or choose several at once": "اسحب الصور هنا أو اختر عدة صور مرة واحدة",
+  "I have the right to use these photos": "لدي حق استخدام هذه الصور",
+  "Choose photos": "اختر صورًا",
+  "Click a photo to add it to this trip": "اضغط على صورة لإضافتها للرحلة",
+  "Manage the library (crop, replace, delete) ↗": "إدارة المكتبة (قص، استبدال، حذف) ↗",
+  "Every photo in the library is already on this trip.": "كل صور المكتبة مضافة لهذه الرحلة.",
+  "No photos yet. The first one you add becomes the main image.":
+    "لا توجد صور بعد. أول صورة تضيفها تصبح الرئيسية.",
+  "Drag to reorder. The first photo is the main image shown on the trip card.":
+    "اسحب للترتيب. أول صورة هي التي تظهر على الكارت.",
+  Main: "الرئيسية",
+  "Make main": "اجعلها رئيسية",
+  Details: "التفاصيل",
+  Remove: "احذف",
+  "Alt text (English)": "وصف الصورة (إنجليزي)",
+  "Describes the photo. Empty = the trip title.": "وصف لما في الصورة. لو فارغ يُستخدم عنوان الرحلة.",
+  "Alt text (German)": "وصف الصورة (ألماني)",
+  "Trip chips": "شيبس الرحلة",
+  "Type a chip, e.g. Honeymoon": "اكتب شيب، مثل Honeymoon",
+  Add: "أضف",
+  "Press Enter to add. A new chip appears on the website, in both languages, once a trip with it is published.":
+    "اضغط Enter للإضافة. الشيب الجديد يظهر على الموقع (بنفس النص في كل اللغات) بعد نشر رحلة به.",
+  "Status and checklist": "الحالة وقائمة المراجعة",
+  "Each language has its own status. This list reflects the saved version of the trip.":
+    "لكل لغة حالتها. القائمة تعكس النسخة المحفوظة.",
+  "No translation yet, so this language is not public.":
+    "لا توجد ترجمة بعد، فهذه اللغة غير منشورة.",
+  "Return to draft": "أرجعها مسودة",
+  Unpublish: "ألغِ النشر",
+  "Needed before review": "مطلوب قبل المراجعة",
+  "Needed before publishing": "مطلوب قبل النشر",
+  "Everything needed to publish is in place.": "كل المطلوب للنشر موجود.",
+  "Worth a look": "يستحق نظرة",
+  "Duplicate trip": "كرر الرحلة",
+  "Restore trip": "استرجع الرحلة",
+  "Archive this trip? It is hidden from the active list and can be restored.":
+    "أرشفة الرحلة؟ ستختفي من القائمة ويمكن استرجاعها.",
+  "Archive trip": "أرشف الرحلة",
+  "Delete this trip permanently? This cannot be undone.": "حذف الرحلة نهائيًا؟ لا يمكن التراجع.",
+  "Delete trip": "احذف الرحلة",
+  "A trip that has been published can only be archived, never deleted.":
+    "الرحلة التي سبق نشرها تُؤرشف فقط ولا تُحذف.",
+  "There is no {language} translation yet. The trip stays English-only until you add one and publish it.":
+    "لا توجد ترجمة {language} بعد. تبقى الرحلة بالإنجليزية فقط حتى تضيفها وتنشرها.",
+  "Add {language} translation": "أضف الترجمة {language}",
+  "Title ({language})": "العنوان ({language})",
+  "Day-by-day itinerary ({n} of {total})": "البرنامج اليومي ({n} من {total})",
+  "The duration is {total} days and this itinerary has {n}.":
+    "المدة {total} أيام والبرنامج فيه {n}.",
+  "Day {n}": "اليوم {n}",
+  "Search appearance ({language})": "الظهور في البحث ({language})",
+  "Public address: {path}. Each language has its own slug.":
+    "الرابط العام: {path}. لكل لغة رابطها.",
+  "{n} (aim for {min}–{max})": "{n} (الأفضل {min}–{max})",
+  "{n} days added. Check them below.": "تمت إضافة {n} أيام. راجعها بالأسفل.",
+  " · from €{price}": " · يبدأ من {price} €",
+  "{n} more": "{n} أخرى",
+  "A trip holds up to {max} photos. The rest were skipped.":
+    "الرحلة تتسع لـ {max} صورة كحد أقصى. تم تجاهل الباقي.",
+  "JPEG, PNG, WebP or AVIF, at least {min}px wide, up to {max} MB each. Sizes are made automatically.":
+    "JPEG أو PNG أو WebP أو AVIF، بعرض {min} بكسل على الأقل، وحتى {max} ميجا للصورة. المقاسات تُنشأ تلقائيًا.",
+  "Uploading {name}…": "جارٍ رفع {name}…",
+  "From earlier photos ({n})": "من صور سابقة ({n})",
+  "Choose from the library ({n})": "اختر من المكتبة ({n})",
+  "Uploading is not set up yet (it needs SUPABASE_SERVICE_ROLE_KEY and the database connection). You can still choose from the photos below.":
+    "الرفع غير مُعد (يحتاج SUPABASE_SERVICE_ROLE_KEY واتصال قاعدة البيانات). يمكنك الاختيار من الصور بالأسفل.",
+  "Move photo {n} earlier": "قدّم الصورة {n}",
+  "Move photo {n} later": "أخّر الصورة {n}",
+  "Remove photo {n}": "احذف الصورة {n}",
+  "Remove {name}": "احذف {name}",
+  "Publish the {language} version? It goes live on the public site now.":
+    "نشر النسخة {language}؟ ستظهر على الموقع الآن.",
+  "Unpublish the {language} version? It leaves the public site and goes back to draft.":
+    "إلغاء نشر النسخة {language}؟ ستختفي من الموقع وترجع مسودة.",
+  "Add the English version": "أضف النسخة الإنجليزية",
+  "Add the German version": "أضف النسخة الألمانية",
+  "Add a title": "أضف العنوان",
+  "Add a short description": "أضف وصفًا قصيرًا",
+  "Add a web address": "أضف رابط الصفحة",
+  "The web address needs lowercase letters, digits and hyphens":
+    "الرابط: حروف إنجليزية صغيرة وأرقام وشرطات",
+  "Add the “from” price": "أضف السعر «من»",
+  "Set the number of days": "حدد عدد الأيام",
+  "Pick at least one place": "اختر مكانًا واحدًا على الأقل",
+  "Add at least one photo": "أضف صورة واحدة على الأقل",
+  "Day {n} needs a title and a text": "اليوم {n} يحتاج عنوانًا ووصفًا",
+  "No day-by-day program yet": "لا يوجد برنامج يومي بعد",
+  "No chips yet (they power the filters on the trips page)":
+    "لا توجد شيبس بعد (تُستخدم في فلاتر صفحة الرحلات)",
+  "No long description": "لا يوجد وصف كامل",
+  "(German)": "(الألمانية)",
+  "Quick actions": "إجراءات سريعة",
+  "Customer requests": "طلبات العملاء",
+  "Dashboard trips on the website": "ظهور رحلات الداشبورد على الموقع",
+  "Published trips appear on the website": "الرحلات المنشورة تظهر على الموقع",
+  "Off: set CONTENT_SOURCE=database, or the website keeps showing the sample trips":
+    "متوقف: اضبط CONTENT_SOURCE=database وإلا سيعرض الموقع الرحلات التجريبية",
+  "Signed in as {email} ({role}). Manage the trips on your website, customer requests and reviews.":
+    "تم تسجيل الدخول باسم {email} ({role}). أدِر رحلات موقعك وطلبات العملاء والتقييمات.",
+  "add a title.": "أضف العنوان.",
+  "add a URL slug.": "أضف رابط الصفحة.",
+  "add a short summary.": "أضف وصفًا قصيرًا.",
+  "add an SEO title.": "أضف عنوان البحث.",
+  "add an SEO description.": "أضف وصف البحث.",
+  "set the duration in days.": "حدد عدد الأيام.",
+  "add the “from” price.": "أضف السعر «من».",
+  "pick at least one destination.": "اختر وجهة واحدة على الأقل.",
+  "choose a main image.": "اختر الصورة الرئيسية.",
+  Converted: "تم التحويل",
+  Country: "الدولة",
 };

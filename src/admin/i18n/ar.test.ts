@@ -17,7 +17,7 @@ function files(dir: string): string[] {
   });
 }
 
-const CALL = /\bt\(\s*"((?:[^"\\]|\\.)*)"/g;
+const CALL = /\b(?:t|tr)\(\s*"((?:[^"\\]|\\.)*)"/g;
 
 test('every t("…") text in the dashboard has an Arabic entry', () => {
   const missing = new Set<string>();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "../i18n/client";
 import { useId, useState } from "react";
 import { CHIPS_MAX, CHIP_MAX, canonicalChips, type KnownChip } from "./chip-values";
 
@@ -13,6 +14,7 @@ export function ChipField({
   selected: string[];
   onChange: (next: string[]) => void;
 }) {
+  const tr = useT();
   const id = useId();
   const [text, setText] = useState("");
   const label = (value: string) => known.find((chip) => chip.id === value)?.label ?? value;
@@ -26,7 +28,7 @@ export function ChipField({
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="text-sm font-semibold">
-        Trip chips
+        {tr("Trip chips")}
       </label>
       {selected.length > 0 && (
         <ul className="flex flex-wrap gap-2">
@@ -35,7 +37,7 @@ export function ChipField({
               <button
                 type="button"
                 onClick={() => onChange(selected.filter((v) => v !== value))}
-                aria-label={`Remove ${label(value)}`}
+                aria-label={tr("Remove {name}", { name: label(value) })}
                 className="inline-flex min-h-9 items-center gap-2 rounded-full border border-ink/25 bg-white px-3 text-sm hover:border-red-700"
               >
                 {label(value)}
@@ -58,7 +60,7 @@ export function ChipField({
             add();
           }}
           onBlur={add}
-          placeholder="Type a chip, e.g. Honeymoon"
+          placeholder={tr("Type a chip, e.g. Honeymoon")}
           className="min-h-11 flex-1 rounded-lg border border-ink/25 bg-white px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
         />
         <button
@@ -66,7 +68,7 @@ export function ChipField({
           onClick={add}
           className="min-h-11 rounded-lg border border-ink/25 px-4 text-sm font-semibold"
         >
-          Add
+          {tr("Add")}
         </button>
       </div>
       <datalist id={`${id}-suggestions`}>
@@ -77,8 +79,9 @@ export function ChipField({
           ))}
       </datalist>
       <p className="text-xs text-ink/65">
-        Press Enter to add. A new chip appears on the website, in both languages, once a trip with
-        it is published.
+        {tr(
+          "Press Enter to add. A new chip appears on the website, in both languages, once a trip with it is published.",
+        )}
       </p>
     </div>
   );

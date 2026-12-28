@@ -72,7 +72,7 @@ export const Trip = z.object({
   id: Slug, // also the URL slug
   title: LocalizedText,
   summary: LocalizedText,
-  styleIds: z.array(z.string().min(1).max(40)).min(1), // chips: see content/chips.ts
+  styleIds: z.array(z.string().min(1).max(40)).default([]), // chips (optional): see content/chips.ts
   destinationIds: z.array(Slug).min(1),
   durationDays: z.number().int().positive(),
   priceFromEUR: z.number().positive().optional(), // leave empty until the price is confirmed

@@ -1,3 +1,5 @@
+import { getT } from "../i18n/server";
+import { translateIssue } from "../i18n/dynamic";
 import Link from "next/link";
 import { Badge, Card, buttonClass } from "../ui/primitives";
 import {
@@ -30,7 +32,7 @@ function Hidden({ trip, locale }: { trip: TripRecord; locale?: Locale }) {
   );
 }
 
-export function WorkflowPanel({
+export async function WorkflowPanel({
   trip,
   forReview,
   forPublish,
@@ -39,12 +41,15 @@ export function WorkflowPanel({
   forReview: Partial<Record<Locale, Readiness>>;
   forPublish: Partial<Record<Locale, Readiness>>;
 }) {
+  const tr = await getT();
   return (
     <div className="grid gap-6">
       <Card className="grid gap-5">
-        <h2 className="font-display text-2xl font-semibold">Status and checklist</h2>
+        <h2 className="font-display text-2xl font-semibold">{tr("Status and checklist")}</h2>
         <p className="-mt-3 text-sm text-ink/65">
-          Each language has its own status. This list reflects the saved version of the trip.
+          {tr(
+            "Each language has its own status. This list reflects the saved version of the trip.",
+          )}
         </p>
         {(["en", "de"] as const).map((locale) => {
           const translation = trip.translations[locale];
@@ -53,7 +58,7 @@ export function WorkflowPanel({
               <div key={locale} className="rounded-xl border border-dashed border-ink/20 p-4">
                 <p className="font-semibold">{LANGUAGE[locale]}</p>
                 <p className="text-sm text-ink/60">
-                  No translation yet, so this language is not public.
+                  {tr("No translation yet, so this language is not public.")}
                 </p>
               </div>
             );
@@ -64,7 +69,7 @@ export function WorkflowPanel({
             <div key={locale} className="grid gap-3 rounded-xl border border-ink/10 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="flex items-center gap-2 font-semibold">
-                  {LANGUAGE[locale]}{" "}
+                  {tr(LANGUAGE[locale])}{" "}
                   <Badge tone={TONE[translation.status]}>{LABEL[translation.status]}</Badge>
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -72,7 +77,7 @@ export function WorkflowPanel({
                     <form action={submitForReview}>
                       <Hidden trip={trip} locale={locale} />
                       <button type="submit" className={buttonClass()} disabled={review.length > 0}>
-                        Submit for review
+                        {tr("Submit for review")}
                       </button>
                     </form>
                   )}
@@ -80,7 +85,7 @@ export function WorkflowPanel({
                     <form action={returnToDraft}>
                       <Hidden trip={trip} locale={locale} />
                       <button type="submit" className={buttonClass("ghost")}>
-                        Return to draft
+                        {tr("Return to draft")}
                       </button>
                     </form>
                   )}
@@ -88,17 +93,22 @@ export function WorkflowPanel({
                     href={`/trips/${encodeURIComponent(trip.id)}/preview?locale=${locale}`}
                     className={buttonClass("ghost")}
                   >
-                    Preview
+                    {tr("Preview")}
                   </Link>
                   {translation.status === "review" && !trip.archivedAt && (
                     <form action={publishTranslation}>
                       <Hidden trip={trip} locale={locale} />
                       <ConfirmButton
                         className={buttonClass()}
-                        message={`Publish the ${LANGUAGE[locale]} version? It goes live on the public site now.`}
+                        message={tr(
+                          "Publish the {language} version? It goes live on the public site now.",
+                          {
+                            language: tr(LANGUAGE[locale]),
+                          },
+                        )}
                         disabled={(publish?.blockers.length ?? 1) > 0}
                       >
-                        Publish
+                        {tr("Publish")}
                       </ConfirmButton>
                     </form>
                   )}
@@ -107,9 +117,12 @@ export function WorkflowPanel({
                       <Hidden trip={trip} locale={locale} />
                       <ConfirmButton
                         className={buttonClass("danger")}
-                        message={`Unpublish the ${LANGUAGE[locale]} version? It leaves the public site and goes back to draft.`}
+                        message={tr(
+                          "Unpublish the {language} version? It leaves the public site and goes back to draft.",
+                          { language: tr(LANGUAGE[locale]) },
+                        )}
                       >
-                        Unpublish
+                        {tr("Unpublish")}
                       </ConfirmButton>
                     </form>
                   )}
@@ -118,35 +131,35 @@ export function WorkflowPanel({
 
               {translation.status === "draft" && review.length > 0 && (
                 <div>
-                  <p className="text-sm font-semibold">Needed before review</p>
+                  <p className="text-sm font-semibold">{tr("Needed before review")}</p>
                   <ul className="mt-1 list-disc pl-5 text-sm text-red-800">
                     {review.map((issue) => (
-                      <li key={issue.code}>{issue.message}</li>
+                      <li key={issue.code}>{translateIssue(tr, issue.message)}</li>
                     ))}
                   </ul>
                 </div>
               )}
               {publish && publish.blockers.length > 0 && (
                 <div>
-                  <p className="text-sm font-semibold">Needed before publishing</p>
+                  <p className="text-sm font-semibold">{tr("Needed before publishing")}</p>
                   <ul className="mt-1 list-disc pl-5 text-sm text-ink/80">
                     {publish.blockers.map((issue, index) => (
-                      <li key={`${issue.code}-${index}`}>{issue.message}</li>
+                      <li key={`${issue.code}-${index}`}>{translateIssue(tr, issue.message)}</li>
                     ))}
                   </ul>
                 </div>
               )}
               {publish && publish.blockers.length === 0 && (
                 <p className="text-sm text-emerald-800">
-                  Everything needed to publish is in place.
+                  {tr("Everything needed to publish is in place.")}
                 </p>
               )}
               {publish && publish.warnings.length > 0 && (
                 <div>
-                  <p className="text-sm font-semibold">Worth a look</p>
+                  <p className="text-sm font-semibold">{tr("Worth a look")}</p>
                   <ul className="mt-1 list-disc pl-5 text-sm text-amber-900">
                     {publish.warnings.map((issue, index) => (
-                      <li key={`${issue.code}-${index}`}>{issue.message}</li>
+                      <li key={`${issue.code}-${index}`}>{translateIssue(tr, issue.message)}</li>
                     ))}
                   </ul>
                 </div>
@@ -160,14 +173,14 @@ export function WorkflowPanel({
         <form action={duplicateTrip}>
           <Hidden trip={trip} />
           <button type="submit" className={buttonClass("ghost")}>
-            Duplicate trip
+            {tr("Duplicate trip")}
           </button>
         </form>
         {trip.archivedAt ? (
           <form action={restoreTrip}>
             <Hidden trip={trip} />
             <button type="submit" className={buttonClass("ghost")}>
-              Restore trip
+              {tr("Restore trip")}
             </button>
           </form>
         ) : (
@@ -175,9 +188,11 @@ export function WorkflowPanel({
             <Hidden trip={trip} />
             <ConfirmButton
               className={buttonClass("ghost")}
-              message="Archive this trip? It is hidden from the active list and can be restored."
+              message={tr(
+                "Archive this trip? It is hidden from the active list and can be restored.",
+              )}
             >
-              Archive trip
+              {tr("Archive trip")}
             </ConfirmButton>
           </form>
         )}
@@ -185,13 +200,13 @@ export function WorkflowPanel({
           <Hidden trip={trip} />
           <ConfirmButton
             className={buttonClass("danger")}
-            message="Delete this trip permanently? This cannot be undone."
+            message={tr("Delete this trip permanently? This cannot be undone.")}
           >
-            Delete trip
+            {tr("Delete trip")}
           </ConfirmButton>
         </form>
         <p className="basis-full text-xs text-ink/60">
-          A trip that has been published can only be archived, never deleted.
+          {tr("A trip that has been published can only be archived, never deleted.")}
         </p>
       </Card>
     </div>

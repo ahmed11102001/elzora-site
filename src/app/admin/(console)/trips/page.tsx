@@ -161,9 +161,7 @@ export default async function Page({
 
       {!store.persistent && (
         <p role="note" className="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {t(
-            "Preview storage: trips are kept in the server’s memory until the database step (7.4C).",
-          )}
+          {t("Trips are not being saved permanently: the database is not connected.")}
         </p>
       )}
       {notice && (

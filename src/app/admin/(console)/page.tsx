@@ -12,12 +12,20 @@ export default async function OverviewPage() {
   const { user, role } = await requireSession();
   const t = await getT();
 
-  // Trip counts by status (7.4B). A trip counts once, under its most advanced language.
+  // Trip counts by status. A trip counts once, under its most advanced language.
   const counts: Record<TripState, number> = { draft: 0, review: 0, published: 0, archived: 0 };
   for (const trip of await getTripStore().list()) counts[tripState(trip)] += 1;
 
   // Booleans only: configuration values are never shown, not even to the Owner.
   const checks = [
+    {
+      label: t("Dashboard trips on the website"),
+      ok: process.env.CONTENT_SOURCE === "database",
+      note:
+        process.env.CONTENT_SOURCE === "database"
+          ? t("Published trips appear on the website")
+          : t("Off: set CONTENT_SOURCE=database, or the website keeps showing the sample trips"),
+    },
     { label: t("Sign-in (Supabase Auth)"), ok: true, note: t("Connected") },
     { label: t("Two-step verification"), ok: true, note: t("Verified for this session") },
     {
@@ -41,7 +49,7 @@ export default async function OverviewPage() {
       <PageHeader
         title={t("Overview")}
         description={t(
-          "Signed in as {email} ({role}). This is the operations dashboard: trips, leads and KPIs. The website itself is not edited here.",
+          "Signed in as {email} ({role}). Manage the trips on your website, customer requests and reviews.",
           { email: user.email ?? "", role: t(role === "owner" ? "Owner" : "Admin") },
         )}
       />
@@ -88,38 +96,27 @@ export default async function OverviewPage() {
         </div>
       </section>
 
-      <section aria-labelledby="roadmap-title">
+      <section aria-labelledby="actions-title">
         <h2
-          id="roadmap-title"
+          id="actions-title"
           className="mb-3 text-sm font-semibold tracking-wide text-ink/70 uppercase"
         >
-          {t("What is coming")}
+          {t("Quick actions")}
         </h2>
-        <Card className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="font-semibold">{t("Trips")}</p>
-            <p className="mt-0.5 text-sm text-ink/65">
-              {t(
-                "Create and edit trips in English and German, with itinerary and photos, then preview and publish.",
-              )}
-            </p>
-            <Link href="/trips" className={`${buttonClass("ghost")} mt-3`}>
-              {t("Open trips")}
-            </Link>
-          </div>
-          <div>
-            <p className="font-semibold">{t("Leads and KPIs")}</p>
-            <p className="mt-0.5 text-sm text-ink/65">
-              {t(
-                "Follow up requests from the trip planner and read the numbers (milestones 7.5 and 7.7).",
-              )}
-            </p>
-            <p className="mt-3 flex gap-2">
-              <Badge tone="soon">7.5</Badge>
-              <Badge tone="soon">7.7</Badge>
-            </p>
-          </div>
-        </Card>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/trips/new" className={buttonClass()}>
+            {t("New trip")}
+          </Link>
+          <Link href="/trips" className={buttonClass("ghost")}>
+            {t("Open trips")}
+          </Link>
+          <Link href="/leads" className={buttonClass("ghost")}>
+            {t("Customer requests")}
+          </Link>
+          <Link href="/reviews" className={buttonClass("ghost")}>
+            {t("Reviews")}
+          </Link>
+        </div>
       </section>
     </>
   );

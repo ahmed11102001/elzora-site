@@ -30,20 +30,6 @@ export function Shell({ items, email, roleLabel, children }: ShellProps) {
         const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
         const base =
           "flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium";
-        if (item.soon) {
-          return (
-            <span
-              key={item.href}
-              aria-disabled="true"
-              className={cn(base, "cursor-not-allowed text-sand/45")}
-            >
-              {t(item.label)}
-              <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] text-gold">
-                {item.soon}
-              </span>
-            </span>
-          );
-        }
         return (
           <Link
             key={item.href}

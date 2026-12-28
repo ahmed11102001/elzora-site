@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "../i18n/client";
+import { translateMissing } from "../i18n/dynamic";
 import { ChipField } from "./ChipField";
 import type { KnownChip } from "./chip-values";
 import { useActionState, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -136,12 +138,13 @@ function PhotoPicker({
   onChange: (next: string) => void;
   allowNone: boolean;
 }) {
+  const tr = useT();
   const chosen = photos.find((p) => p.id === value);
   return (
     <div className="grid gap-2">
       <SelectField id={id} label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        {allowNone && <option value="">None</option>}
-        {!allowNone && value === "" && <option value="">Choose a photo…</option>}
+        {allowNone && <option value="">{tr("None")}</option>}
+        {!allowNone && value === "" && <option value="">{tr("Choose a photo…")}</option>}
         {photos.map((photo) => (
           <option key={photo.id} value={photo.id}>
             {photo.id}
@@ -166,6 +169,7 @@ function PhotoPicker({
 }
 
 export function TripEditor(props: TripEditorProps) {
+  const tr = useT();
   const { tripId, initial, statuses, chips, destinations, budgetCategories } = props;
   const [library, setLibrary] = useState<PhotoOption[]>(props.photos);
   const [draft, setDraft] = useState<TripDraft>(initial);
@@ -268,8 +272,10 @@ export function TripEditor(props: TripEditorProps) {
   const missing = (locale: Locale) => (
     <div className="grid gap-3 rounded-xl border border-dashed border-ink/25 p-5">
       <p className="text-sm text-ink/70">
-        There is no {LANGUAGE[locale]} translation yet. The trip stays English-only until you add
-        one and publish it.
+        {tr(
+          "There is no {language} translation yet. The trip stays English-only until you add one and publish it.",
+          { language: tr(LANGUAGE[locale]) },
+        )}
       </p>
       <div>
         <button
@@ -282,7 +288,7 @@ export function TripEditor(props: TripEditorProps) {
             }))
           }
         >
-          Add {LANGUAGE[locale]} translation
+          {tr("Add {language} translation", { language: tr(LANGUAGE[locale]) })}
         </button>
       </div>
     </div>
@@ -295,7 +301,7 @@ export function TripEditor(props: TripEditorProps) {
       <>
         <InputField
           id={`field-title-${locale}`}
-          label={`Title (${LANGUAGE[locale]})`}
+          label={tr("Title ({language})", { language: tr(LANGUAGE[locale]) })}
           value={t.title}
           maxLength={LIMITS.title}
           counter={count(t.title, LIMITS.title)}
@@ -309,8 +315,8 @@ export function TripEditor(props: TripEditorProps) {
         />
         <AreaField
           id={`field-summary-${locale}`}
-          label="Short description"
-          hint="Shown on the trip card and at the top of the trip page."
+          label={tr("Short description")}
+          hint={tr("Shown on the trip card and at the top of the trip page.")}
           rows={3}
           value={t.summary}
           maxLength={LIMITS.summary}
@@ -328,7 +334,7 @@ export function TripEditor(props: TripEditorProps) {
       <>
         <InputField
           id={`subtitle-${locale}`}
-          label="Subtitle"
+          label={tr("Subtitle")}
           value={t.subtitle}
           maxLength={LIMITS.subtitle}
           counter={count(t.subtitle, LIMITS.subtitle)}
@@ -336,7 +342,7 @@ export function TripEditor(props: TripEditorProps) {
         />
         <AreaField
           id={`description-${locale}`}
-          label="Long description"
+          label={tr("Long description")}
           rows={8}
           value={t.description}
           maxLength={LIMITS.description}
@@ -345,8 +351,8 @@ export function TripEditor(props: TripEditorProps) {
         />
         <AreaField
           id={`highlights-${locale}`}
-          label="Highlights"
-          hint="One per line."
+          label={tr("Highlights")}
+          hint={tr("One per line.")}
           rows={5}
           value={toLines(t.highlights)}
           onChange={(e) => patchT(locale, { highlights: fromLines(e.target.value) })}
@@ -375,16 +381,16 @@ export function TripEditor(props: TripEditorProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           <AreaField
             id={`inclusions-${locale}`}
-            label="Included"
-            hint="One per line. Leave empty until the real program is confirmed."
+            label={tr("Included")}
+            hint={tr("One per line. Leave empty until the real program is confirmed.")}
             rows={5}
             value={toLines(t.inclusions)}
             onChange={(e) => patchT(locale, { inclusions: fromLines(e.target.value) })}
           />
           <AreaField
             id={`exclusions-${locale}`}
-            label="Not included"
-            hint="One per line."
+            label={tr("Not included")}
+            hint={tr("One per line.")}
             rows={5}
             value={toLines(t.exclusions)}
             onChange={(e) => patchT(locale, { exclusions: fromLines(e.target.value) })}
@@ -392,8 +398,10 @@ export function TripEditor(props: TripEditorProps) {
         </div>
         <InputField
           id={`priceNote-${locale}`}
-          label="Price note"
-          hint="For example “per person, based on two travelers”. Only with a confirmed price."
+          label={tr("Price note")}
+          hint={tr(
+            "For example “per person, based on two travelers”. Only with a confirmed price.",
+          )}
           value={t.priceNote}
           maxLength={LIMITS.priceNote}
           onChange={(e) => patchT(locale, { priceNote: e.target.value })}
@@ -410,8 +418,10 @@ export function TripEditor(props: TripEditorProps) {
       <section aria-labelledby={`itinerary-title-${locale}`} className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id={`itinerary-title-${locale}`} className="font-display text-xl font-semibold">
-            Day-by-day itinerary ({days.length}
-            {draft.flexibleDuration ? "" : ` of ${draft.durationDays}`})
+            {tr("Day-by-day itinerary ({n} of {total})", {
+              n: days.length,
+              total: draft.flexibleDuration ? "–" : draft.durationDays,
+            })}
           </h3>
           {locale === "de" && draft.translations.en.itinerary.length > 0 && (
             <button
@@ -427,21 +437,24 @@ export function TripEditor(props: TripEditorProps) {
                 )
               }
             >
-              Copy day structure from English
+              {tr("Copy day structure from English")}
             </button>
           )}
         </div>
         {!draft.flexibleDuration && dayGap(days, draft.durationDays) !== 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
             <span>
-              The duration is {draft.durationDays} days and this itinerary has {days.length}.
+              {tr("The duration is {total} days and this itinerary has {n}.", {
+                total: draft.durationDays,
+                n: days.length,
+              })}
             </span>
             <button
               type="button"
               className={buttonClass("ghost")}
               onClick={() => setDays(locale, matchDays(days, draft.durationDays))}
             >
-              Match the duration
+              {tr("Match the duration")}
             </button>
           </div>
         )}
@@ -467,24 +480,24 @@ export function TripEditor(props: TripEditorProps) {
                   e.dataTransfer.setData("text/plain", String(index));
                 }}
                 onDragEnd={() => setDragDay(null)}
-                title="Drag to reorder the day"
+                title={tr("Drag to reorder the day")}
                 aria-hidden
                 className="cursor-grab text-lg leading-none text-ink/40 select-none"
               >
                 ⠿
               </span>
-              Day {day.dayNumber}
+              {tr("Day {n}", { n: day.dayNumber })}
             </p>
             <InputField
               id={`day-${locale}-${index}-title`}
-              label="Title"
+              label={tr("Title")}
               value={day.title}
               maxLength={LIMITS.dayTitle}
               onChange={(e) => patchDay(locale, index, { title: e.target.value })}
             />
             <AreaField
               id={`day-${locale}-${index}-description`}
-              label="Description"
+              label={tr("Description")}
               rows={3}
               value={day.description}
               maxLength={LIMITS.dayDescription}
@@ -493,11 +506,11 @@ export function TripEditor(props: TripEditorProps) {
             <div className="grid gap-3 sm:grid-cols-2">
               <SelectField
                 id={`day-${locale}-${index}-destination`}
-                label="Destination"
+                label={tr("Destination")}
                 value={day.destinationId}
                 onChange={(e) => patchDay(locale, index, { destinationId: e.target.value })}
               >
-                <option value="">None</option>
+                <option value="">{tr("None")}</option>
                 {destinations.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.label}
@@ -506,8 +519,8 @@ export function TripEditor(props: TripEditorProps) {
               </SelectField>
               <AreaField
                 id={`day-${locale}-${index}-highlights`}
-                label="Day highlights (optional)"
-                hint="One per line."
+                label={tr("Day highlights (optional)")}
+                hint={tr("One per line.")}
                 rows={2}
                 value={toLines(day.highlights)}
                 onChange={(e) => patchDay(locale, index, { highlights: fromLines(e.target.value) })}
@@ -520,7 +533,7 @@ export function TripEditor(props: TripEditorProps) {
                 disabled={index === 0}
                 onClick={() => moveDay(locale, index, -1)}
               >
-                Move up
+                {tr("Move up")}
               </button>
               <button
                 type="button"
@@ -528,7 +541,7 @@ export function TripEditor(props: TripEditorProps) {
                 disabled={index === days.length - 1}
                 onClick={() => moveDay(locale, index, 1)}
               >
-                Move down
+                {tr("Move down")}
               </button>
               <button
                 type="button"
@@ -540,7 +553,7 @@ export function TripEditor(props: TripEditorProps) {
                   )
                 }
               >
-                Remove day
+                {tr("Remove day")}
               </button>
               <button
                 type="button"
@@ -548,7 +561,7 @@ export function TripEditor(props: TripEditorProps) {
                 disabled={days.length >= LIMITS.days}
                 onClick={() => setDays(locale, duplicateDay(days, index))}
               >
-                Duplicate day
+                {tr("Duplicate day")}
               </button>
             </div>
           </div>
@@ -560,7 +573,7 @@ export function TripEditor(props: TripEditorProps) {
             disabled={days.length >= LIMITS.days}
             onClick={() => setDays(locale, [...days, emptyDay(days.length + 1)])}
           >
-            Add day
+            {tr("Add day")}
           </button>
         </div>
       </section>
@@ -576,16 +589,14 @@ export function TripEditor(props: TripEditorProps) {
     return (
       <section aria-labelledby={`seo-title-${locale}`} className="grid gap-4">
         <h3 id={`seo-title-${locale}`} className="font-display text-xl font-semibold">
-          Search appearance ({LANGUAGE[locale]})
+          {tr("Search appearance ({language})", { language: tr(LANGUAGE[locale]) })}
         </h3>
         <InputField
           id={`field-slug-${locale}`}
-          label="URL slug"
-          hint={`Public address: ${PATH_PREFIX[locale]}${t.slug || "your-slug"}. Each language has its own slug. ${
-            slugLocked
-              ? "This page is live, so the slug is locked."
-              : "Changing the slug of a live page creates a redirect."
-          }`}
+          label={tr("URL slug")}
+          hint={`${tr("Public address: {path}. Each language has its own slug.", {
+            path: `${PATH_PREFIX[locale]}${t.slug || "your-slug"}`,
+          })} ${slugLocked ? tr("This page is live, so the slug is locked.") : tr("Changing the slug of a live page creates a redirect.")}`}
           value={t.slug}
           maxLength={LIMITS.slug}
           autoCapitalize="none"
@@ -600,39 +611,41 @@ export function TripEditor(props: TripEditorProps) {
               className={buttonClass("ghost")}
               onClick={() => setSlugUnlocked((u) => ({ ...u, [locale]: true }))}
             >
-              Change the slug anyway (visitors are redirected)
+              {tr("Change the slug anyway (visitors are redirected)")}
             </button>
           </div>
         )}
         <InputField
           id={`metaTitle-${locale}`}
-          label="SEO title"
-          hint="Left empty, it is made from the title when you save."
+          label={tr("SEO title")}
+          hint={tr("Left empty, it is made from the title when you save.")}
           placeholder={clip(t.title, SEO_GUIDE.title.max)}
           value={t.metaTitle}
           maxLength={LIMITS.metaTitle}
-          counter={`${titleLen} (aim for ${SEO_GUIDE.title.min}–${SEO_GUIDE.title.max})`}
+          counter={tr("{n} (aim for {min}–{max})", { n: titleLen, ...SEO_GUIDE.title })}
           onChange={(e) => patchT(locale, { metaTitle: e.target.value })}
         />
         <AreaField
           id={`metaDescription-${locale}`}
-          label="SEO description"
-          hint="Left empty, it is made from the summary when you save."
+          label={tr("SEO description")}
+          hint={tr("Left empty, it is made from the summary when you save.")}
           placeholder={clip(t.summary, SEO_GUIDE.description.max)}
           rows={3}
           value={t.metaDescription}
           maxLength={LIMITS.metaDescription}
-          counter={`${descLen} (aim for ${SEO_GUIDE.description.min}–${SEO_GUIDE.description.max})`}
+          counter={tr("{n} (aim for {min}–{max})", { n: descLen, ...SEO_GUIDE.description })}
           onChange={(e) => patchT(locale, { metaDescription: e.target.value })}
         />
         <p className="-mt-2 text-xs">
-          <span className={lengthTone(titleLen, SEO_GUIDE.title)}>Title length</span> ·{" "}
-          <span className={lengthTone(descLen, SEO_GUIDE.description)}>Description length</span>{" "}
-          <span className="text-ink/55">(guidance only, it never blocks saving)</span>
+          <span className={lengthTone(titleLen, SEO_GUIDE.title)}>{tr("Title length")}</span> ·{" "}
+          <span className={lengthTone(descLen, SEO_GUIDE.description)}>
+            {tr("Description length")}
+          </span>{" "}
+          <span className="text-ink/55">{tr("(guidance only, it never blocks saving)")}</span>
         </p>
         <PhotoPicker
           id={`ogImage-${locale}`}
-          label="Social sharing image (Open Graph)"
+          label={tr("Social sharing image (Open Graph)")}
           photos={library}
           allowNone
           value={t.ogImage}
@@ -642,8 +655,8 @@ export function TripEditor(props: TripEditorProps) {
         />
         <InputField
           id={`canonical-${locale}`}
-          label="Canonical address override"
-          hint="Almost always empty. Only for a page whose content lives on another address."
+          label={tr("Canonical address override")}
+          hint={tr("Almost always empty. Only for a page whose content lives on another address.")}
           value={t.canonicalOverride}
           maxLength={LIMITS.canonical}
           inputMode="url"
@@ -651,24 +664,24 @@ export function TripEditor(props: TripEditorProps) {
         />
         <CheckField
           id={`noindex-${locale}`}
-          label="Hide this page from search engines (noindex)"
+          label={tr("Hide this page from search engines (noindex)")}
           checked={t.noindex}
           onChange={(e) => patchT(locale, { noindex: e.target.checked })}
         />
         <div
-          aria-label="Search result preview"
+          aria-label={tr("Search result preview")}
           className="rounded-xl border border-ink/10 bg-[#f7f4ee] p-4"
         >
-          <p className="text-xs text-ink/55">Preview</p>
+          <p className="text-xs text-ink/55">{tr("Preview")}</p>
           <p className="mt-1 truncate text-lg text-[#1a0dab]">
-            {t.metaTitle || t.title || "Page title"}
+            {t.metaTitle || t.title || tr("Page title")}
           </p>
           <p className="truncate text-sm text-emerald-800">
             {PATH_PREFIX[locale]}
             {t.slug || "your-slug"}
           </p>
           <p className="mt-0.5 line-clamp-2 text-sm text-ink/75">
-            {t.metaDescription || t.summary || "The description search engines may show."}
+            {t.metaDescription || t.summary || tr("The description search engines may show.")}
           </p>
         </div>
       </section>
@@ -691,7 +704,7 @@ export function TripEditor(props: TripEditorProps) {
           className={buttonClass("ghost")}
           onClick={() => setDraft((d) => ({ ...d, translations: { ...d.translations, de: null } }))}
         >
-          Remove German version
+          {tr("Remove German version")}
         </button>
       </div>
     ) : null;
@@ -701,18 +714,18 @@ export function TripEditor(props: TripEditorProps) {
     return (
       <div className="grid gap-3 rounded-xl border border-ink/10 p-4">
         <p className="flex items-center gap-2 text-sm font-semibold">
-          German status{" "}
+          {tr("German status")}{" "}
           {status ? (
-            <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
+            <Badge tone={STATUS_TONE[status]}>{tr(STATUS_LABEL[status])}</Badge>
           ) : (
-            <Badge tone="soon">Not saved yet</Badge>
+            <Badge tone="soon">{tr("Not saved yet")}</Badge>
           )}
         </p>
         {status === "published" ? (
-          <p className="text-sm text-emerald-800">Live. Changes go live when you save.</p>
+          <p className="text-sm text-emerald-800">{tr("Live. Changes go live when you save.")}</p>
         ) : missingDe.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-ink/60">Still missing in German:</span>
+            <span className="text-sm text-ink/60">{tr("Still missing in German:")}</span>
             {missingDe.slice(0, 4).map((item) => (
               <button
                 key={item.id}
@@ -720,12 +733,14 @@ export function TripEditor(props: TripEditorProps) {
                 onClick={() => jump(item.anchor)}
                 className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900"
               >
-                {item.text}
+                {translateMissing(tr, item.text)}
               </button>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-emerald-800">The German version is ready to publish.</p>
+          <p className="text-sm text-emerald-800">
+            {tr("The German version is ready to publish.")}
+          </p>
         )}
         {status !== "published" && props.canPublish && tripId !== "new" && (
           <div>
@@ -738,14 +753,14 @@ export function TripEditor(props: TripEditorProps) {
               onClick={(e) => {
                 if (
                   !window.confirm(
-                    "Publish the German version? It goes live on the public site now.",
+                    tr("Publish the German version? It goes live on the public site now."),
                   )
                 )
                   e.preventDefault();
               }}
               className={buttonClass("ghost")}
             >
-              Publish German
+              {tr("Publish German")}
             </button>
           </div>
         )}
@@ -769,19 +784,21 @@ export function TripEditor(props: TripEditorProps) {
     const days = parseProgram(paste);
     if (days.length === 0) {
       setPasteNote(
-        "No days found. Start each day on its own line with “Day 1”, or separate days with a blank line.",
+        tr(
+          "No days found. Start each day on its own line with “Day 1”, or separate days with a blank line.",
+        ),
       );
       return;
     }
     const existing = draft.translations.en.itinerary.some((d) => d.title || d.description);
-    if (existing && !window.confirm("Replace the days you already wrote?")) return;
+    if (existing && !window.confirm(tr("Replace the days you already wrote?"))) return;
     setDraft((d) => ({
       ...d,
       durationDays: Math.min(90, Math.max(1, days.length)),
       translations: { ...d.translations, en: { ...d.translations.en, itinerary: days } },
     }));
     setPaste("");
-    setPasteNote(`${days.length} days added. Check them below.`);
+    setPasteNote(tr("{n} days added. Check them below.", { n: days.length }));
   };
 
   const sectionTitle = (n: number, title: string, note?: string) => (
@@ -798,7 +815,7 @@ export function TripEditor(props: TripEditorProps) {
     <>
       <div id="field-places">
         <CheckGroup
-          legend="Places on the trip"
+          legend={tr("Places on the trip")}
           options={destinations}
           selected={draft.destinationIds}
           onChange={(destinationIds) => patch({ destinationIds })}
@@ -815,7 +832,7 @@ export function TripEditor(props: TripEditorProps) {
   const body = (
     <div className="grid gap-6">
       <Card className="grid gap-4">
-        {sectionTitle(1, "Photos", "The first photo is the main image.")}
+        {sectionTitle(1, tr("Photos"), tr("The first photo is the main image."))}
         <div id="field-photos">
           <PhotoManager
             library={library}
@@ -829,12 +846,12 @@ export function TripEditor(props: TripEditorProps) {
       </Card>
 
       <Card className="grid gap-5">
-        {sectionTitle(2, "The basics")}
+        {sectionTitle(2, tr("The basics"))}
         {textFieldsBasic()}
         <div className="grid gap-4 sm:grid-cols-2">
           <InputField
             id="field-days"
-            label="Days"
+            label={tr("Days")}
             type="number"
             inputMode="numeric"
             min={1}
@@ -844,12 +861,12 @@ export function TripEditor(props: TripEditorProps) {
           />
           <InputField
             id="field-price"
-            label="Price from (EUR)"
+            label={tr("Price from (EUR)")}
             type="number"
             inputMode="decimal"
             min={0}
             value={draft.priceFromEUR ?? ""}
-            hint="Shown as “from €…” on the trip card."
+            hint={tr("Shown as “from €…” on the trip card.")}
             onChange={(e) =>
               patch({ priceFromEUR: e.target.value === "" ? null : Number(e.target.value) })
             }
@@ -858,7 +875,7 @@ export function TripEditor(props: TripEditorProps) {
         {placesAndChips}
         <details className="rounded-xl border border-ink/10 p-4">
           <summary className="cursor-pointer text-sm font-semibold">
-            More details (optional): subtitle, long text, highlights, what is included
+            {tr("More details (optional): subtitle, long text, highlights, what is included")}
           </summary>
           <div className="mt-4 grid gap-5">
             {textFieldsMore("en")}
@@ -866,11 +883,11 @@ export function TripEditor(props: TripEditorProps) {
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField
                 id="budgetCategory"
-                label="Budget category"
+                label={tr("Budget category")}
                 value={draft.budgetCategory}
                 onChange={(e) => patch({ budgetCategory: e.target.value as BudgetCategory | "" })}
               >
-                <option value="">Not set</option>
+                <option value="">{tr("Not set")}</option>
                 {budgetCategories.map((b) => (
                   <option key={b} value={b}>
                     {BUDGET_LABEL[b] ?? b}
@@ -880,8 +897,8 @@ export function TripEditor(props: TripEditorProps) {
             </div>
             <CheckField
               id="flexibleDuration"
-              label="Flexible duration"
-              hint="The program may have a different number of days than the duration above."
+              label={tr("Flexible duration")}
+              hint={tr("The program may have a different number of days than the duration above.")}
               checked={draft.flexibleDuration}
               onChange={(e) => patch({ flexibleDuration: e.target.checked })}
             />
@@ -890,17 +907,19 @@ export function TripEditor(props: TripEditorProps) {
       </Card>
 
       <Card className="grid gap-4">
-        {sectionTitle(3, "Program", "Optional. Day by day, if you have it.")}
+        {sectionTitle(3, tr("Program"), tr("Optional. Day by day, if you have it."))}
         <div id="field-program-en" className="grid gap-4">
           <details className="rounded-xl border border-dashed border-ink/25 p-4">
             <summary className="cursor-pointer text-sm font-semibold">
-              Paste the whole program and split it into days
+              {tr("Paste the whole program and split it into days")}
             </summary>
             <div className="mt-3 grid gap-3">
               <AreaField
                 id="program-paste"
-                label="Program text"
-                hint="Start each day with “Day 1: Title”. Without “Day” lines, separate the days with a blank line."
+                label={tr("Program text")}
+                hint={tr(
+                  "Start each day with “Day 1: Title”. Without “Day” lines, separate the days with a blank line.",
+                )}
                 rows={8}
                 value={paste}
                 onChange={(e) => setPaste(e.target.value)}
@@ -912,7 +931,7 @@ export function TripEditor(props: TripEditorProps) {
                   onClick={splitProgram}
                   disabled={!paste.trim()}
                 >
-                  Split into days
+                  {tr("Split into days")}
                 </button>
                 {pasteNote && (
                   <span role="status" className="text-sm text-ink/70">
@@ -930,17 +949,20 @@ export function TripEditor(props: TripEditorProps) {
         <details id="field-translation-de" open={Boolean(initial.translations.de)}>
           <summary className="cursor-pointer">
             <span className="font-display text-2xl font-semibold">
-              <span className="me-2 text-gold">4</span>German version
+              <span className="me-2 text-gold">4</span>
+              {tr("German version")}
             </span>{" "}
             <span className="text-sm text-ink/60">
-              Optional. {draft.translations.de ? "" : "Closed until you need it."}
+              {tr("Optional.")} {draft.translations.de ? "" : tr("Closed until you need it.")}
             </span>
           </summary>
           <div className="mt-5 grid gap-6">
             {draft.translations.de ? (
               <>
                 <div className="flex flex-wrap items-center gap-3 rounded-lg bg-ink/5 px-4 py-3 text-sm text-ink/75">
-                  <span>Empty German fields are filled with the English text, to translate.</span>
+                  <span>
+                    {tr("Empty German fields are filled with the English text, to translate.")}
+                  </span>
                   <button
                     type="button"
                     className={buttonClass("ghost")}
@@ -949,7 +971,7 @@ export function TripEditor(props: TripEditorProps) {
                       patchT("de", startFromEnglish(draft.translations.en, draft.translations.de))
                     }
                   >
-                    Copy English as a starting point
+                    {tr("Copy English as a starting point")}
                   </button>
                 </div>
                 {textFields("de")}
@@ -968,13 +990,13 @@ export function TripEditor(props: TripEditorProps) {
       <Card className="grid gap-4">
         <details>
           <summary className="cursor-pointer">
-            <span className="font-display text-2xl font-semibold">Advanced</span>{" "}
+            <span className="font-display text-2xl font-semibold">{tr("Advanced")}</span>{" "}
             <span className="text-sm text-ink/60">
-              Web address, search appearance and sharing image. Filled in for you.
+              {tr("Web address, search appearance and sharing image. Filled in for you.")}
             </span>
           </summary>
           <div className="mt-5 grid gap-5">
-            <div role="tablist" aria-label="Language" className="flex flex-wrap gap-2">
+            <div role="tablist" aria-label={tr("Language")} className="flex flex-wrap gap-2">
               {(["en", "de"] as const).map((locale) => {
                 const status = statuses[locale];
                 const exists = draft.translations[locale] !== null;
@@ -993,11 +1015,11 @@ export function TripEditor(props: TripEditorProps) {
                         : "border-ink/25 bg-white text-ink",
                     )}
                   >
-                    {LANGUAGE[locale]}
+                    {tr(LANGUAGE[locale])}
                     {exists && status ? (
-                      <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
+                      <Badge tone={STATUS_TONE[status]}>{tr(STATUS_LABEL[status])}</Badge>
                     ) : (
-                      <Badge tone="soon">{exists ? "New" : "Not added"}</Badge>
+                      <Badge tone="soon">{exists ? tr("New") : tr("Not added")}</Badge>
                     )}
                   </button>
                 );
@@ -1017,34 +1039,37 @@ export function TripEditor(props: TripEditorProps) {
   const pt = draft.translations.en;
   const cover = draft.mainImage?.photoId ? photoThumb(draft.mainImage.photoId) : "";
   const preview = (
-    <aside aria-label="Trip card preview" className="grid content-start gap-3 lg:sticky lg:top-4">
+    <aside
+      aria-label={tr("Trip card preview")}
+      className="grid content-start gap-3 lg:sticky lg:top-4"
+    >
       <Card className="grid gap-3">
-        <h2 className="font-display text-lg font-semibold">How the card looks</h2>
+        <h2 className="font-display text-lg font-semibold">{tr("How the card looks")}</h2>
         <div className="overflow-hidden rounded-xl border border-ink/10 bg-white">
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element -- admin preview
             <img src={cover} alt="" className="h-36 w-full object-cover" />
           ) : (
             <div className="flex h-36 items-center justify-center bg-ink/10 text-xs text-ink/50">
-              No photo yet
+              {tr("No photo yet")}
             </div>
           )}
           <div className="grid gap-1 p-3">
             <p className="font-display text-lg leading-tight font-semibold">
-              {pt.title || "Trip title"}
+              {pt.title || tr("Trip title")}
             </p>
             <p className="line-clamp-3 text-sm text-ink/75">
-              {pt.summary || "The short description."}
+              {pt.summary || tr("The short description.")}
             </p>
             <p className="mt-1 text-xs font-semibold text-ink/70">
-              {draft.durationDays || "?"} days
-              {draft.priceFromEUR !== null && ` · from €${draft.priceFromEUR}`}
+              {tr("{n} days", { n: draft.durationDays || "?" })}
+              {draft.priceFromEUR !== null && tr(" · from €{price}", { price: draft.priceFromEUR })}
             </p>
             {draft.styleIds.length > 0 && (
               <p className="mt-1 flex flex-wrap gap-1">
                 {draft.styleIds.slice(0, 4).map((chip) => (
                   <span key={chip} className="rounded-full bg-ink/8 px-2 py-0.5 text-[0.7rem]">
-                    {chip}
+                    {chips.find((c) => c.id === chip)?.label ?? chip}
                   </span>
                 ))}
               </p>
@@ -1054,7 +1079,7 @@ export function TripEditor(props: TripEditorProps) {
         {hints.length > 0 && (
           <ul className="grid gap-1 text-xs text-ink/60">
             {hints.map((h) => (
-              <li key={h}>· {h}</li>
+              <li key={h}>· {tr(h)}</li>
             ))}
           </ul>
         )}
@@ -1065,15 +1090,14 @@ export function TripEditor(props: TripEditorProps) {
   const livePath = props.previewHref("en");
   const enStatus = statuses.en;
   const mainIntent = props.canPublish ? "publish:en" : "review:en";
-  const mainLabel = props.canPublish ? "Publish" : "Submit for review";
+  const mainLabel = props.canPublish ? tr("Publish") : tr("Submit for review");
   const showMain = enStatus !== "published" && !(enStatus === "review" && !props.canPublish);
 
   return (
     <div className="grid gap-6">
       {!props.persistent && (
         <p role="note" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Preview storage: changes are kept in the server’s memory and can disappear when the server
-          restarts. Permanent storage arrives with the database step (7.4C).
+          {tr("Trips are not being saved permanently: the database is not connected.")}
         </p>
       )}
 
@@ -1082,7 +1106,7 @@ export function TripEditor(props: TripEditorProps) {
           role="status"
           className="flex flex-wrap items-center gap-3 rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900"
         >
-          <span>Unsaved changes from an earlier session were found in this browser.</span>
+          <span>{tr("Unsaved changes from an earlier session were found in this browser.")}</span>
           <button
             type="button"
             className={buttonClass("ghost")}
@@ -1091,10 +1115,10 @@ export function TripEditor(props: TripEditorProps) {
               setBackup(null);
             }}
           >
-            Restore them
+            {tr("Restore them")}
           </button>
           <button type="button" className={buttonClass("ghost")} onClick={dropBackup}>
-            Discard
+            {tr("Discard")}
           </button>
         </div>
       )}
@@ -1118,12 +1142,12 @@ export function TripEditor(props: TripEditorProps) {
               {state.error}
             </span>
           ) : enStatus === "published" ? (
-            <Badge tone="ok">Live</Badge>
+            <Badge tone="ok">{tr("Live")}</Badge>
           ) : missingEn.length === 0 ? (
-            <span className="text-sm font-semibold text-emerald-800">Ready to publish</span>
+            <span className="text-sm font-semibold text-emerald-800">{tr("Ready to publish")}</span>
           ) : (
             <>
-              <span className="text-sm text-ink/60">Still missing:</span>
+              <span className="text-sm text-ink/60">{tr("Still missing:")}</span>
               {missingEn.slice(0, 4).map((item) => (
                 <button
                   key={item.id}
@@ -1131,11 +1155,13 @@ export function TripEditor(props: TripEditorProps) {
                   onClick={() => jump(item.anchor)}
                   className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
                 >
-                  {item.text}
+                  {translateMissing(tr, item.text)}
                 </button>
               ))}
               {missingEn.length > 4 && (
-                <span className="text-xs text-ink/60">+{missingEn.length - 4} more</span>
+                <span className="text-xs text-ink/60">
+                  +{tr("{n} more", { n: missingEn.length - 4 })}
+                </span>
               )}
             </>
           )}
@@ -1143,9 +1169,9 @@ export function TripEditor(props: TripEditorProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm">
             {dirty ? (
-              <span className="text-amber-800">Unsaved changes</span>
+              <span className="text-amber-800">{tr("Unsaved changes")}</span>
             ) : (
-              <span className="text-ink/60">All changes saved</span>
+              <span className="text-ink/60">{tr("All changes saved")}</span>
             )}
           </span>
           <div className="flex flex-wrap gap-2">
@@ -1154,17 +1180,17 @@ export function TripEditor(props: TripEditorProps) {
                 href={livePath}
                 target="_blank"
                 rel="noreferrer"
-                title={dirty ? "Preview shows the last saved version" : undefined}
+                title={dirty ? tr("Preview shows the last saved version") : undefined}
                 className={buttonClass("ghost")}
               >
-                Preview
+                {tr("Preview")}
               </a>
             ) : (
               <span
                 className={cn(buttonClass("ghost"), "cursor-not-allowed opacity-50")}
-                title="Save first"
+                title={tr("Save first")}
               >
-                Preview
+                {tr("Preview")}
               </span>
             )}
             <button
@@ -1176,7 +1202,7 @@ export function TripEditor(props: TripEditorProps) {
               aria-busy={pending}
               className={buttonClass(showMain ? "ghost" : "primary")}
             >
-              {pending ? "Saving…" : tripId === "new" ? "Save draft" : "Save"}
+              {pending ? tr("Saving…") : tripId === "new" ? tr("Save draft") : tr("Save")}
             </button>
             {showMain && (
               <button
@@ -1185,12 +1211,12 @@ export function TripEditor(props: TripEditorProps) {
                 name="intent"
                 value={mainIntent}
                 disabled={pending || missingEn.length > 0}
-                title={missingEn.length > 0 ? "Fill in the missing items first" : undefined}
+                title={missingEn.length > 0 ? tr("Fill in the missing items first") : undefined}
                 onClick={(e) => {
                   if (
                     props.canPublish &&
                     !window.confirm(
-                      "Publish the English version? It goes live on the public site now.",
+                      tr("Publish the English version? It goes live on the public site now."),
                     )
                   )
                     e.preventDefault();

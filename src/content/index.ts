@@ -88,13 +88,27 @@ if (contentSource === "seed") {
 }
 
 /** The trips of the configured source, already limited to the visible statuses. */
+/** One incomplete trip in the database is left out and logged; it never takes the other pages down. */
+function validTrips(loaded: unknown[]): Trip[] {
+  return loaded.flatMap((candidate) => {
+    const parsed = Trip.safeParse(candidate);
+    try {
+      if (!parsed.success) throw new Error(parsed.error.issues[0]?.path.join(".") || "invalid");
+      assertTripReferences([parsed.data]);
+      return [parsed.data];
+    } catch (error) {
+      const id = (candidate as { id?: unknown }).id;
+      console.error(`[content] trip "${String(id)}" is not shown:`, (error as Error).message);
+      return [];
+    }
+  });
+}
+
 async function allTrips(): Promise<Trip[]> {
   if (contentSource === "seed") return visible(trips);
   // Loaded only in database mode, so seed mode never touches the database layer.
   const { loadTripsFromDatabase } = await import("./db/trips");
-  const loaded = z.array(Trip).parse(await loadTripsFromDatabase(allowedStatuses()));
-  assertTripReferences(loaded);
-  return visible(loaded);
+  return visible(validTrips(await loadTripsFromDatabase(allowedStatuses())));
 }
 
 export async function getTripStyles() {
