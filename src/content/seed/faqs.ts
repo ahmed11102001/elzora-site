@@ -3,6 +3,16 @@ import { L, type FaqInput } from "../schema";
 // Deliberately cautious placeholder answers. They need a legal and factual review before publishing.
 const baseFaqs: FaqInput[] = [
   {
+    id: "how-it-works",
+    category: "service",
+    question: L("How does it work?", "Wie funktioniert das?"),
+    answer: L(
+      "Send us your request. We compare travel companies and send you one offer. If you accept it, the travel company makes your booking.",
+      "Sie senden uns Ihre Anfrage. Wir vergleichen Reiseanbieter und senden Ihnen ein Angebot. Wenn Sie es annehmen, nimmt der Reiseanbieter Ihre Buchung vor.",
+    ),
+    status: "review",
+  },
+  {
     id: "is-it-free",
     category: "service",
     question: L("Is your service really free?", "Ist Ihr Service wirklich kostenlos?"),
@@ -20,8 +30,31 @@ const baseFaqs: FaqInput[] = [
       "Warum sehe ich die Namen der Anbieter nicht?",
     ),
     answer: L(
-      "We act as your representative. We compare verified providers for you and bring you one ready offer, so you do not have to sort through companies yourself. Your offer states clearly who organizes your trip and who you book with, before you commit to anything.",
-      "Wir sind Ihr Vertreter. Wir vergleichen geprüfte Anbieter für Sie und senden Ihnen ein fertiges Angebot, damit Sie sich nicht selbst durch Anbieter arbeiten müssen. Ihr Angebot nennt klar, wer Ihre Reise veranstaltet und mit wem Sie buchen, bevor Sie sich zu etwas verpflichten.",
+      "So you don’t have to compare them yourself. Your offer names the company before you accept anything.",
+      "Damit Sie nicht selbst vergleichen müssen. Ihr Angebot nennt den Anbieter, bevor Sie irgendetwas zusagen.",
+    ),
+    status: "review",
+  },
+  {
+    id: "same-price",
+    category: "service",
+    question: L("Is it more expensive to book through you?", "Ist die Buchung über Sie teurer?"),
+    answer: L(
+      "No. You pay the same price as the company’s own price. Our commission comes from the company.",
+      "Nein. Sie zahlen denselben Preis wie direkt beim Anbieter. Unsere Provision erhalten wir vom Anbieter.",
+    ),
+    status: "review",
+  },
+  {
+    id: "who-do-i-pay",
+    category: "service",
+    question: L(
+      "Who books my trip, and whom do I pay?",
+      "Wer bucht meine Reise, und an wen zahle ich?",
+    ),
+    answer: L(
+      "The travel company named in your offer makes the booking, and you pay that company, not us.",
+      "Der in Ihrem Angebot genannte Reiseanbieter bucht Ihre Reise, und Sie zahlen an ihn, nicht an uns.",
     ),
     status: "review",
   },
@@ -118,6 +151,11 @@ const baseFaqs: FaqInput[] = [
 ];
 
 const es: Record<string, { question: string; answer: string }> = {
+  "how-it-works": {
+    question: "¿Cómo funciona?",
+    answer:
+      "Nos envías tu solicitud. Comparamos empresas de viajes y te enviamos una propuesta. Si la aceptas, la empresa de viajes hace tu reserva.",
+  },
   "is-it-free": {
     question: "¿El servicio es realmente gratuito?",
     answer:
@@ -126,7 +164,17 @@ const es: Record<string, { question: string; answer: string }> = {
   "why-no-company-names": {
     question: "¿Por qué no veo los nombres de las empresas?",
     answer:
-      "Actuamos como tu representante. Comparamos proveedores verificados y te presentamos una propuesta lista, para que no tengas que revisar empresas por tu cuenta. Antes de confirmar, la propuesta indica claramente quién organiza el viaje y con quién reservas.",
+      "Para que no tengas que compararlas tú. La propuesta indica el nombre de la empresa antes de que aceptes nada.",
+  },
+  "same-price": {
+    question: "¿Es más caro reservar con nosotros?",
+    answer:
+      "No. Pagas el mismo precio que directamente con la empresa. Nuestra comisión la paga la empresa.",
+  },
+  "who-do-i-pay": {
+    question: "¿Quién hace la reserva y a quién pago?",
+    answer:
+      "La empresa de viajes indicada en tu propuesta hace la reserva, y le pagas a ella, no a nosotros.",
   },
   "starting-from": {
     question: "¿Qué significa «desde» en el precio?",
